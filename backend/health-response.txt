@@ -1,0 +1,2 @@
+
+{"success":true,"message":"Taqaddomi API is running.","version":"1.0"}
