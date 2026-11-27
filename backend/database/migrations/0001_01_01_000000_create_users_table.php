@@ -13,27 +13,54 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('email')->unique();
+
+            // Basic information
+            $table->string('full_name', 80);
+            $table->string('username', 24)->unique();
+            $table->string('email', 254)->unique();
+            $table->string('password')->nullable();
+            $table->date('date_of_birth');
+
+            // Authentication
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
             $table->rememberToken();
+
+            // Role & account
+            $table->string('role', 20)->default('user');
+            $table->string('account_status', 30)->default('active');
+            $table->string('account_visibility', 20)->default('private');
+
+            // Profile
+            $table->string('bio', 300)->nullable();
+            $table->string('occupation', 80)->nullable();
+            $table->string('country', 80)->nullable();
+            $table->string('city', 100)->nullable();
+            $table->json('external_links')->nullable();
+            $table->json('profile_preferences')->nullable();
+
+            // Media
+            $table->unsignedBigInteger('avatar_media_id')->nullable();
+            $table->unsignedBigInteger('cover_media_id')->nullable();
+
+            // Email & username changes
+            $table->string('pending_email', 254)->nullable();
+            $table->char('verification_token_hash', 64)->nullable();
+            $table->dateTime('verification_expires_at')->nullable();
+            $table->dateTime('username_changed_at')->nullable();
+
+            // Legal consent
+            $table->string('terms_version', 30)->nullable();
+            $table->dateTime('terms_accepted_at')->nullable();
+            $table->string('privacy_policy_version', 30)->nullable();
+            $table->dateTime('privacy_acknowledged_at')->nullable();
+
+            // Account lifecycle
+            $table->dateTime('deactivated_at')->nullable();
+            $table->dateTime('deletion_requested_at')->nullable();
+
             $table->timestamps();
-        });
 
-        Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
-        });
-
-        Schema::create('sessions', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
-            $table->string('ip_address', 45)->nullable();
-            $table->text('user_agent')->nullable();
-            $table->longText('payload');
-            $table->integer('last_activity')->index();
+            $table->index(['account_status', 'account_visibility']);
         });
     }
 
