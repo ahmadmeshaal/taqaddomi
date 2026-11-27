@@ -1,0 +1,28 @@
+# Environment files
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies
+**/vendor/
+**/node_modules/
+
+# Build output
+**/dist/
+**/public/build/
+
+# Laravel storage
+backend/storage/*.key
+backend/storage/logs/*.log
+backend/database/*.sqlite
+backend/public/storage
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Private credentials
+*.pem
+*.key
