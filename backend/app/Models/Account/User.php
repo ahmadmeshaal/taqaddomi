@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Database\Factories\UserFactory;
+use App\Models\Security\SecurityEvent;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 
 
@@ -45,11 +47,13 @@ class User extends Authenticatable
         return $this->role === 'super_admin';
     }
 
-
-
+    public function securityEvents(): HasMany
+    {
+        return $this->hasMany(SecurityEvent::class);
+    }
+    
     protected static function newFactory(): UserFactory
-{
-    return UserFactory::new();
-}
-
+    {
+        return UserFactory::new();
+    }
 }
