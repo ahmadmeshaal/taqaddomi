@@ -1,28 +1,19 @@
-import { useState } from "react";
-import api from "./lib/api";
+import { ShieldCheck } from "lucide-react";
 
 function App() {
-  const [message, setMessage] = useState("");
-
-  async function testConnection() {
-    try {
-      const response = await api.get("/api/v1/health");
-      setMessage(response.data.message);
-    } catch (error) {
-      console.error(error);
-      setMessage("Connection failed");
-    }
-  }
-
   return (
-    <div>
-      <h1>Taqaddomi</h1>
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="bg-white rounded-2xl shadow-lg p-10 text-center">
+        <ShieldCheck className="mx-auto mb-4 text-brand" size={60} />
 
-      <button onClick={testConnection}>
-        Test API Connection
-      </button>
+        <h1 className="text-3xl font-bold text-gray-900">Taqaddomi</h1>
 
-      <p>{message}</p>
+        <p className="mt-2 text-gray-500">Super Admin Portal</p>
+
+        <button className="mt-6 bg-brand text-white font-semibold px-6 py-3 rounded-xl">
+          Admin Dashboard
+        </button>
+      </div>
     </div>
   );
 }
