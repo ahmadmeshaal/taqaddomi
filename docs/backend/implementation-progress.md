@@ -13,7 +13,7 @@ Status records work against each implementation prompt. Existing functionality m
 | Prompt | Status | Scope or evidence |
 | --- | --- | --- |
 | 01 | `TESTED` | Backend foundation. Five Laravel tests, 14 assertions, and local HTTP and MariaDB verification. See [foundation report](01-foundation.md). |
-| 02 | `NOT_STARTED` | Accounts, Authentication and Security schema. |
+| 02 | `TESTED` | Accounts, Authentication and Security schema. Eleven Group A tables verified on MariaDB, with isolated constraint and admin HTTP regression checks. See [schema report](database/01-accounts-security.md). |
 | 03 | `NOT_STARTED` | |
 | 04 | `NOT_STARTED` | |
 | 05 | `NOT_STARTED` | |
