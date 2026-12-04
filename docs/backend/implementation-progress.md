@@ -1,0 +1,45 @@
+# Backend implementation progress
+
+Status records work against each implementation prompt. Existing functionality may inform a later prompt's assessment once its requirements are supplied.
+
+| State | Meaning |
+| --- | --- |
+| `NOT_STARTED` | Work against the prompt has yet to begin. |
+| `IN_PROGRESS` | Inspection or implementation is underway. |
+| `IMPLEMENTED` | The requested implementation is in place and awaits verification. |
+| `TESTED` | The implementation has recorded verification evidence. |
+| `BLOCKED` | A required dependency prevents progress. |
+
+| Prompt | Status | Scope or evidence |
+| --- | --- | --- |
+| 01 | `TESTED` | Backend foundation. Five Laravel tests, 14 assertions, and local HTTP and MariaDB verification. See [foundation report](01-foundation.md). |
+| 02 | `NOT_STARTED` | Accounts, Authentication and Security schema. |
+| 03 | `NOT_STARTED` | |
+| 04 | `NOT_STARTED` | |
+| 05 | `NOT_STARTED` | |
+| 06 | `NOT_STARTED` | |
+| 07 | `NOT_STARTED` | |
+| 08 | `NOT_STARTED` | |
+| 09 | `NOT_STARTED` | |
+| 10 | `NOT_STARTED` | |
+| 11 | `NOT_STARTED` | |
+| 12 | `NOT_STARTED` | |
+| 13 | `NOT_STARTED` | |
+| 14 | `NOT_STARTED` | |
+| 15 | `NOT_STARTED` | |
+| 16 | `NOT_STARTED` | |
+| 17 | `NOT_STARTED` | |
+| 18 | `NOT_STARTED` | |
+| 19 | `NOT_STARTED` | |
+| 20 | `NOT_STARTED` | |
+| 21 | `NOT_STARTED` | |
+| 22 | `NOT_STARTED` | |
+| 23 | `NOT_STARTED` | |
+| 24 | `NOT_STARTED` | |
+| 25 | `NOT_STARTED` | |
+| 26 | `NOT_STARTED` | |
+| 27 | `NOT_STARTED` | |
+| 28 | `NOT_STARTED` | |
+| 29 | `NOT_STARTED` | |
+| 30 | `NOT_STARTED` | |
+| 31 | `NOT_STARTED` | |

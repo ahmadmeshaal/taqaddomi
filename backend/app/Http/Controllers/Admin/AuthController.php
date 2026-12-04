@@ -19,6 +19,7 @@ class AuthController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Already authenticated.',
+                'code' => 'CONFLICT',
             ], 409);
         }
 
@@ -34,6 +35,7 @@ class AuthController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Too many login attempts.',
+                'code' => 'TOO_MANY_REQUESTS',
                 'retry_after' => RateLimiter::availableIn($key),
             ], 429);
         }
@@ -52,6 +54,7 @@ class AuthController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid credentials.',
+                'code' => 'INVALID_CREDENTIALS',
             ], 401);
         }
 
