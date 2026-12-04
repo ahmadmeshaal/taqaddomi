@@ -15,7 +15,7 @@ Status records work against each implementation prompt. Existing functionality m
 | 01 | `TESTED` | Backend foundation. Five Laravel tests, 14 assertions, and local HTTP and MariaDB verification. See [foundation report](01-foundation.md). |
 | 02 | `TESTED` | Accounts, Authentication and Security schema. Eleven Group A tables verified on MariaDB, with isolated constraint and admin HTTP regression checks. See [schema report](database/01-accounts-security.md). |
 | 03 | `TESTED` | Tracking, entries, and media schema. Ten Group B tables and three Group A media foreign keys verified on MariaDB, with isolated constraint and admin HTTP regression checks. See [schema report](database/02-tracking-media.md). |
-| 04 | `NOT_STARTED` | |
+| 04 | `TESTED` | Eight social and three messaging tables, the deferred read marker, isolated MariaDB rollback and admin HTTP regression verified. See [schema report](database/03-social-messaging.md). |
 | 05 | `NOT_STARTED` | |
 | 06 | `NOT_STARTED` | |
 | 07 | `NOT_STARTED` | |
