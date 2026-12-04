@@ -17,7 +17,7 @@ Status records work against each implementation prompt. Existing functionality m
 | 03 | `TESTED` | Tracking, entries, and media schema. Ten Group B tables and three Group A media foreign keys verified on MariaDB, with isolated constraint and admin HTTP regression checks. See [schema report](database/02-tracking-media.md). |
 | 04 | `TESTED` | Eight social and three messaging tables, the deferred read marker, isolated MariaDB rollback and admin HTTP regression verified. See [schema report](database/03-social-messaging.md). |
 | 05 | `TESTED` | Two AI and nine Creator and commerce tables verified on MariaDB, including version retention, decimal precision, rollback and admin authentication. See [schema report](database/04-ai-commerce.md). |
-| 06 | `NOT_STARTED` | |
+| 06 | `TESTED` | Five moderation and notification tables, existing audit/settings models, database queue/cache, migration reversibility and administrative authentication verified. See the [verification report](database/05-moderation-system.md) and [54-table P0 inventory](database/00-database-overview.md). |
 | 07 | `NOT_STARTED` | |
 | 08 | `NOT_STARTED` | |
 | 09 | `NOT_STARTED` | |
