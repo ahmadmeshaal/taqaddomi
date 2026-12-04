@@ -33,6 +33,7 @@ class EnsureAdminAuthenticated
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthenticated.',
+                'code' => 'UNAUTHENTICATED',
             ], 401);
         }
 

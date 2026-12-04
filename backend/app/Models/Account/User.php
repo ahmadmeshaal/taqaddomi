@@ -42,11 +42,6 @@ class User extends Authenticatable
         ];
     }
 
-    public function isSuperAdmin(): bool
-    {
-        return $this->role === 'super_admin';
-    }
-
     public function securityEvents(): HasMany
     {
         return $this->hasMany(SecurityEvent::class);

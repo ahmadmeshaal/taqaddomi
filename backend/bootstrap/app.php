@@ -1,20 +1,35 @@
 <?php
 
+use App\Http\Middleware\Admin\ConfigureAdminSession;
+use App\Http\Middleware\Admin\EnsureAdminAuthenticated;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use App\Http\Middleware\Admin\ConfigureAdminSession;
+use Illuminate\Foundation\Events\DiagnosingHealth;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use App\Http\Middleware\Admin\EnsureAdminAuthenticated;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+
+$usesJsonContract = static fn (Request $request): bool => $request->is('/', 'up', 'api/v1', 'api/v1/*');
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
         api: __DIR__ . '/../routes/api.php',
         commands: __DIR__ . '/../routes/console.php',
-        health: '/up',
+        apiPrefix: 'api/v1',
 
         then: function () {
+            Route::get('/up', function () {
+                event(new DiagnosingHealth);
+
+                return response()->json(['success' => true]);
+            });
+
             Route::middleware('web')
                 ->prefix('api/v1/admin')
                 ->name('admin.')
@@ -24,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
 
         $middleware->prepend(ConfigureAdminSession::class);
+        $middleware->preventRequestsDuringMaintenance(except: ['up']);
 
         $middleware->statefulApi();
 
@@ -31,7 +47,53 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.auth' => EnsureAdminAuthenticated::class,
         ]);
     })
-    ->withExceptions(function (Exceptions $exceptions) {
-        //
+    ->withExceptions(function (Exceptions $exceptions) use ($usesJsonContract): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request): bool => $usesJsonContract($request) || $request->expectsJson()
+        );
+
+        $exceptions->render(function (Throwable $exception, Request $request) use ($usesJsonContract) {
+            if (! $usesJsonContract($request) || $exception instanceof HttpResponseException) {
+                return null;
+            }
+
+            if ($exception instanceof ValidationException) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validation failed.',
+                    'code' => 'VALIDATION_ERROR',
+                    'errors' => $exception->errors(),
+                ], $exception->status);
+            }
+
+            $status = match (true) {
+                $exception instanceof AuthenticationException => 401,
+                $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
+                default => 500,
+            };
+
+            [$code, $message] = match ($status) {
+                400 => ['BAD_REQUEST', 'Invalid request.'],
+                401 => ['UNAUTHENTICATED', 'Unauthenticated.'],
+                403 => ['FORBIDDEN', 'Forbidden.'],
+                404 => ['NOT_FOUND', 'Resource not found.'],
+                405 => ['METHOD_NOT_ALLOWED', 'Method not allowed.'],
+                409 => ['CONFLICT', 'Request conflicts with the current state.'],
+                419 => ['CSRF_TOKEN_MISMATCH', 'CSRF token mismatch.'],
+                429 => ['TOO_MANY_REQUESTS', 'Too many requests.'],
+                500 => ['INTERNAL_SERVER_ERROR', 'Internal server error.'],
+                503 => ['SERVICE_UNAVAILABLE', 'Service unavailable.'],
+                default => ['REQUEST_FAILED', Response::$statusTexts[$status] ?? 'Request failed.'],
+            };
+
+            // Keep protocol headers such as Allow and Retry-After.
+            $headers = $exception instanceof HttpExceptionInterface ? $exception->getHeaders() : [];
+
+            return response()->json([
+                'success' => false,
+                'message' => $message,
+                'code' => $code,
+            ], $status, $headers);
+        });
     })
     ->create();
