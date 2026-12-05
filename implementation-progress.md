@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-05  
-**Current Branch:** `feature/14-admins-management`
-**Base Branch:** `feature/13-users-management`
+**Current Branch:** `feature/15-categories-tags`
+**Base Branch:** `feature/14-admins-management`
 
 ---
 
@@ -218,6 +218,16 @@ The module registers 13 Super Admin management routes and three restricted enrol
 Remote security recovery remains closed (`RECOVERY_VERIFICATION_UNAVAILABLE`, 503) until an independent recipient identity-verification procedure is approved. Trusted operator recovery through `admin:reset-2fa` remains available. Do not represent remote recovery as completed.
 
 Final isolated SQLite regression: **137 passed, 0 failed, 10 skipped, 1,691 assertions**. The ten skips are two pre-existing administrative MariaDB lock tests, one administrator-invitation InnoDB lock test, one user-moderation InnoDB lock test, five MariaDB demo-schema tests, and one MariaDB domain-relationship test. Each engine-specific scenario passed in the dedicated MariaDB suite. Final isolated MariaDB 10.4.32 regression: **147 passed, 0 failed, 0 skipped, 2,007 assertions**. The new invitation issuance test used separate InnoDB connections, observed a bounded lock timeout, and confirmed that reissue left one effective invitation. Remote identity verification and real production mail delivery remain external dependencies.
+
+## Prompt 15 — Categories and tags management
+
+Based on verified Prompt 14 commit `f5d435caaf5a2dc0f1e29085748305a84f8ec3ce`. Both previous baselines reproduced: MariaDB 147/147 with 2,007 assertions; SQLite 137 passed, ten skips and 1,691 assertions.
+
+Fourteen administrative taxonomy endpoints implement bilingual categories, normalized tag display names, immutable unique slugs, conservative icon identifiers, pagination, aggregate usage, metadata updates and reversible lifecycle changes. Existing permissions grant both administrative roles access. Mutations and mandatory audits share transactions; no-op lifecycle retries add no duplicate audit. Category, interest and tracker-tag relationships remain intact. Existing active scopes are reserved for future association APIs. No schema migration, frontend or Prompt 16 work was added.
+
+Final regression: **MariaDB 10.4.32: 153 passed, 0 failed, 0 errors, 0 skipped, 2,097 assertions. SQLite: 153 total, 142 passed, 0 failed, 0 errors, 11 skipped, 1,773 assertions.** SQLite skips the ten prior engine/schema cases documented under Prompt 14 plus the new taxonomy unique-index and row-lock contention test. All eleven ran successfully on isolated MariaDB at port 33322, schema `taqaddomi_testing`. Independent connections verified duplicate-slug contention and lifecycle row-lock waiting for both tables. Existing security and seeder regression coverage passed. The category listing count query uses one database query; MariaDB EXPLAIN uses existing taxonomy/tracker/pivot indexes. No new index is required by those plans.
+
+The [taxonomy guide](docs/backend/admin/04-categories-tags-management.md) and existing Postman collection document all routes, validation, duplicate creation returning 422, idempotent lifecycle, cache freshness and future integration requirements. Existing Prompt 14 remote recovery and external delivery limitations remain unresolved. No optimistic stale-edit detection or creation receipt replay is claimed. The taxonomy controller consolidates equivalent category/tag behavior and reuses existing permission Gates instead of duplicating policy classes.
 
 ## Upcoming Prompts
 

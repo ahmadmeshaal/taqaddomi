@@ -6,11 +6,29 @@ use App\Http\Controllers\Admin\Administrators\AdministratorSessionController;
 use App\Http\Controllers\Admin\AdminSessionController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
+use App\Http\Controllers\Admin\TaxonomyController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\Users\UserManagementController;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+foreach (['categories', 'tags'] as $kind) {
+    Route::prefix($kind)->name($kind.'.')->middleware(['admin.auth', 'throttle:admin-taxonomy'])->group(function () use ($kind) {
+        foreach ([['GET', '/', 'index'], ['GET', '/statistics', 'statistics'], ['GET', '/{taxonomy_id}', 'show'],
+            ['POST', '/', 'create'], ['PATCH', '/{taxonomy_id}', 'update'],
+            ['POST', '/{taxonomy_id}/activate', 'activate'], ['POST', '/{taxonomy_id}/deactivate', 'deactivate']] as [$method, $path, $operation]) {
+            $mutation = $method !== 'GET';
+            $route = Route::match([$method], $path, [TaxonomyController::class, 'handle'])
+                ->defaults('taxonomy_kind', $kind)->defaults('taxonomy_operation', $operation)
+                ->middleware('admin.permission:'.$kind.($mutation ? '.manage' : '.view'))
+                ->whereNumber('taxonomy_id')->block(10, 10)->name($operation);
+            if ($mutation) {
+                $route->middleware('throttle:admin-taxonomy-mutations');
+            }
+        }
+    });
+}
 
 Route::get('/csrf-token', fn (Request $request) => response()->json([
     'success' => true,

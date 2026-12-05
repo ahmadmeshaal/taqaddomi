@@ -85,6 +85,16 @@
       "key": "new_admin_password",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "category_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tag_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -3046,6 +3056,294 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "Categories Management",
+      "item": [
+        {
+          "name": "GET categories",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/categories",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET categories/statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/categories/statistics",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET categories/{{category_id}}",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/categories/{{category_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "POST categories",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/categories",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_ar\": \"البرمجة\",\n  \"name_en\": \"Programming\",\n  \"slug\": \"programming\",\n  \"icon\": \"code\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH categories/{{category_id}}",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/categories/{{category_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name_en\": \"Updated Name\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST categories/{{category_id}}/activate",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/categories/{{category_id}}/activate",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Available for new associations.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST categories/{{category_id}}/deactivate",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/categories/{{category_id}}/deactivate",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Unavailable for new associations.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tags Management",
+      "item": [
+        {
+          "name": "GET tags",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/tags",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET tags/statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/tags/statistics",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET tags/{{tag_id}}",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/tags/{{tag_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "POST tags",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/tags",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Laravel\",\n  \"slug\": \"laravel\"\n}"
+            }
+          }
+        },
+        {
+          "name": "PATCH tags/{{tag_id}}",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/tags/{{tag_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Name\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST tags/{{tag_id}}/activate",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/tags/{{tag_id}}/activate",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Available for new associations.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST tags/{{tag_id}}/deactivate",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/tags/{{tag_id}}/deactivate",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Unavailable for new associations.\"\n}"
+            }
+          }
         }
       ]
     }
