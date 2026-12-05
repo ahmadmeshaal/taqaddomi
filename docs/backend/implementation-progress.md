@@ -18,7 +18,7 @@ Status records work against each implementation prompt. Existing functionality m
 | 04 | `TESTED` | Eight social and three messaging tables, the deferred read marker, isolated MariaDB rollback and admin HTTP regression verified. See [schema report](database/03-social-messaging.md). |
 | 05 | `TESTED` | Two AI and nine Creator and commerce tables verified on MariaDB, including version retention, decimal precision, rollback and admin authentication. See [schema report](database/04-ai-commerce.md). |
 | 06 | `TESTED` | Five moderation and notification tables, existing audit/settings models, database queue/cache, migration reversibility and administrative authentication verified. See the [verification report](database/05-moderation-system.md) and [54-table P0 inventory](database/00-database-overview.md). |
-| 07 | `NOT_STARTED` | |
+| 07 | `TESTED` | 39 domain models with isolated Eloquent and authentication verification. See [model reference](02-models-relationships.md). |
 | 08 | `NOT_STARTED` | |
 | 09 | `NOT_STARTED` | |
 | 10 | `NOT_STARTED` | |
