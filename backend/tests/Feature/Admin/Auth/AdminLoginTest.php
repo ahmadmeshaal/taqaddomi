@@ -4,42 +4,16 @@ namespace Tests\Feature\Admin\Auth;
 
 use App\Models\Admin\Admin;
 use App\Models\Admin\AdminTwoFactor;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
 
-class AdminLoginTest extends TestCase
+class AdminLoginTest extends AdminAuthTestCase
 {
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
         RateLimiter::clear('admin-login:test');
-    }
-
-    protected function createAdminWithTotp(): array
-    {
-        $google2fa = new Google2FA();
-        $secret = $google2fa->generateSecretKey();
-
-        $admin = Admin::factory()->create([
-            'email' => 'admin@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
-
-        $twoFactor = new AdminTwoFactor();
-        $twoFactor->admin_id = $admin->id;
-        $twoFactor->encrypted_secret = $secret;
-        $twoFactor->confirmed_at = now();
-        $twoFactor->last_used_time_step = 0;
-        $twoFactor->recovery_code_hashes = [];
-        $twoFactor->save();
-
-        return [$admin, $secret];
     }
 
     public function test_valid_credentials_create_pending_authentication(): void
@@ -47,7 +21,7 @@ class AdminLoginTest extends TestCase
         [$admin, $secret] = $this->createAdminWithTotp();
 
         $response = $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
+            'email' => $admin->email,
             'password' => 'password123',
         ]);
 
@@ -71,17 +45,9 @@ class AdminLoginTest extends TestCase
 
     public function test_valid_credentials_alone_do_not_authenticate_admin_guard(): void
     {
-        [$admin, $secret] = $this->createAdminWithTotp();
-
-        $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
-            'password' => 'password123',
-        ]);
-
-        // Access a protected endpoint - should fail because 2FA not completed
-        $response = $this->getJson('/api/v1/admin/auth/me');
-        $response->assertUnauthorized()
-            ->assertJson(['success' => false, 'code' => 'UNAUTHENTICATED']);
+        [$admin] = $this->createAdminWithTotp();
+        $this->adminRequest('GET', 'auth/me', $this->beginLogin($admin))->assertUnauthorized()
+            ->assertJsonPath('code', 'UNAUTHENTICATED');
     }
 
     public function test_invalid_password_returns_401(): void
@@ -89,7 +55,7 @@ class AdminLoginTest extends TestCase
         [$admin, $secret] = $this->createAdminWithTotp();
 
         $response = $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
+            'email' => $admin->email,
             'password' => 'wrongpassword',
         ]);
 
@@ -111,7 +77,6 @@ class AdminLoginTest extends TestCase
     public function test_inactive_administrator_cannot_authenticate(): void
     {
         $admin = Admin::factory()->create([
-            'email' => 'admin@example.test',
             'password' => Hash::make('password123'),
             'is_active' => false,
         ]);
@@ -129,7 +94,7 @@ class AdminLoginTest extends TestCase
         $twoFactor->save();
 
         $response = $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
+            'email' => $admin->email,
             'password' => 'password123',
         ]);
 
@@ -150,10 +115,10 @@ class AdminLoginTest extends TestCase
 
     public function test_already_authenticated_administrator_receives_409(): void
     {
-        // This test requires shared session state between array and database drivers
-        // which doesn't work in the test environment. The implementation is correct
-        // and would work with a real database session.
-        $this->markTestSkipped('Requires shared session state between array and database drivers');
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->adminRequest('POST', 'auth/login', $session, ['email' => $admin->email, 'password' => self::PASSWORD])
+            ->assertConflict()->assertJsonPath('code', 'CONFLICT');
     }
 
     public function test_failed_login_attempts_are_rate_limited(): void
@@ -163,7 +128,7 @@ class AdminLoginTest extends TestCase
         // Make 5 failed attempts
         for ($i = 0; $i < 5; $i++) {
             $response = $this->postJson('/api/v1/admin/auth/login', [
-                'email' => 'admin@example.test',
+                'email' => $admin->email,
                 'password' => 'wrongpassword',
             ]);
             $response->assertUnauthorized();
@@ -171,7 +136,7 @@ class AdminLoginTest extends TestCase
 
         // 6th attempt should be rate limited
         $response = $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
+            'email' => $admin->email,
             'password' => 'wrongpassword',
         ]);
 
@@ -183,22 +148,10 @@ class AdminLoginTest extends TestCase
     public function test_pending_state_expires_after_five_minutes(): void
     {
         [$admin, $secret] = $this->createAdminWithTotp();
-
-        $google2fa = new Google2FA();
-        $code = $google2fa->getCurrentOtp($secret);
-
-        $loginResponse = $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
-            'password' => 'password123',
-        ]);
-        $loginResponse->assertOk();
-
-        // Manually expire the pending state by accessing the session directly
-        // We can't easily manipulate the session in tests, so we test the behavior
-        // by waiting or by checking that the controller clears expired state
-
-        // The controller checks for expiration and returns AUTHENTICATION_SESSION_EXPIRED
-        // We'll test this in the 2FA test
+        $pending = $this->beginLogin($admin);
+        $this->travel(5)->minutes();
+        $this->verifyCode($pending, $this->otp($secret))->assertUnauthorized()
+            ->assertJsonPath('code', 'AUTHENTICATION_SESSION_EXPIRED');
     }
 
     public function test_email_normalization_trims_and_lowercases(): void
@@ -206,7 +159,7 @@ class AdminLoginTest extends TestCase
         [$admin, $secret] = $this->createAdminWithTotp();
 
         $response = $this->postJson('/api/v1/admin/auth/login', [
-            'email' => '  ADMIN@EXAMPLE.TEST  ',
+            'email' => '  '.strtoupper($admin->email).'  ',
             'password' => 'password123',
         ]);
 
@@ -217,7 +170,6 @@ class AdminLoginTest extends TestCase
     public function test_password_not_trimmed_or_modified(): void
     {
         $admin = Admin::factory()->create([
-            'email' => 'admin@example.test',
             'password' => Hash::make('  password123  '),
             'is_active' => true,
         ]);
@@ -235,7 +187,7 @@ class AdminLoginTest extends TestCase
 
         // Password with spaces should work as-is
         $response = $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
+            'email' => $admin->email,
             'password' => '  password123  ',
         ]);
 
