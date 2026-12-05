@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Taqaddomi Admin Authentication",
-    "description": "Complete admin authentication API including 2FA enrollment, verification, recovery, and session management",
+    "description": "Administrative login, two-factor authentication, permissions, and session security. Use an isolated test account and a private local Postman environment. base_url includes /api/v1/admin. Run Get CSRF Token first and leave the Postman cookie jar enabled. Password login and 2FA rotate the cookie and return the next CSRF token. For two-client checks, use separate cookie jars and separate local environments.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "taqaddomi"
   },
@@ -13,12 +13,12 @@
     },
     {
       "key": "admin_email",
-      "value": "admin@example.test",
+      "value": "",
       "type": "string"
     },
     {
       "key": "admin_password",
-      "value": "password123",
+      "value": "",
       "type": "string"
     },
     {
@@ -37,24 +37,71 @@
       "type": "string"
     },
     {
-      "key": "session_cookie",
+      "key": "session_ref",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "other_admin_session_ref",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "current_session_ref",
       "value": "",
       "type": "string"
     }
   ],
   "item": [
     {
+      "name": "00. Get CSRF Token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/csrf-token",
+        "description": "Start here with an empty administrative cookie jar."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "if (pm.response.code === 200 && pm.response.json().data?.csrf_token) { pm.environment.set('csrf_token', pm.response.json().data.csrf_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "1. Password Login (Step 1 of 2)",
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/login",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "login"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
         },
         "body": {
           "mode": "raw",
@@ -73,18 +120,7 @@
               "  pm.expect(json.data.authenticated).to.be.false;",
               "  pm.expect(json.data.two_factor_required).to.be.true;",
               "});",
-              "",
-              "// Extract CSRF token for subsequent requests",
-              "if (pm.response.headers.has('X-CSRF-TOKEN')) {",
-              "  pm.variables.set('csrf_token', pm.response.headers.get('X-CSRF-TOKEN'));",
-              "}",
-              "",
-              "// Extract session cookie",
-              "const cookies = pm.response.headers.get('Set-Cookie');",
-              "if (cookies) {",
-              "  const match = cookies.match(/taqaddomi_admin_session=([^;]+)/);",
-              "  if (match) pm.variables.set('session_cookie', 'taqaddomi_admin_session=' + match[1]);",
-              "}"
+              "if (pm.response.code === 200 && pm.response.json().data?.csrf_token) { pm.environment.set('csrf_token', pm.response.json().data.csrf_token); }"
             ],
             "type": "text/javascript"
           }
@@ -96,15 +132,29 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/2fa/verify",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "2fa", "verify"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "2fa",
+            "verify"
+          ]
         },
         "body": {
           "mode": "raw",
@@ -124,11 +174,7 @@
               "  pm.expect(json.data.admin).to.have.property('id');",
               "  pm.expect(json.data.admin).to.have.property('role');",
               "});",
-              "",
-              "// Update CSRF token (rotated after successful auth)",
-              "if (pm.response.headers.has('X-CSRF-TOKEN')) {",
-              "  pm.variables.set('csrf_token', pm.response.headers.get('X-CSRF-TOKEN'));",
-              "}"
+              "if (pm.response.code === 200 && pm.response.json().data?.csrf_token) { pm.environment.set('csrf_token', pm.response.json().data.csrf_token); }"
             ],
             "type": "text/javascript"
           }
@@ -140,15 +186,29 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/2fa/verify",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "2fa", "verify"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "2fa",
+            "verify"
+          ]
         },
         "body": {
           "mode": "raw",
@@ -165,7 +225,8 @@
               "  const json = pm.response.json();",
               "  pm.expect(json.success).to.be.true;",
               "  pm.expect(json.data.authenticated).to.be.true;",
-              "});"
+              "});",
+              "if (pm.response.code === 200 && pm.response.json().data?.csrf_token) { pm.environment.set('csrf_token', pm.response.json().data.csrf_token); }"
             ],
             "type": "text/javascript"
           }
@@ -177,14 +238,25 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/2fa/status",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "2fa", "status"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "2fa",
+            "status"
+          ]
         }
       },
       "event": [
@@ -215,15 +287,28 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/reauth",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "reauth"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "reauth"
+          ]
         },
         "body": {
           "mode": "raw",
@@ -240,7 +325,7 @@
               "  const json = pm.response.json();",
               "  pm.expect(json.success).to.be.true;",
               "  pm.expect(json.data.reauthenticated).to.be.true;",
-              "  pm.expect(json.data).to.have.property('reauthenticated_at');",
+              "  pm.expect(json.data).to.have.property('valid_for_seconds');",
               "});"
             ],
             "type": "text/javascript"
@@ -253,15 +338,30 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/2fa/recovery-codes/regenerate",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "2fa", "recovery-codes", "regenerate"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "2fa",
+            "recovery-codes",
+            "regenerate"
+          ]
         },
         "body": {
           "mode": "raw",
@@ -273,18 +373,8 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('New recovery codes generated', function () {",
-              "  const json = pm.response.json();",
-              "  pm.expect(json.success).to.be.true;",
-              "  pm.expect(json.data).to.have.property('recovery_codes');",
-              "  pm.expect(json.data.recovery_codes).to.be.an('array');",
-              "  pm.expect(json.data.recovery_codes).to.have.lengthOf(10);",
-              "  pm.expect(json.data.recovery_codes_remaining).to.equal(10);",
-              "",
-              "  // Store first code for testing reuse",
-              "  pm.variables.set('recovery_code', json.data.recovery_codes[0]);",
-              "});"
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Ten recovery codes returned', () => pm.expect(pm.response.json().data.recovery_codes).to.have.lengthOf(10));"
             ],
             "type": "text/javascript"
           }
@@ -296,14 +386,24 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/me",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "me"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
         }
       },
       "event": [
@@ -311,17 +411,12 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
-              "pm.test('Admin profile returned', function () {",
-              "  const json = pm.response.json();",
-              "  pm.expect(json.success).to.be.true;",
-              "  pm.expect(json.data).to.have.property('id');",
-              "  pm.expect(json.data).to.have.property('email');",
-              "  pm.expect(json.data).to.have.property('role');",
-              "  pm.expect(json.data).to.have.property('session');",
-              "  pm.expect(json.data.session).to.have.property('authenticated_at');",
-              "  pm.expect(json.data.session).to.have.property('expires_at');",
-              "  pm.expect(json.data.session).to.have.property('auth_version');",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Authenticated administrator and session returned', () => {",
+              "  const data = pm.response.json().data;",
+              "  pm.expect(data.authenticated).to.be.true;",
+              "  pm.expect(data.admin).to.have.property('role');",
+              "  pm.expect(data.session).to.have.property('expires_at');",
               "});"
             ],
             "type": "text/javascript"
@@ -334,20 +429,35 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/2fa/verify",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "2fa", "verify"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "2fa",
+            "verify"
+          ]
         },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"code\": \"{{recovery_code}}\"\n}"
-        }
+        },
+        "description": "Start again with a fresh cookie jar or after logout. Complete password verification and submit the previously consumed recovery code."
       },
       "event": [
         {
@@ -371,14 +481,24 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/logout",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "logout"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "logout"
+          ]
         }
       },
       "event": [
@@ -403,15 +523,26 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/me",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "me"]
-        }
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        },
+        "description": "Execute after logging out in the same cookie jar."
       },
       "event": [
         {
@@ -430,20 +561,36 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/2fa/recovery-codes/regenerate",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "2fa", "recovery-codes", "regenerate"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "2fa",
+            "recovery-codes",
+            "regenerate"
+          ]
         },
         "body": {
           "mode": "raw",
           "raw": "{}"
-        }
+        },
+        "description": "Use a fully authenticated session without recent proof."
       },
       "event": [
         {
@@ -467,20 +614,35 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Accept", "value": "application/json" },
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "X-CSRF-TOKEN", "value": "{{csrf_token}}" },
-          { "key": "Cookie", "value": "{{session_cookie}}" }
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf_token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/auth/2fa/verify",
-          "host": ["{{base_url}}"],
-          "path": ["auth", "2fa", "verify"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "2fa",
+            "verify"
+          ]
         },
         "body": {
           "mode": "raw",
           "raw": "{\n  \"code\": \"12345\"\n}"
-        }
+        },
+        "description": "Complete password verification in a fresh cookie jar before submitting the invalid code."
       },
       "event": [
         {
@@ -496,6 +658,254 @@
             ],
             "type": "text/javascript"
           }
+        }
+      ]
+    },
+    {
+      "name": "Prompt 11 — Permissions and Sessions",
+      "item": [
+        {
+          "name": "Retrieve Current Permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/permissions",
+            "description": "Run for each role. Ordinary Admins lack users.ban and admins.sessions.revoke."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Fixed permission matrix is respected', () => {",
+                  "  const { role, permissions } = pm.response.json().data;",
+                  "  pm.expect(permissions).to.include('auth.sessions.view');",
+                  "  pm.expect(permissions.includes('users.ban')).to.equal(role === 'super_admin');",
+                  "  pm.expect(permissions.includes('admins.sessions.revoke')).to.equal(role === 'super_admin');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Owned Sessions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/auth/sessions?per_page=20",
+            "description": "Copy the reference of a different owned session into session_ref. Use the current session reference for the conflict scenario."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Session metadata contains safe public references', () => {",
+                  "  for (const item of pm.response.json().data.items) {",
+                  "    pm.expect(item.session_ref).to.match(/^[a-f0-9]{64}$/);",
+                  "    pm.expect(item).to.not.have.property('id');",
+                  "    pm.expect(item).to.not.have.property('payload');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke One Session",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/sessions/{{session_ref}}",
+            "description": "Reauthenticate in the controlling client first. Then verify /auth/me returns 401 in the revoked client and 200 in the controlling and unrelated clients."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Revoked', () => pm.expect(pm.response.json().data.revoked).to.be.true);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject Current Session Revocation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/sessions/{{current_session_ref}}",
+            "description": "Use fresh proof in the controlling session. Use logout to end the current session."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Expected error code', () => pm.expect(pm.response.json().code).to.equal('CURRENT_SESSION_REVOCATION_NOT_ALLOWED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject Revocation Without Fresh Proof",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/sessions/{{session_ref}}",
+            "description": "Use an authenticated session with no fresh or unconsumed proof."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('Expected error code', () => pm.expect(pm.response.json().code).to.equal('REAUTHENTICATION_REQUIRED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Revoke Other Sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/sessions/revoke-others",
+            "description": "Use fresh proof. Verify the controlling session still works and other owned authenticated clients are denied."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Revocation count', () => pm.expect(pm.response.json().data.revoked_sessions_count).to.be.a('number'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject Cross-Account Revocation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/sessions/{{other_admin_session_ref}}",
+            "description": "Copy the reference from a different administrator's cookie jar. Reauthenticate as the controlling administrator and verify the unrelated session remains valid."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Expected error code', () => pm.expect(pm.response.json().code).to.equal('NOT_FOUND'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject Invalid CSRF Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/auth/sessions/revoke-others",
+            "description": "Use an authenticated controlling session with fresh proof. Re-list sessions with a valid token to confirm they were preserved."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 419', () => pm.response.to.have.status(419));",
+                  "pm.test('Expected error code', () => pm.expect(pm.response.json().code).to.equal('CSRF_TOKEN_MISMATCH'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

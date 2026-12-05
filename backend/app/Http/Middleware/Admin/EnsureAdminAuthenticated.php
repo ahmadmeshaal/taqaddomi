@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware\Admin;
 
+use App\Services\Admin\AdminAuthorizationService;
+use App\Services\Admin\AdminSecurityEvents;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,12 +19,15 @@ class EnsureAdminAuthenticated
         $end = $session->get('admin_expires_at');
         $sessionAuthVersion = $session->get('admin_auth_version');
         $now = now()->timestamp;
-        $valid = $admin && $admin->isActive() && is_int($start) && is_int($end)
+        $valid = $admin && $admin->isActive() && AdminAuthorizationService::supportsRole($admin->role)
+            && is_int($start) && is_int($end)
             && $start <= $now && $now < $end && $end <= $start + 8 * 3600
             && $admin->hasTwoFactorEnabled()
             && $sessionAuthVersion === $admin->auth_version;
 
         if ($admin && ! $valid) {
+            AdminSecurityEvents::denied(is_int($end) && $end <= $now
+                ? 'admin_session_expired' : 'admin_session_invalidated', $request);
             Auth::guard('admin')->logoutCurrentDevice();
             $session->invalidate();
             $session->regenerateToken();
@@ -36,6 +41,8 @@ class EnsureAdminAuthenticated
         if (! $valid) {
             return response()->json(['success' => false, 'message' => 'Unauthenticated.', 'code' => 'UNAUTHENTICATED'], 401);
         }
+
+        $request->attributes->set('admin.authenticated', true);
 
         return $next($request);
     }
