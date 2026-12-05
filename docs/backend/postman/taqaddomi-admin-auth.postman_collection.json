@@ -95,6 +95,21 @@
       "key": "tag_id",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "tracker_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "entry_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "content_moderation_action_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -3344,6 +3359,582 @@
               "raw": "{\n  \"reason\": \"Unavailable for new associations.\"\n}"
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "Trackers Management",
+      "item": [
+        {
+          "name": "GET trackers",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/trackers",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET trackers/statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/trackers/statistics",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET trackers/{{tracker_id}}",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/trackers/{{tracker_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET trackers/{{tracker_id}}/entries",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/trackers/{{tracker_id}}/entries",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET trackers/{{tracker_id}}/lifecycle-history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/trackers/{{tracker_id}}/lifecycle-history",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET trackers/{{tracker_id}}/habit-rules",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/trackers/{{tracker_id}}/habit-rules",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET trackers/{{tracker_id}}/moderation-history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/trackers/{{tracker_id}}/moderation-history",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "POST trackers/{{tracker_id}}/restrict",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/trackers/{{tracker_id}}/restrict",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Verified community policy violation.\",\n  \"report_id\": \"{{report_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST trackers/{{tracker_id}}/restore",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/trackers/{{tracker_id}}/restore",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Restriction reviewed and reversed.\",\n  \"moderation_action_id\": \"{{content_moderation_action_id}}\",\n  \"report_id\": \"{{report_id}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Entries Management",
+      "item": [
+        {
+          "name": "GET entries",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/entries",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET entries/statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/entries/statistics",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET entries/{{entry_id}}",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/entries/{{entry_id}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET entries/{{entry_id}}/media",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/entries/{{entry_id}}/media",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "GET entries/{{entry_id}}/moderation-history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/entries/{{entry_id}}/moderation-history",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only."
+          }
+        },
+        {
+          "name": "POST entries/{{entry_id}}/restrict",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/entries/{{entry_id}}/restrict",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Verified community policy violation.\",\n  \"report_id\": \"{{report_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST entries/{{entry_id}}/restore",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/entries/{{entry_id}}/restore",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              }
+            ],
+            "description": "Use disposable fixtures. Private inspection requires an exact open report; use ?report_id={{report_id}} on an individual read. No report authorizes siblings. Numeric-ID search only.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Restriction reviewed and reversed.\",\n  \"moderation_action_id\": \"{{content_moderation_action_id}}\",\n  \"report_id\": \"{{report_id}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tracking Privacy Negative Scenarios",
+      "item": [
+        {
+          "name": "Guest tracker listing",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/trackers",
+            "description": "Prepare the named condition with disposable resources and separate cookie jars; do not use real private evidence.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Private entry without context",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/entries/{{entry_id}}/media",
+            "description": "Prepare the named condition with disposable resources and separate cookie jars; do not use real private evidence.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unrelated report",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/entries/{{entry_id}}?report_id={{report_id}}",
+            "description": "Prepare the named condition with disposable resources and separate cookie jars; do not use real private evidence.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Entry report does not authorize siblings",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/entries/{{entry_id}}?report_id={{report_id}}",
+            "description": "Prepare the named condition with disposable resources and separate cookie jars; do not use real private evidence.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Private text search denied",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/entries?search=private-journal",
+            "description": "Prepare the named condition with disposable resources and separate cookie jars; do not use real private evidence.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 422',()=>pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unsupported progress mutation",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/entries/{{entry_id}}/restrict",
+            "description": "Prepare the named condition with disposable resources and separate cookie jars; do not use real private evidence.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Disposable moderation exercise.\",\n  \"activity_date\": \"2020-01-01\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 422',()=>pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong-resource restoration",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/entries/{{entry_id}}/restore",
+            "description": "Prepare the named condition with disposable resources and separate cookie jars; do not use real private evidence.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Disposable moderation exercise.\",\n  \"moderation_action_id\": \"{{content_moderation_action_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Higher-authority reversal denied",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/trackers/{{tracker_id}}/restore",
+            "description": "Prepare the named condition with disposable resources and separate cookie jars; do not use real private evidence.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Disposable moderation exercise.\",\n  \"moderation_action_id\": \"{{content_moderation_action_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 403',()=>pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid CSRF",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/entries/{{entry_id}}/restrict",
+            "description": "Prepare the named condition with disposable resources and separate cookie jars; do not use real private evidence.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "invalid"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Disposable moderation exercise.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 419',()=>pm.response.to.have.status(419));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
