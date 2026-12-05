@@ -41,21 +41,47 @@ class AuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Invalid credentials.', 'code' => 'INVALID_CREDENTIALS'], 401);
         }
 
+        // Check if 2FA is enabled
+        if (! $admin->hasTwoFactorEnabled()) {
+            RateLimiter::hit($key, 900);
+            AuthenticationEvents::record('admin_login_failed', $request, $admin);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Two-factor authentication is not configured for this account.',
+                'code' => 'TOTP_NOT_CONFIGURED',
+            ], 403);
+        }
+
         RateLimiter::clear($key);
         AuthenticationEvents::record('admin_password_verified', $request, $admin);
         $session->regenerate(true);
-        $session->put('admin_pending', ['admin_id' => $admin->id, 'expires_at' => now()->addMinutes(5)->timestamp]);
+        $session->put('admin_pending', [
+            'admin_id' => $admin->id,
+            'expires_at' => now()->addMinutes(5)->timestamp,
+            'auth_version' => $admin->auth_version,
+        ]);
 
         return response()->json(['success' => true, 'message' => 'Two-factor authentication required.', 'data' => [
-            'authenticated' => false, 'two_factor_required' => true,
-            'two_factor_setup_required' => ! $admin->hasTwoFactorEnabled(), 'csrf_token' => $session->token(),
+            'authenticated' => false,
+            'two_factor_required' => true,
+            'two_factor_setup_required' => false,
+            'csrf_token' => $session->token(),
         ]]);
     }
 
     public function me(Request $request): JsonResponse
     {
+        $admin = $request->user('admin');
+
         return response()->json(['success' => true, 'data' => [
-            'authenticated' => true, 'admin' => $request->user('admin')->only(['id', 'full_name', 'username', 'email', 'role']),
+            'authenticated' => true,
+            'admin' => $admin->only(['id', 'full_name', 'username', 'email', 'role', 'is_active', 'last_login_at']),
+            'session' => [
+                'authenticated_at' => $request->session()->get('admin_authenticated_at'),
+                'expires_at' => $request->session()->get('admin_expires_at'),
+                'reauthenticated_at' => $request->session()->get('admin_reauthenticated_at'),
+            ],
         ]]);
     }
 
@@ -87,8 +113,10 @@ class AuthController extends Controller
 
         $code = $request->validated('code');
         RateLimiter::hit($key, 900);
+        $result = $twoFactorService->verifyWithResult($admin->id, $code);
+
         if (! Hash::check($request->validated('password'), $admin->password)
-            || ! $twoFactorService->verify($admin->id, $code)
+            || ! $result['verified']
             || ! $admin->refresh()->isActive() || ! $admin->hasTwoFactorEnabled()) {
             AuthenticationEvents::record('admin_reauth_failed', $request, $admin);
             return response()->json(['success' => false, 'message' => 'Reauthentication failed.', 'code' => 'REAUTHENTICATION_FAILED'], 401);
@@ -101,10 +129,11 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($key);
-        AuthenticationEvents::record('admin_reauth_success', $request, $admin, strlen($code) === 6 ? 'totp' : 'recovery_code');
+        AuthenticationEvents::record('admin_reauth_success', $request, $admin, $result['method']);
         $session->put('admin_reauthenticated_at', $now->timestamp);
         return response()->json(['success' => true, 'message' => 'Identity confirmed successfully.', 'data' => [
-            'reauthenticated' => true, 'valid_for_seconds' => $seconds,
+            'reauthenticated' => true,
+            'valid_for_seconds' => $seconds,
             'expires_at' => $now->copy()->addSeconds($seconds)->utc()->toIso8601String(),
         ]]);
     }
