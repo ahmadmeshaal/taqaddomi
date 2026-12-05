@@ -3,6 +3,7 @@
 namespace App\Services\Admin\Dashboard;
 
 use App\Models\Commerce\Subscription;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -95,11 +96,7 @@ class RestrictedAnalytics
     {
         $utc = $period->now->utc();
         $effective = Subscription::query()->effectiveAt($utc)->toBase();
-        $premium = (clone $effective)->join('plans', 'plans.id', '=', 'subscriptions.plan_id')
-            ->join('users', 'users.id', '=', 'subscriptions.user_id')
-            ->whereIn('plans.slug', ['premium-monthly', 'premium-yearly'])
-            ->where('users.account_status', 'active')->whereNotNull('users.email_verified_at')
-            ->where('users.date_of_birth', '<=', $period->now->subYearsNoOverflow(18)->toDateString());
+        $premium = $this->eligiblePremium($period->now);
         $result = [
             'effective_premium_subscriptions' => $premium->count(),
             'effective_premium_subscribers' => (clone $premium)->distinct()->count('subscriptions.user_id'),
@@ -131,6 +128,16 @@ class RestrictedAnalytics
             'effective_plan_distribution' => AnalyticsQuery::distribution($plans, 'plans.slug', 'plan'),
             'real_recurring_revenue' => ['available' => false, 'reason' => 'REAL_PAYMENTS_NOT_IMPLEMENTED'],
         ];
+    }
+
+    public function eligiblePremium(CarbonImmutable $time): Builder
+    {
+        return Subscription::query()->effectiveAt($time->utc())->toBase()
+            ->join('plans', 'plans.id', '=', 'subscriptions.plan_id')
+            ->join('users', 'users.id', '=', 'subscriptions.user_id')
+            ->whereIn('plans.slug', ['premium-monthly', 'premium-yearly'])
+            ->where('users.account_status', 'active')->whereNotNull('users.email_verified_at')
+            ->where('users.date_of_birth', '<=', $time->subYearsNoOverflow(18)->toDateString());
     }
 
     public function ai(AnalyticsPeriod $period, bool $details = false): array

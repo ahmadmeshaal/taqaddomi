@@ -2,9 +2,7 @@
 
 namespace App\Services\Admin\Dashboard;
 
-use App\Models\Admin\SystemSetting;
 use Carbon\CarbonImmutable;
-use DateTimeZone;
 use Illuminate\Support\Facades\Cache;
 
 class DashboardAnalytics
@@ -33,12 +31,7 @@ class DashboardAnalytics
 
     public function report(string $module, array $filters, array $grants): array
     {
-        $timezone = SystemSetting::query()->where('key', 'dashboard.timezone')->first()?->value;
-        if (! is_string($timezone) || ! in_array($timezone, DateTimeZone::listIdentifiers(), true)) {
-            $timezone = 'Asia/Amman';
-        }
-
-        $period = AnalyticsPeriod::resolve($filters, CarbonImmutable::now($timezone)->startOfSecond());
+        $period = AnalyticsPeriod::resolve($filters, CarbonImmutable::now(AnalyticsPeriod::platformTimezone())->startOfSecond());
         $metadata = $period->metadata();
         // The moving cutoff belongs to the cached response, while equivalent requests share the local interval key.
         unset($metadata['end_exclusive_utc'], $metadata['previous_end_exclusive_utc']);
