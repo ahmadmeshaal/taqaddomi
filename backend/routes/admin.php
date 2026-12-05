@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminSessionController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\TwoFactorController;
+use App\Http\Controllers\Admin\Users\UserManagementController;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -59,3 +60,27 @@ Route::prefix('dashboard')->name('dashboard.')
             }
         }
     });
+
+Route::prefix('users')->name('users.')->middleware(['admin.auth', 'throttle:admin-api'])->group(function () {
+    Route::middleware('admin.permission:users.view')->group(function () {
+        Route::get('/', [UserManagementController::class, 'index'])->block(10, 10)->name('index');
+        Route::get('/statistics', [UserManagementController::class, 'statistics'])->block(10, 10)->name('statistics');
+        Route::get('/{user}', [UserManagementController::class, 'show'])->whereNumber('user')->block(10, 10)->name('show');
+        Route::get('/{user}/activity-summary', [UserManagementController::class, 'activity'])
+            ->whereNumber('user')->block(10, 10)->name('activity');
+        Route::get('/{user}/moderation-history', [UserManagementController::class, 'history'])
+            ->middleware('admin.permission:moderation.actions.view')->whereNumber('user')->block(10, 10)->name('history');
+    });
+
+    $permissions = [
+        'warn' => 'users.warn', 'suspend' => 'users.suspend', 'restore' => 'users.restore_temporary',
+        'ban' => 'users.ban', 'unban' => 'users.restore_permanent',
+    ];
+    foreach ($permissions as $operation => $permission) {
+        $permanent = in_array($operation, ['ban', 'unban'], true);
+        $middleware = $permanent ? ['admin.super', 'admin.permission:'.$permission, 'admin.reauth'] : ['admin.permission:'.$permission];
+        Route::post('/{user}/'.$operation, [UserManagementController::class, 'moderate'])
+            ->middleware(['throttle:admin-user-mutations', ...$middleware])->whereNumber('user')
+            ->defaults('operation', $operation)->block(10, 10)->name($operation);
+    }
+});

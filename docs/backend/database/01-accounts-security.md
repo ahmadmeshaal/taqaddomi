@@ -47,6 +47,8 @@ Indexes are `(account_status, account_visibility)`, `(account_visibility)`, and 
 
 Application values for status are `active`, `suspended`, `banned`, `deactivated`, and `pending_deletion`. Visibility values are `private` and `public`. The registration and privacy workflows will enforce minimum age 13, a 2–80 character name, a 3–24 character lowercase ASCII username using letters, digits, periods, or underscores, and private visibility for minors aged 13–17 and unverified users. Public resources must omit birth dates and authentication fields. Set and check the verification purpose with the token hash and expiry. Controlled deletion and Creator eligibility belong to later application work.
 
+Prompt 13 adds `users.auth_version` as a non-null unsigned integer with default 1. Suspension and ban increment this regular-user generation while revoking the target's regular sessions, Sanctum tokens, and remembered authentication. Protected regular-user routes can compare their web session generation through `user.access`. Administrative credential generations remain in `admins`.
+
 ## A02 · admins
 
 Administrative accounts, authenticated by a separate provider.

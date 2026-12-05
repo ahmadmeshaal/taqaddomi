@@ -14,6 +14,8 @@ class DashboardActivity
             ['tracker_created', 'trackers.view_moderation', 'trackers', 'created_at', ['visibility' => 'shared']],
             ['report_submitted', 'reports.view', 'reports', 'created_at'],
             ['report_resolved', 'reports.view', 'reports', 'resolved_at', ['status' => 'resolved']],
+            ['user_moderation_action_created', 'moderation.actions.view', 'moderation_actions', 'created_at', ['target_type' => 'user']],
+            ['user_moderation_action_revoked', 'moderation.actions.view', 'moderation_actions', 'revoked_at', ['target_type' => 'user']],
             ['creator_application_submitted', 'creators.view', 'creator_applications', 'created_at'],
             ['creator_application_reviewed', 'creators.view', 'creator_applications', 'reviewed_at'],
             ['product_submitted_for_review', 'marketplace.products.view', 'product_versions', 'submitted_at'],

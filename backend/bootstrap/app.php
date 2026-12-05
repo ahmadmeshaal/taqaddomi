@@ -5,6 +5,7 @@ use App\Http\Middleware\Admin\EnsureAdminAuthenticated;
 use App\Http\Middleware\Admin\EnsureAdminPermission;
 use App\Http\Middleware\Admin\EnsureRecentReauthentication;
 use App\Http\Middleware\Admin\EnsureSuperAdmin;
+use App\Http\Middleware\EnsureUserAccountAccess;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,9 +22,9 @@ $usesJsonContract = static fn (Request $request): bool => $request->is('/', 'up'
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__ . '/../routes/web.php',
-        api: __DIR__ . '/../routes/api.php',
-        commands: __DIR__ . '/../routes/console.php',
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
         apiPrefix: 'api/v1',
 
         then: function () {
@@ -51,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin.permission' => EnsureAdminPermission::class,
             'admin.reauth' => EnsureRecentReauthentication::class,
             'admin.super' => EnsureSuperAdmin::class,
+            'user.access' => EnsureUserAccountAccess::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) use ($usesJsonContract): void {

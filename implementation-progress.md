@@ -194,15 +194,29 @@ The nine dashboard tests contributed 310 assertions in the final regression. SQL
 
 See the [dashboard API guide](docs/backend/admin/01-dashboard-overview-analytics.md) and the updated [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json). Prompt 13 awaits a separate request.
 
+## Prompt 13 — Administrative users management
+
+Branch: `feature/13-users-management`, based on Prompt 12 commit `9ae67a6251e6378de78f198d356c86205b0ec3a3`. The prior checkpoint reproduced on SQLite and on the isolated MariaDB instance.
+
+Ten administrative endpoints provide user lookup, statistics, allowlisted details, activity and moderation history, warnings, suspensions, bans, and specific restorations. The additive migration adds a regular-user credential generation, recorded issuing authority, and durable idempotency receipts. The scheduled expiry command reconciles elapsed suspensions every minute. The existing 70-permission catalog is used throughout.
+
+| Regression run | Total | Passed | Failed | Errors | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|---:|
+| SQLite | 134 | 125 | 0 | 0 | 9 | 1,525 |
+| MariaDB 10.4.32 | 134 | 134 | 0 | 0 | 0 | 1,836 |
+
+The new InnoDB test used two connections and 18 assertions to verify that duplicate and conflicting account actions wait on the account lock, do not overwrite a committed ban, and safely resolve expiry versus reversal. SQLite skips that test and the eight engine-dependent cases from Prompt 12. MariaDB ran all nine. Pint passed for affected PHP files. Laravel listed all ten user routes and the every-minute schedule.
+
+The [user management API guide](docs/backend/admin/02-users-management.md) and [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json) describe the endpoint, role, privacy, and scheduler requirements. Regular-user sign-in and restricted access to notices and appeals depend on future APIs. Prompt 14 awaits a separate request.
+
 ## Upcoming Prompts
 
 | Prompt | Title | Status | Dependencies |
 |--------|-------|--------|--------------|
-| 13 | Administrative User Management REST APIs | ⏳ Pending | 12 |
-| 14 | Admin Management CRUD | ⏳ Pending | 11 |
+| 14 | Administrator Management REST APIs | ⏳ Pending | 13 |
 
 ---
 
 ## Branch
 
-Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 is recorded on `feature/11-admin-authorization`. Prompt 12 is recorded on `feature/12-dashboard-overview`.
+Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 is recorded on `feature/11-admin-authorization`. Prompt 12 is recorded on `feature/12-dashboard-overview`. Prompt 13 is recorded on `feature/13-users-management`.
