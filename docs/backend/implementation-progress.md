@@ -24,7 +24,7 @@ Status records work against each implementation prompt. Existing functionality m
 | 10 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
 | 11 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
 | 12 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md#prompt-12--dashboard-overview-and-analytics). |
-| 13 | `NOT_STARTED` | |
+| 13 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md#prompt-13--administrative-users-management). |
 | 14 | `NOT_STARTED` | |
 | 15 | `NOT_STARTED` | |
 | 16 | `NOT_STARTED` | |
