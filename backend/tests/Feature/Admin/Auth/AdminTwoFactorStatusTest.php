@@ -4,53 +4,16 @@ namespace Tests\Feature\Admin\Auth;
 
 use App\Models\Admin\Admin;
 use App\Models\Admin\AdminTwoFactor;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
 
-class AdminTwoFactorStatusTest extends TestCase
+class AdminTwoFactorStatusTest extends AdminAuthTestCase
 {
-    use RefreshDatabase;
-
-    protected function createAdminWithTotp(): array
-    {
-        $google2fa = new Google2FA();
-        $secret = $google2fa->generateSecretKey();
-
-        $admin = Admin::factory()->create([
-            'email' => 'admin@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
-
-        // Generate 10 recovery codes
-        $recoveryCodes = [];
-        $recoveryHashes = [];
-
-        for ($i = 0; $i < 10; $i++) {
-            $recoveryCode = bin2hex(random_bytes(10));
-            $recoveryCodes[] = $recoveryCode;
-            $recoveryHashes[] = Hash::make($recoveryCode);
-        }
-
-        $twoFactor = new AdminTwoFactor();
-        $twoFactor->admin_id = $admin->id;
-        $twoFactor->encrypted_secret = $secret;
-        $twoFactor->confirmed_at = now();
-        $twoFactor->last_used_time_step = 0;
-        $twoFactor->recovery_code_hashes = $recoveryHashes;
-        $twoFactor->save();
-
-        return [$admin, $secret, $recoveryCodes];
-    }
-
     public function test_authenticated_admin_can_retrieve_status(): void
     {
-        [$admin, $secret, $recoveryCodes] = $this->createAdminWithTotp();
-
-        // This test requires full authentication
-        $this->markTestSkipped('Requires full authentication (array driver limitation)');
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $this->adminRequest('GET', 'auth/2fa/status', $this->authenticate($admin, $this->otp($secret)))
+            ->assertOk()->assertJsonPath('data.recovery_codes_remaining', 10);
     }
 
     public function test_guests_receive_401(): void
@@ -67,8 +30,8 @@ class AdminTwoFactorStatusTest extends TestCase
 
         // Login to create pending state
         $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
-            'password' => 'password123',
+            'email' => $admin->email,
+            'password' => self::PASSWORD,
         ]);
 
         $response = $this->getJson('/api/v1/admin/auth/2fa/status');

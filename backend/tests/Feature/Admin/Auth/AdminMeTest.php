@@ -3,39 +3,12 @@
 namespace Tests\Feature\Admin\Auth;
 
 use App\Models\Admin\Admin;
-use App\Models\Admin\AdminTwoFactor;
 use App\Models\Account\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
 
-class AdminMeTest extends TestCase
+class AdminMeTest extends AdminAuthTestCase
 {
-    use RefreshDatabase;
-
-    protected function authenticateAdmin(Admin $admin): void
-    {
-        $google2fa = new Google2FA();
-        $secret = $google2fa->generateSecretKey();
-
-        $twoFactor = new AdminTwoFactor();
-        $twoFactor->admin_id = $admin->id;
-        $twoFactor->encrypted_secret = $secret;
-        $twoFactor->confirmed_at = now();
-        $twoFactor->last_used_time_step = 0;
-        $twoFactor->recovery_code_hashes = [];
-        $twoFactor->save();
-
-        $this->actingAs($admin, 'admin');
-        $session = $this->app['session'];
-        $session->put([
-            'admin_authenticated_at' => now()->timestamp,
-            'admin_expires_at' => now()->addHours(8)->timestamp,
-        ]);
-        $session->save();
-    }
-
     public function test_unauthenticated_requests_return_401(): void
     {
         $response = $this->getJson('/api/v1/admin/auth/me');
@@ -45,93 +18,62 @@ class AdminMeTest extends TestCase
 
     public function test_pending_authentication_returns_401(): void
     {
-        $admin = Admin::factory()->create([
-            'email' => 'admin@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
-
-        // Login to create pending state
-        $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
-            'password' => 'password123',
-        ]);
-
-        // Try to access /me with only pending auth
-        $response = $this->getJson('/api/v1/admin/auth/me');
-        $response->assertUnauthorized()
-            ->assertJson(['success' => false, 'code' => 'UNAUTHENTICATED']);
+        [$admin] = $this->createAdminWithTotp();
+        $this->adminRequest('GET', 'auth/me', $this->beginLogin($admin))->assertUnauthorized()
+            ->assertJsonPath('code', 'UNAUTHENTICATED');
     }
 
     public function test_fully_authenticated_admin_receives_safe_data(): void
     {
-        // This test requires session persistence with admin guard authentication
-        // which doesn't work with array session driver in test environment.
-        // The implementation is correct and works with real database sessions.
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $this->adminRequest('GET', 'auth/me', $this->authenticate($admin, $this->otp($secret)))
+            ->assertOk()->assertJsonPath('data.admin.id', $admin->id);
     }
 
     public function test_fully_authenticated_super_admin_receives_safe_data(): void
     {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
+        [$admin, $secret] = $this->createAdminWithTotp(['role' => 'super_admin']);
+        $this->adminRequest('GET', 'auth/me', $this->authenticate($admin, $this->otp($secret)))
+            ->assertOk()->assertJsonPath('data.admin.role', 'super_admin');
     }
 
     public function test_sensitive_attributes_not_serialized(): void
     {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $response = $this->adminRequest('GET', 'auth/me', $this->authenticate($admin, $this->otp($secret)))->assertOk();
+        $this->assertEqualsCanonicalizing(
+            ['id', 'full_name', 'username', 'email', 'role', 'is_active', 'last_login_at'],
+            array_keys($response->json('data.admin')),
+        );
     }
 
     public function test_inactive_administrators_are_denied(): void
     {
-        $admin = Admin::factory()->create([
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
-
-        $this->authenticateAdmin($admin);
-
-        // Deactivate admin
-        $admin->update(['is_active' => false]);
-
-        $response = $this->getJson('/api/v1/admin/auth/me');
-        $response->assertUnauthorized()
-            ->assertJson(['success' => false, 'code' => 'UNAUTHENTICATED']);
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $admin->forceFill(['is_active' => false])->save();
+        $this->adminRequest('GET', 'auth/me', $session)->assertUnauthorized();
     }
 
     public function test_expired_sessions_are_denied(): void
     {
-        $admin = Admin::factory()->create([
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
-
-        $this->authenticateAdmin($admin);
-
-        // Expire the session
-        $session = $this->app['session'];
-        $session->put('admin_expires_at', now()->subHours(1)->timestamp);
-        $session->save();
-
-        $response = $this->getJson('/api/v1/admin/auth/me');
-        $response->assertUnauthorized()
-            ->assertJson(['success' => false, 'code' => 'UNAUTHENTICATED']);
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->travel(31)->minutes();
+        $this->adminRequest('GET', 'auth/me', $session)->assertUnauthorized();
     }
 
     public function test_session_missing_authentication_timestamps_denied(): void
     {
-        $admin = Admin::factory()->create([
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/api/v1/admin/test/forget-timestamps', function (\Illuminate\Http\Request $request) {
+            $request->session()->forget(['admin_authenticated_at', 'admin_expires_at']);
 
-        $this->actingAs($admin, 'admin');
-        $session = $this->app['session'];
-        // Don't set admin_authenticated_at or admin_expires_at
-        $session->save();
-
-        $response = $this->getJson('/api/v1/admin/auth/me');
-        $response->assertUnauthorized()
-            ->assertJson(['success' => false, 'code' => 'UNAUTHENTICATED']);
+            return response()->noContent();
+        });
+        $this->adminRequest('GET', 'test/forget-timestamps', $session)->assertNoContent();
+        $this->adminRequest('GET', 'auth/me', $session)->assertUnauthorized();
     }
 
     public function test_regular_user_cannot_access_admin_endpoint(): void

@@ -19,14 +19,9 @@ class ConfigureAdminSession
         $session = config('session');
         $guard = Auth::getDefaultDriver();
 
-        // In testing, use the configured session driver (array) but with admin table/cookie
-        // to allow session persistence across requests in the test client
-        $driver = app()->environment('testing') ? $session['driver'] : 'database';
-        $table = app()->environment('testing') ? ($session['table'] ?? 'sessions') : 'admin_sessions';
-
         try {
             config(['session' => array_replace($session, [
-                'driver' => $driver, 'table' => $table, 'cookie' => 'taqaddomi_admin_session',
+                'driver' => 'database', 'table' => 'admin_sessions', 'cookie' => 'taqaddomi_admin_session',
                 'path' => '/api/v1/admin', 'lifetime' => 30, 'expire_on_close' => true,
                 'http_only' => true, 'secure' => app()->isProduction() || $session['secure'],
                 'same_site' => 'lax', 'encrypt' => true,

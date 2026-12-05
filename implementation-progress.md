@@ -143,23 +143,20 @@ This document tracks the implementation status of all prompts for the Taqaddomi 
 - ✅ `admin-recovery-regeneration` — 3/24hr (admin_id)
 - ✅ `admin-routes` — 20/15min (IP)
 
-### Tests (124 tests: 60 passing, 64 skipped)
+### Prompt 10.1 verification
 
-| Test File | Tests | Passing | Skipped | Notes |
-|-----------|-------|---------|---------|-------|
-| AdminLoginTest | 7 | 7 | 0 | Password validation, pending state |
-| AdminTwoFactorVerificationTest | 13 | 2 | 11 | TOTP/recovery verification (skipped: array driver) |
-| AdminRecoveryCodeTest | 9 | 6 | 3 | Generation, hashing, single-use |
-| AdminRecoveryRegenerationTest | 8 | 1 | 7 | Auth requirements, code replacement |
-| AdminTwoFactorStatusTest | 7 | 3 | 4 | Status API, low-code indicator |
-| AdminTwoFactorEnrollmentTest | 8 | 7 | 1 | Enrollment logic, constraints |
-| AdminSecurityInvalidationTest | 9 | 9 | 0 | Auth version, session isolation |
-| AdminReauthenticationTest | 5 | 5 | 0 | Reauth flow, rate limits |
-| AdminMeTest | 3 | 3 | 0 | Current admin, session info |
-| AdminLogoutTest | 2 | 2 | 0 | Session destruction |
-| AdminSessionIsolationTest | 9 | 9 | 0 | Guard separation, cookie isolation |
+Administrative HTTP tests now carry the encrypted session cookie across requests and check its replacement on authentication and logout. Administrative sessions use `admin_sessions` in both testing and application environments. Duplicate or placeholder cases were consolidated into assertions against HTTP responses, database rows, and independent clients.
 
-**Skipped Tests Reason:** Array session driver doesn't persist across requests — full authentication flow (login → 2FA verify) requires database session driver. Implementation is correct and works with real sessions.
+The test suite covers reauthentication, recovery-code reuse, TOTP replay, session isolation and expiration, credential reset, and `auth_version` invalidation. It also verifies that failed reauthentication does not consume the second factor and that the TOTP used for enrollment cannot be replayed.
+
+The dedicated MariaDB run verifies InnoDB lock timeouts with two independent connections, replay rejection after the first transaction commits, and credential-reset serialization. See the [authentication verification guide](docs/backend/auth/02-admin-two-factor.md#automated-tests) for the test setup.
+
+| Regression run | Total | Passed | Failed | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|
+| SQLite | 100 | 93 | 0 | 7 | 726 |
+| MariaDB 10.4.32 | 100 | 100 | 0 | 0 | 1,011 |
+
+The SQLite skips are the InnoDB row-lock test, five demo-data tests that require a dedicated migrated MariaDB schema, and one MariaDB domain-relationship test.
 
 ### Documentation
 - ✅ `docs/backend/auth/02-admin-two-factor.md` — Complete reference
@@ -178,51 +175,6 @@ This document tracks the implementation status of all prompts for the Taqaddomi 
 
 ---
 
-## Git Status
+## Branch
 
-```bash
-# Current branch
-feature/10-admin-two-factor
-
-# Modified files
-M backend/app/Console/Commands/SetupSuperAdminTwoFactor.php
-M backend/app/Http/Controllers/Admin/AuthController.php
-M backend/app/Http/Controllers/Admin/TwoFactorController.php
-M backend/app/Http/Middleware/Admin/EnsureAdminAuthenticated.php
-M backend/app/Models/Admin/Admin.php
-M backend/app/Services/Admin/AuthenticationEvents.php
-M backend/app/Services/Admin/AuthenticationThrottle.php
-M backend/app/Services/Admin/TwoFactorService.php
-M backend/routes/admin.php
-M backend/tests/Feature/Admin/Auth/AdminLoginTest.php
-M backend/tests/Feature/Admin/Auth/AdminSessionIsolationTest.php
-
-# New files
-?? backend/app/Console/Commands/ResetAdminTwoFactor.php
-?? backend/app/Console/Commands/SetupAdminTwoFactor.php
-?? backend/database/migrations/2026_12_05_090921_add_auth_version_to_admins_table.php
-?? backend/tests/Feature/Admin/Auth/AdminRecoveryCodeTest.php
-?? backend/tests/Feature/Admin/Auth/AdminRecoveryRegenerationTest.php
-?? backend/tests/Feature/Admin/Auth/AdminSecurityInvalidationTest.php
-?? backend/tests/Feature/Admin/Auth/AdminTwoFactorEnrollmentTest.php
-?? backend/tests/Feature/Admin/Auth/AdminTwoFactorStatusTest.php
-?? backend/tests/Feature/Admin/Auth/AdminTwoFactorVerificationTest.php
-?? docs/backend/auth/02-admin-two-factor.md
-?? docs/backend/postman/taqaddomi-admin-auth.postman_collection.json
-?? implementation-progress.md
-```
-
----
-
-## Next Steps
-
-1. ✅ Run full test suite: `./vendor/bin/phpunit --filter=Admin` (124 tests)
-2. ✅ Create documentation (02-admin-two-factor.md, Postman collection)
-3. ✅ Create implementation-progress.md
-4. ⏳ Commit: `feat(auth): complete admin two-factor enrollment and recovery security`
-5. ⏳ Push to origin `feature/10-admin-two-factor`
-6. ⏳ Verify GitHub branch URL
-
----
-
-*Auto-updated on each prompt completion*
+Prompt 10.1 continues on `feature/10-admin-two-factor`. Prompt 11 awaits a separate request.

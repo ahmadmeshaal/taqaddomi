@@ -4,16 +4,12 @@ namespace Tests\Feature\Admin\Auth;
 
 use App\Models\Admin\Admin;
 use App\Models\Admin\AdminTwoFactor;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
 
-class AdminRecoveryRegenerationTest extends TestCase
+class AdminRecoveryRegenerationTest extends AdminAuthTestCase
 {
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -62,21 +58,33 @@ class AdminRecoveryRegenerationTest extends TestCase
 
     public function test_recent_reauthentication_required(): void
     {
-        [$admin, $secret, $recoveryCodes] = $this->createAdminWithRecoveryCodes();
-
-        // This test requires full authentication and recent reauthentication
-        // which doesn't work with array session driver in test environment.
-        $this->markTestSkipped('Requires full auth and recent reauth (array driver limitation)');
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $session)
+            ->assertForbidden()->assertJsonPath('code', 'REAUTHENTICATION_REQUIRED');
     }
 
     public function test_expired_reauthentication_rejected(): void
     {
-        $this->markTestSkipped('Requires full auth and recent reauth (array driver limitation)');
+        [$admin, $secret, $codes] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->reauth($session, $codes[0])->assertOk();
+        $this->travel(301)->seconds();
+        $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $session)
+            ->assertForbidden()->assertJsonPath('code', 'REAUTHENTICATION_REQUIRED');
     }
 
     public function test_successful_regeneration_creates_ten_new_codes(): void
     {
-        $this->markTestSkipped('Requires full auth and recent reauth (array driver limitation)');
+        [$admin, $secret, $codes] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->reauth($session, $codes[0])->assertOk();
+        $response = $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $session)
+            ->assertOk()->assertJsonCount(10, 'data.recovery_codes')->assertJsonPath('data.recovery_codes_remaining', 10);
+        $newCodes = $response->json('data.recovery_codes');
+        $this->assertCount(10, array_unique($newCodes));
+        $this->assertSame([], array_intersect($codes, $newCodes));
+        $this->authenticate($admin, $newCodes[0]);
     }
 
     public function test_previous_recovery_codes_become_invalid(): void
@@ -136,17 +144,32 @@ class AdminRecoveryRegenerationTest extends TestCase
 
     public function test_regeneration_authorization_cannot_be_reused(): void
     {
-        $this->markTestSkipped('Requires full auth and recent reauth (array driver limitation)');
+        [$admin, $secret, $codes] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->reauth($session, $codes[0])->assertOk();
+        $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $session)->assertOk();
+        $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $session)->assertUnauthorized();
     }
 
     public function test_rate_limits_enforced(): void
     {
-        $this->markTestSkipped('Requires full auth and recent reauth (array driver limitation)');
+        [$admin, $secret, $codes] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->reauth($session, $codes[0])->assertOk();
+        $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $session)->assertOk();
+        $nextSession = $this->authenticate($admin, $this->otp($secret, 1));
+        $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $nextSession);
+        $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $nextSession);
+        $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $nextSession)->assertTooManyRequests();
     }
 
     public function test_response_has_no_store_headers(): void
     {
-        $this->markTestSkipped('Requires full auth and recent reauth (array driver limitation)');
+        [$admin, $secret, $codes] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->reauth($session, $codes[0])->assertOk();
+        $response = $this->adminRequest('POST', 'auth/2fa/recovery-codes/regenerate', $session)->assertOk();
+        $this->assertTrue($response->headers->hasCacheControlDirective('no-store'));
     }
 
     public function test_plaintext_codes_not_in_logs_or_database(): void

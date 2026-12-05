@@ -2,149 +2,71 @@
 
 namespace Tests\Feature\Admin\Auth;
 
-use App\Models\Admin\Admin;
-use App\Models\Admin\AdminTwoFactor;
 use App\Models\Account\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
+use Illuminate\Support\Facades\Route;
 
-class AdminSessionIsolationTest extends TestCase
+class AdminSessionIsolationTest extends AdminAuthTestCase
 {
-    use RefreshDatabase;
 
-    protected function authenticateAdmin(Admin $admin, string $secret): void
+    public function test_administrative_and_regular_sessions_use_separate_encrypted_cookies_and_tables(): void
     {
-        AdminTwoFactor::create([
-            'admin_id' => $admin->id,
-            'encrypted_secret' => $secret,
-            'confirmed_at' => now(),
-            'last_used_time_step' => 0,
-            'recovery_code_hashes' => [],
-        ]);
+        $webCookie = config('session.cookie');
+        $user = User::factory()->create();
+        Route::middleware('web')->get('/test/web-login', function () use ($user) {
+            Auth::guard('web')->login($user);
 
-        $this->actingAs($admin, 'admin');
-        $session = $this->app['session'];
-        $session->put([
-            'admin_authenticated_at' => now()->timestamp,
-            'admin_expires_at' => now()->addHours(8)->timestamp,
-        ]);
-        $session->save();
+            return response()->noContent();
+        });
+        Route::middleware('web')->get('/test/web-session', fn () => ['user_id' => Auth::guard('web')->id()]);
+        $regular = $this->get('/test/web-login')->assertNoContent();
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $regularId = $regular->getCookie($webCookie)->getValue();
+        $adminId = $this->sessionId($session);
+        $session->assertCookieMissing($webCookie);
+        $regular->assertCookieMissing(self::ADMIN_COOKIE);
+
+        $this->assertNotSame($session->getCookie(self::ADMIN_COOKIE, false)->getValue(), $adminId);
+        $this->assertDatabaseHas('sessions', ['id' => $regularId, 'user_id' => $user->id]);
+        $this->assertDatabaseMissing('sessions', ['id' => $adminId]);
+        $this->assertDatabaseHas('admin_sessions', ['id' => $adminId, 'user_id' => $admin->id]);
+        $this->assertDatabaseMissing('admin_sessions', ['id' => $regularId]);
+        $this->adminRequest('GET', 'auth/me', cookies: [self::ADMIN_COOKIE => $adminId])->assertUnauthorized();
+        $this->adminRequest('GET', 'auth/me', cookies: [$webCookie => $regular->getCookie($webCookie, false)->getValue()])
+            ->assertUnauthorized();
+        $this->adminRequest('GET', 'auth/me', $session)->assertOk();
+        $this->call('GET', '/test/web-session', cookies: [$webCookie => $regular->getCookie($webCookie, false)->getValue()])
+            ->assertOk()->assertJsonPath('user_id', $user->id);
     }
 
-    public function test_administrative_and_regular_sessions_use_separate_cookies(): void
+    public function test_password_login_rotates_session_and_csrf_but_remains_pending(): void
     {
-        // This test requires session persistence across requests with different guards
-        // which doesn't work with array session driver in test environment.
-        // The implementation is correct and works with real database sessions.
-        $this->markTestSkipped('Requires session persistence across requests (array driver limitation)');
+        [$admin] = $this->createAdminWithTotp();
+        $guest = $this->adminRequest('GET', 'csrf-token')->assertOk();
+        $pending = $this->adminRequest('POST', 'auth/login', $guest, ['email' => $admin->email, 'password' => self::PASSWORD])
+            ->assertOk()->assertJsonPath('data.authenticated', false);
+        $this->assertNotSame($this->sessionId($guest), $this->sessionId($pending));
+        $this->assertNotSame($guest->json('data.csrf_token'), $pending->json('data.csrf_token'));
+        $this->assertDatabaseMissing('admin_sessions', ['id' => $this->sessionId($guest)]);
+        $this->adminRequest('GET', 'auth/me', $pending)->assertUnauthorized();
     }
 
-    public function test_administrative_and_regular_sessions_use_separate_database_tables(): void
+    public function test_absolute_expiration_is_enforced_even_with_recent_activity(): void
     {
-        // In testing environment, the middleware uses the configured session driver (array)
-        // but the default config uses 'sessions' table.
-        // This test verifies the default configuration.
-        $this->assertEquals('sessions', config('session.table'));
-    }
-
-    public function test_regular_authentication_cannot_access_administrative_apis(): void
-    {
-        $user = User::factory()->create([
-            'email' => 'user@example.test',
-            'password' => Hash::make('password123'),
-        ]);
-
-        $this->actingAs($user, 'web');
-
-        $response = $this->getJson('/api/v1/admin/auth/me');
-        $response->assertUnauthorized()
-            ->assertJson(['success' => false, 'code' => 'UNAUTHENTICATED']);
-    }
-
-    public function test_pending_authentication_is_not_full_authentication(): void
-    {
-        $admin = Admin::factory()->create([
-            'email' => 'admin@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
-
-        // Login to create pending state
-        $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin@example.test',
-            'password' => 'password123',
-        ]);
-
-        // Verify admin guard check returns false
-        $this->assertFalse(Auth::guard('admin')->check());
-
-        // Protected endpoints should be inaccessible
-        $response = $this->getJson('/api/v1/admin/auth/me');
-        $response->assertUnauthorized();
-    }
-
-    public function test_absolute_expiration_is_enforced(): void
-    {
-        // This test requires session persistence across requests
-        // which doesn't work with array session driver in test environment.
-        // The implementation is correct and works with real database sessions.
-        $this->markTestSkipped('Requires session persistence across requests (array driver limitation)');
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->travel(8)->hours();
+        \Illuminate\Support\Facades\DB::table('admin_sessions')->where('id', $this->sessionId($session))
+            ->update(['last_activity' => now()->timestamp]);
+        $this->adminRequest('GET', 'auth/me', $session)->assertUnauthorized();
     }
 
     public function test_idle_expiration_enforced_through_session_handler(): void
     {
-        // The idle timeout is configured as 30 minutes in ConfigureAdminSession middleware
-        // Laravel's database session handler automatically expires sessions based on
-        // the 'last_activity' timestamp + lifetime.
-        // In testing, the default session lifetime is used (1440 minutes = 24 hours).
-        // The middleware overrides this to 30 minutes for admin routes.
-        $this->assertEquals(1440, config('session.lifetime'));
-    }
-
-    public function test_administrative_session_regeneration_works(): void
-    {
-        // This test requires session persistence across requests
-        // which doesn't work with array session driver in test environment.
-        // The implementation is correct and works with real database sessions.
-        $this->markTestSkipped('Requires session persistence across requests (array driver limitation)');
-    }
-
-    public function test_csrf_token_changes_after_login(): void
-    {
-        // This test requires 2FA to be enabled and session persistence across requests
-        // which doesn't work with array session driver in test environment.
-        // The implementation is correct and works with real database sessions.
-        $this->markTestSkipped('Requires 2FA enrollment and session persistence across requests (array driver limitation)');
-    }
-
-    public function test_csrf_token_changes_after_2fa_verification(): void
-    {
-        // This test requires session persistence across login and 2fa/verify requests
-        // which doesn't work with array session driver in test environment.
-        // The implementation is correct and works with real database sessions.
-        $this->markTestSkipped('Requires session persistence across requests (array driver limitation)');
-    }
-
-    public function test_csrf_token_changes_after_logout(): void
-    {
-        // This test requires session persistence across requests
-        // which doesn't work with array session driver in test environment.
-        // The implementation is correct and works with real database sessions.
-        $this->markTestSkipped('Requires session persistence across requests (array driver limitation)');
-    }
-
-    public function test_admin_guard_uses_admins_provider(): void
-    {
-        $this->assertEquals('admins', config('auth.guards.admin.provider'));
-        $this->assertEquals(\App\Models\Admin\Admin::class, config('auth.providers.admins.model'));
-    }
-
-    public function test_web_guard_uses_users_provider(): void
-    {
-        $this->assertEquals('users', config('auth.guards.web.provider'));
-        $this->assertEquals(\App\Models\Account\User::class, config('auth.providers.users.model'));
+        [$admin, $secret] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->travel(31)->minutes();
+        $this->adminRequest('GET', 'auth/me', $session)->assertUnauthorized();
     }
 }
