@@ -12,12 +12,15 @@ use App\Models\Social\Comment;
 use App\Models\Social\Post;
 use App\Models\Tracking\Entry;
 use App\Models\Tracking\Tracker;
+use App\Policies\Admin\UserManagementPolicy;
 use App\Services\Admin\AdminAuthorizationService;
 use App\Session\AdminDatabaseSessionHandler;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -32,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
             $key = fn (Request $request): string => (string) ($request->user('admin')?->id ?? $request->ip());
             $limiter->for('admin-api', fn (Request $request) => Limit::perMinute(120)->by($key($request)));
             $limiter->for('admin-dashboard', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-user-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-session-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
         });
     }
@@ -41,6 +45,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Gate::policy(User::class, UserManagementPolicy::class);
+        Event::listen(Login::class, function (Login $event): void {
+            if ($event->guard === 'web' && $event->user instanceof User && request()->hasSession()) {
+                request()->session()->put('user_auth_version', $event->user->auth_version ?? 1);
+            }
+        });
+
         $this->app['session']->extend('admin_database', fn ($app) => new AdminDatabaseSessionHandler(
             $app['db']->connection($app['config']->get('session.connection')),
             'admin_sessions',

@@ -74,7 +74,7 @@ class OperationalAnalytics
         ];
     }
 
-    private function publishedPosts(): Builder
+    public function publishedPosts(): Builder
     {
         return DB::table('posts')->leftJoin('entries', 'entries.id', '=', 'posts.entry_id')
             ->leftJoin('trackers', 'trackers.id', '=', 'entries.tracker_id')
