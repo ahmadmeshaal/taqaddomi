@@ -12,7 +12,10 @@ return [
     'allowed_methods' => ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     'allowed_origins' => $allowedOrigins,
     'allowed_origins_patterns' => [],
-    'allowed_headers' => ['Accept', 'Authorization', 'Content-Type', 'X-CSRF-TOKEN', 'X-Requested-With', 'X-XSRF-TOKEN'],
+    'allowed_headers' => [
+        'Accept', 'Authorization', 'Content-Type', 'Idempotency-Key', 'X-CSRF-TOKEN',
+        'X-Request-ID', 'X-Requested-With', 'X-XSRF-TOKEN',
+    ],
     'exposed_headers' => ['Retry-After'],
     'max_age' => 0,
     'supports_credentials' => true,

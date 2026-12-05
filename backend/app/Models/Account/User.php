@@ -42,6 +42,7 @@ class User extends Authenticatable
         'email',
         'password',
         'date_of_birth',
+        'auth_version',
     ];
 
     protected $hidden = [
@@ -68,6 +69,7 @@ class User extends Authenticatable
             'privacy_acknowledged_at' => 'datetime',
             'deactivated_at' => 'datetime',
             'deletion_requested_at' => 'datetime',
+            'auth_version' => 'integer',
         ];
     }
 
