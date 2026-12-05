@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-05  
-**Current Branch:** `feature/15-categories-tags`
-**Base Branch:** `feature/14-admins-management`
+**Current Branch:** `feature/16-trackers-entries`
+**Base Branch:** `feature/15-categories-tags`
 
 ---
 
@@ -228,6 +228,16 @@ Fourteen administrative taxonomy endpoints implement bilingual categories, norma
 Final regression: **MariaDB 10.4.32: 153 passed, 0 failed, 0 errors, 0 skipped, 2,097 assertions. SQLite: 153 total, 142 passed, 0 failed, 0 errors, 11 skipped, 1,773 assertions.** SQLite skips the ten prior engine/schema cases documented under Prompt 14 plus the new taxonomy unique-index and row-lock contention test. All eleven ran successfully on isolated MariaDB at port 33322, schema `taqaddomi_testing`. Independent connections verified duplicate-slug contention and lifecycle row-lock waiting for both tables. Existing security and seeder regression coverage passed. The category listing count query uses one database query; MariaDB EXPLAIN uses existing taxonomy/tracker/pivot indexes. No new index is required by those plans.
 
 The [taxonomy guide](docs/backend/admin/04-categories-tags-management.md) and existing Postman collection document all routes, validation, duplicate creation returning 422, idempotent lifecycle, cache freshness and future integration requirements. Existing Prompt 14 remote recovery and external delivery limitations remain unresolved. No optimistic stale-edit detection or creation receipt replay is claimed. The taxonomy controller consolidates equivalent category/tag behavior and reuses existing permission Gates instead of duplicating policy classes.
+
+## Prompt 16 — Tracker and entry moderation
+
+Based on verified Prompt 15 commit `91d54014e186208d230c799d2c18421533e6ebce`. Baselines reproduced before implementation: MariaDB 153 passed/2,097 assertions; SQLite 142 passed/eleven skips/1,773 assertions. All testing uses a dedicated SQLite file or isolated MariaDB 10.4.32 instance on port 33323, schema `taqaddomi_testing`.
+
+Sixteen routes implement privacy-aware tracker/entry metadata, retained aggregate statistics, authorized lifecycle/habit history, safe media metadata, report-scoped inspection and reversible distribution restrictions. Resource policies and exact-target open-report checks apply to both roles. Private-content disclosure requires mandatory audit; no Super Admin privacy bypass exists. Owner lifecycle, content, activity dates, streak eligibility, taxonomy and media remain intact. Shared-list metadata excludes private candidates and rejects text search and private owner/activity filtering. Numeric-ID search is supported. Full public feeds, private browsing, block/follow/membership access and protected media delivery remain future integration points; this module must not be described as a complete user-facing visibility engine.
+
+The additive content-receipt migration reuses Prompt 13 actor/target/fingerprint semantics. Repeated active restrictions create no duplicate action or notification. Restorations preserve inherited restrictions; higher-authority reversals require fresh single-use proof. Independent MariaDB connections exercise the actual service with competing restrictions, restoration and parent/child operations. Listing query counts remain bounded. Existing indexes support representative tracker, entry and moderation lookup plans.
+
+Final regression: **MariaDB 164 passed, 0 failed, 0 errors, 0 skipped, 2,251 assertions. SQLite 164 total: 152 passed, 0 failed, 0 errors, 12 skipped, 1,918 assertions.** SQLite skips the eleven prior engine/schema cases documented under Prompt 15 plus the new content-service concurrency test, which needs independent InnoDB connections. All twelve passed on isolated MariaDB. Pint and whitespace checks passed. All nine tracker and seven entry routes were inspected. The receipt migration was confirmed applied to the isolated test database. See [tracker/entry guide](docs/backend/admin/05-trackers-entries-management.md). Prior CAPTCHA, remote recovery, production invitation delivery, React enrollment, invitation double-confirmation, user.access adoption, restricted notice/appeal access, PHP 8.4/MySQL runtime verification and taxonomy stale-edit limitations remain unresolved. Prompt 17 is not started.
 
 ## Upcoming Prompts
 
