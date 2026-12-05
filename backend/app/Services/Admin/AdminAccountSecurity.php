@@ -6,6 +6,7 @@ use App\Models\Admin\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 
 class AdminAccountSecurity
 {
@@ -14,6 +15,10 @@ class AdminAccountSecurity
     {
         $admin->auth_version++;
         $admin->save();
+        if ($admin->isAdmin() && Schema::hasTable('admin_invitations')) {
+            DB::table('admin_invitations')->where('admin_id', $admin->id)->whereNull('consumed_at')
+                ->whereNull('revoked_at')->update(['revoked_at' => now(), 'updated_at' => now()]);
+        }
         DB::table('admin_sessions')->where('user_id', $admin->id)->whereNull('revoked_at')
             ->update(AdminSessionService::revokedValues());
     }

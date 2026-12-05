@@ -677,7 +677,7 @@ Set `TAQADDOMI_TEST_MARIADB_PASSWORD` in the test shell if required. The suite c
 
 ## Remaining Limitations
 
-1. **No remote invitation workflow** — Future: Prompt 14 (Admin Management)
+1. **Remote recovery requires independent identity verification** — Prompt 14 adds invitations for new ordinary administrators; the remote recovery API remains closed. See the [administrator management guide](../admin/03-administrators-management.md).
 2. **No QR code generation** — Manual setup key entry only
 3. **Pending session targeting** — Sessions without `user_id` cannot be targeted by admin_id; `auth_version` check handles rejection on next request
 

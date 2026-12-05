@@ -19,7 +19,7 @@ class EnsureAdminAuthenticated
         $end = $session->get('admin_expires_at');
         $sessionAuthVersion = $session->get('admin_auth_version');
         $now = now()->timestamp;
-        $valid = $admin && $admin->isActive() && AdminAuthorizationService::supportsRole($admin->role)
+        $valid = $admin && $admin->isActive() && ! $admin->recovery_required && AdminAuthorizationService::supportsRole($admin->role)
             && is_int($start) && is_int($end)
             && $start <= $now && $now < $end && $end <= $start + 8 * 3600
             && $admin->hasTwoFactorEnabled()

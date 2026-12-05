@@ -25,7 +25,7 @@ Status records work against each implementation prompt. Existing functionality m
 | 11 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
 | 12 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md#prompt-12--dashboard-overview-and-analytics). |
 | 13 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md#prompt-13--administrative-users-management). |
-| 14 | `NOT_STARTED` | |
+| 14 | `TESTED` | See the [administrator management guide](admin/03-administrators-management.md). Remote recovery is explicitly closed until independent recipient identity verification is available. |
 | 15 | `NOT_STARTED` | |
 | 16 | `NOT_STARTED` | |
 | 17 | `NOT_STARTED` | |
