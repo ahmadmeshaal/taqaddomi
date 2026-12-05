@@ -273,12 +273,12 @@ class User extends Authenticatable
     public function isAdult(): bool
     {
         $birthDate = $this->getAttributes()['date_of_birth'] ?? null;
-        if (! is_string($birthDate) || ! preg_match('/^(\d{4})-(\d{2})-(\d{2})(?: 00:00:00)?$/D', $birthDate, $parts)) {
+        if (! is_string($birthDate) || ! preg_match('/^(\d{4})-(\d{2})-(\d{2})(?: (?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d)?$/D', $birthDate, $parts)) {
             return false;
         }
 
         return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])
-            && $this->date_of_birth->copy()->addYearsNoOverflow(18)->lte(today());
+            && $this->date_of_birth->copy()->startOfDay()->addYearsNoOverflow(18)->lte(today());
     }
 
     public function isMinor(): bool
