@@ -27,7 +27,7 @@ Status records work against each implementation prompt. Existing functionality m
 | 13 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md#prompt-13--administrative-users-management). |
 | 14 | `TESTED` | See the [administrator management guide](admin/03-administrators-management.md). Remote recovery is explicitly closed until independent recipient identity verification is available. |
 | 15 | `TESTED` | Fourteen taxonomy APIs; MariaDB 153 passed/2,097 assertions; SQLite 142 passed/11 skips. See [taxonomy guide](admin/04-categories-tags-management.md). |
-| 16 | `NOT_STARTED` | |
+| 16 | `TESTED` | Sixteen tracker/entry moderation APIs; MariaDB 164 passed/2,251 assertions; SQLite 152 passed/12 engine-specific skips. See [guide](admin/05-trackers-entries-management.md). |
 | 17 | `NOT_STARTED` | |
 | 18 | `NOT_STARTED` | |
 | 19 | `NOT_STARTED` | |
