@@ -21,5 +21,11 @@ Route::prefix('auth')->name('auth.')->group(function () {
         Route::post('/logout', [AuthController::class, 'logout'])->block(10, 10)->name('logout');
         Route::post('/reauth', [AuthController::class, 'reauthenticate'])
             ->middleware('throttle:20,15')->block(10, 10)->name('reauth');
+
+        Route::prefix('2fa')->name('2fa.')->group(function () {
+            Route::get('/status', [TwoFactorController::class, 'status'])->block(10, 10)->name('status');
+            Route::post('/recovery-codes/regenerate', [TwoFactorController::class, 'regenerateRecoveryCodes'])
+                ->middleware('throttle:3,1440')->block(10, 10)->name('recovery-codes.regenerate');
+        });
     });
 });

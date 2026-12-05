@@ -44,11 +44,7 @@ class AdminLoginTest extends TestCase
 
     public function test_valid_credentials_create_pending_authentication(): void
     {
-        $admin = Admin::factory()->create([
-            'email' => 'admin@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
+        [$admin, $secret] = $this->createAdminWithTotp();
 
         $response = $this->postJson('/api/v1/admin/auth/login', [
             'email' => 'admin@example.test',
@@ -62,7 +58,7 @@ class AdminLoginTest extends TestCase
                 'data' => [
                     'authenticated' => false,
                     'two_factor_required' => true,
-                    'two_factor_setup_required' => true,
+                    'two_factor_setup_required' => false,
                 ],
             ])
             ->assertJsonStructure([
@@ -75,11 +71,7 @@ class AdminLoginTest extends TestCase
 
     public function test_valid_credentials_alone_do_not_authenticate_admin_guard(): void
     {
-        $admin = Admin::factory()->create([
-            'email' => 'admin@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
+        [$admin, $secret] = $this->createAdminWithTotp();
 
         $this->postJson('/api/v1/admin/auth/login', [
             'email' => 'admin@example.test',
@@ -94,11 +86,7 @@ class AdminLoginTest extends TestCase
 
     public function test_invalid_password_returns_401(): void
     {
-        Admin::factory()->create([
-            'email' => 'admin@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
+        [$admin, $secret] = $this->createAdminWithTotp();
 
         $response = $this->postJson('/api/v1/admin/auth/login', [
             'email' => 'admin@example.test',
@@ -122,11 +110,23 @@ class AdminLoginTest extends TestCase
 
     public function test_inactive_administrator_cannot_authenticate(): void
     {
-        Admin::factory()->create([
+        $admin = Admin::factory()->create([
             'email' => 'admin@example.test',
             'password' => Hash::make('password123'),
             'is_active' => false,
         ]);
+
+        // Create 2FA for inactive admin
+        $google2fa = new Google2FA();
+        $secret = $google2fa->generateSecretKey();
+
+        $twoFactor = new AdminTwoFactor();
+        $twoFactor->admin_id = $admin->id;
+        $twoFactor->encrypted_secret = $secret;
+        $twoFactor->confirmed_at = now();
+        $twoFactor->last_used_time_step = 0;
+        $twoFactor->recovery_code_hashes = [];
+        $twoFactor->save();
 
         $response = $this->postJson('/api/v1/admin/auth/login', [
             'email' => 'admin@example.test',
@@ -158,11 +158,7 @@ class AdminLoginTest extends TestCase
 
     public function test_failed_login_attempts_are_rate_limited(): void
     {
-        Admin::factory()->create([
-            'email' => 'admin@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
+        [$admin, $secret] = $this->createAdminWithTotp();
 
         // Make 5 failed attempts
         for ($i = 0; $i < 5; $i++) {
@@ -186,27 +182,13 @@ class AdminLoginTest extends TestCase
 
     public function test_pending_state_expires_after_five_minutes(): void
     {
-        $admin = Admin::factory()->create([
-            'email' => 'admin3@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
+        [$admin, $secret] = $this->createAdminWithTotp();
 
         $google2fa = new Google2FA();
-        $secret = $google2fa->generateSecretKey();
-
-        $twoFactor = new AdminTwoFactor();
-        $twoFactor->admin_id = $admin->id;
-        $twoFactor->encrypted_secret = $secret;
-        $twoFactor->confirmed_at = now();
-        $twoFactor->last_used_time_step = 0;
-        $twoFactor->recovery_code_hashes = [];
-        $twoFactor->save();
-
         $code = $google2fa->getCurrentOtp($secret);
 
         $loginResponse = $this->postJson('/api/v1/admin/auth/login', [
-            'email' => 'admin3@example.test',
+            'email' => 'admin@example.test',
             'password' => 'password123',
         ]);
         $loginResponse->assertOk();
@@ -221,11 +203,7 @@ class AdminLoginTest extends TestCase
 
     public function test_email_normalization_trims_and_lowercases(): void
     {
-        Admin::factory()->create([
-            'email' => 'admin@example.test',
-            'password' => Hash::make('password123'),
-            'is_active' => true,
-        ]);
+        [$admin, $secret] = $this->createAdminWithTotp();
 
         $response = $this->postJson('/api/v1/admin/auth/login', [
             'email' => '  ADMIN@EXAMPLE.TEST  ',
@@ -238,11 +216,22 @@ class AdminLoginTest extends TestCase
 
     public function test_password_not_trimmed_or_modified(): void
     {
-        Admin::factory()->create([
+        $admin = Admin::factory()->create([
             'email' => 'admin@example.test',
             'password' => Hash::make('  password123  '),
             'is_active' => true,
         ]);
+
+        $google2fa = new Google2FA();
+        $secret = $google2fa->generateSecretKey();
+
+        $twoFactor = new AdminTwoFactor();
+        $twoFactor->admin_id = $admin->id;
+        $twoFactor->encrypted_secret = $secret;
+        $twoFactor->confirmed_at = now();
+        $twoFactor->last_used_time_step = 0;
+        $twoFactor->recovery_code_hashes = [];
+        $twoFactor->save();
 
         // Password with spaces should work as-is
         $response = $this->postJson('/api/v1/admin/auth/login', [
@@ -251,5 +240,23 @@ class AdminLoginTest extends TestCase
         ]);
 
         $response->assertOk();
+    }
+
+    public function test_admin_without_2fa_cannot_login(): void
+    {
+        $admin = Admin::factory()->create([
+            'email' => 'admin_no_2fa@example.test',
+            'password' => Hash::make('password123'),
+            'is_active' => true,
+        ]);
+
+        // No 2FA configured
+        $response = $this->postJson('/api/v1/admin/auth/login', [
+            'email' => 'admin_no_2fa@example.test',
+            'password' => 'password123',
+        ]);
+
+        $response->assertStatus(403)
+            ->assertJson(['success' => false, 'code' => 'TOTP_NOT_CONFIGURED']);
     }
 }

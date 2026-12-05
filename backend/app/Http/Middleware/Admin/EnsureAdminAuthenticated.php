@@ -15,10 +15,12 @@ class EnsureAdminAuthenticated
         $session = $request->session();
         $start = $session->get('admin_authenticated_at');
         $end = $session->get('admin_expires_at');
+        $sessionAuthVersion = $session->get('admin_auth_version');
         $now = now()->timestamp;
         $valid = $admin && $admin->isActive() && is_int($start) && is_int($end)
             && $start <= $now && $now < $end && $end <= $start + 8 * 3600
-            && $admin->hasTwoFactorEnabled();
+            && $admin->hasTwoFactorEnabled()
+            && $sessionAuthVersion === $admin->auth_version;
 
         if ($admin && ! $valid) {
             Auth::guard('admin')->logoutCurrentDevice();
