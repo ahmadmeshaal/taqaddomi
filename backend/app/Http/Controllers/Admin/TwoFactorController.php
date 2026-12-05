@@ -27,7 +27,7 @@ class TwoFactorController extends Controller
         $pending = $request->session()->get('admin_pending');
 
         if (
-            !is_array($pending) || !isset($pending['admin_id'], $pending['expires_at'], $pending['auth_version']) ||
+            ! is_array($pending) || ! isset($pending['admin_id'], $pending['expires_at'], $pending['auth_version']) ||
             now()->timestamp >= $pending['expires_at']
         ) {
             $request->session()->forget('admin_pending');
@@ -42,7 +42,7 @@ class TwoFactorController extends Controller
         // Find the administrator
         $admin = Admin::find($pending['admin_id']);
 
-        if (!$admin || !$admin->isActive() || ! AdminAuthorizationService::supportsRole($admin->role)) {
+        if (! $admin || ! $admin->isActive() || $admin->recovery_required || ! AdminAuthorizationService::supportsRole($admin->role)) {
             $request->session()->forget('admin_pending');
 
             return response()->json([
@@ -64,7 +64,7 @@ class TwoFactorController extends Controller
         }
 
         // Rate limiting
-        $key = 'admin-2fa:' . $admin->id;
+        $key = 'admin-2fa:'.$admin->id;
 
         if ($response = AuthenticationThrottle::limit($key)) {
             return $response;
@@ -79,7 +79,7 @@ class TwoFactorController extends Controller
             $pending['auth_version'],
         );
 
-        if (!$result['verified']) {
+        if (! $result['verified']) {
 
             AuthenticationEvents::record('admin_2fa_failed', $request, $admin);
 
@@ -93,7 +93,7 @@ class TwoFactorController extends Controller
         // Recheck account status
         $admin->refresh();
 
-        if (!$admin->isActive() || !$admin->hasTwoFactorEnabled()
+        if (! $admin->isActive() || $admin->recovery_required || ! $admin->hasTwoFactorEnabled()
             || $admin->auth_version !== $pending['auth_version']) {
             $request->session()->forget('admin_pending');
 
@@ -162,7 +162,7 @@ class TwoFactorController extends Controller
     {
         $admin = $request->user('admin');
 
-        if (!$admin) {
+        if (! $admin) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthenticated.',
@@ -197,7 +197,7 @@ class TwoFactorController extends Controller
     ): JsonResponse {
         $admin = $request->user('admin');
 
-        $key = 'admin-recovery-regeneration:' . $admin->id;
+        $key = 'admin-recovery-regeneration:'.$admin->id;
 
         if ($response = AuthenticationThrottle::limit($key)) {
             return $response;

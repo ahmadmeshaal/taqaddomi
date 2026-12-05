@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-05  
-**Current Branch:** `feature/10-admin-two-factor`  
-**Base Branch:** `main`
+**Current Branch:** `feature/14-admins-management`
+**Base Branch:** `feature/13-users-management`
 
 ---
 
@@ -207,7 +207,17 @@ Ten administrative endpoints provide user lookup, statistics, allowlisted detail
 
 The new InnoDB test used two connections and 18 assertions to verify that duplicate and conflicting account actions wait on the account lock, do not overwrite a committed ban, and safely resolve expiry versus reversal. SQLite skips that test and the eight engine-dependent cases from Prompt 12. MariaDB ran all nine. Pint passed for affected PHP files. Laravel listed all ten user routes and the every-minute schedule.
 
-The [user management API guide](docs/backend/admin/02-users-management.md) and [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json) describe the endpoint, role, privacy, and scheduler requirements. Regular-user sign-in and restricted access to notices and appeals depend on future APIs. Prompt 14 awaits a separate request.
+The [user management API guide](docs/backend/admin/02-users-management.md) and [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json) describe the endpoint, role, privacy, and scheduler requirements. Regular-user sign-in and restricted access to notices and appeals depend on future APIs.
+
+## Prompt 14 — Administrator management and enrollment
+
+Branch `feature/14-admins-management` starts at Prompt 13 commit `2cfafbef2e60680fd29d4265cec1673e7d66f65a`. The unmodified baseline reproduced on isolated MariaDB 10.4.32 (134 passed, 1,836 assertions) and SQLite (125 passed, 9 engine/schema skips, 1,525 assertions).
+
+The module registers 13 Super Admin management routes and three restricted enrollment routes. It adds `admin_invitations` and `admins.recovery_required`, hashes 256-bit invitation tokens, confirms mandatory TOTP and returns ten one-time recovery codes. Deactivation and bulk session revocation invalidate the target's credential generation. See the [administrator API guide](docs/backend/admin/03-administrators-management.md).
+
+Remote security recovery remains closed (`RECOVERY_VERIFICATION_UNAVAILABLE`, 503) until an independent recipient identity-verification procedure is approved. Trusted operator recovery through `admin:reset-2fa` remains available. Do not represent remote recovery as completed.
+
+Final isolated SQLite regression: **137 passed, 0 failed, 10 skipped, 1,691 assertions**. The ten skips are two pre-existing administrative MariaDB lock tests, one administrator-invitation InnoDB lock test, one user-moderation InnoDB lock test, five MariaDB demo-schema tests, and one MariaDB domain-relationship test. Each engine-specific scenario passed in the dedicated MariaDB suite. Final isolated MariaDB 10.4.32 regression: **147 passed, 0 failed, 0 skipped, 2,007 assertions**. The new invitation issuance test used separate InnoDB connections, observed a bounded lock timeout, and confirmed that reissue left one effective invitation. Remote identity verification and real production mail delivery remain external dependencies.
 
 ## Upcoming Prompts
 
