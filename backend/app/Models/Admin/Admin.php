@@ -21,7 +21,7 @@ class Admin extends Authenticatable
 
     protected $table = 'admins';
 
-    protected $fillable = ['full_name', 'username', 'email', 'password'];
+    protected $fillable = ['full_name', 'username', 'email', 'password', 'auth_version'];
 
     protected $hidden = ['password', 'super_admin_slot'];
 
@@ -31,6 +31,7 @@ class Admin extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
+            'auth_version' => 'integer',
         ];
     }
 
