@@ -39,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
             $limiter->for('admin-user-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-session-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-management', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-taxonomy', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-taxonomy-mutations', fn (Request $request) => Limit::perMinute(20)->by($key($request)));
             $limiter->for('admin-management-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-enrollment', fn (Request $request) => Limit::perMinute(20)->by((string) $request->ip()));
             $limiter->for('admin-enrollment-confirm', fn (Request $request) => Limit::perMinutes(15, 5)
