@@ -179,16 +179,30 @@ The two MariaDB concurrency tests passed with 22 assertions across independent I
 
 `php artisan route:list --path=api/v1/admin -vv` confirmed the 12 routes and the administrative middleware stack. Prompt 12 awaits a separate request.
 
+## Prompt 12 — Dashboard overview and analytics
+
+Branch: `feature/12-dashboard-overview`, based on Prompt 11 commit `f27cbb47bc7506e5da596bb3ebf7a3457c363580`. Before running tests, verified `2026_12_05_120000_add_admin_session_security_metadata` in the migration ledger of the dedicated `taqaddomi_testing` MariaDB instance. The Prompt 11 checkpoint reproduced on both isolated engines.
+
+Twelve read-only administrative APIs return KPI summaries, comparisons, zero-filled series, authorized activity, and queue counts. WAPM counts distinct tracker owners by documentation creation time in Sunday-based reporting weeks. The existing 70-permission catalog governs access. The scope-aware cache never substitutes for route authorization. Chart queries and commerce/AI decimal aggregates passed with both engines. No dashboard migration or index was added.
+
+| Regression run | Total | Passed | Failed | Errors | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|---:|
+| SQLite | 123 | 115 | 0 | 0 | 8 | 1,316 |
+| MariaDB 10.4.32 | 123 | 123 | 0 | 0 | 0 | 1,609 |
+
+The nine dashboard tests contributed 310 assertions in the final regression. SQLite skipped two InnoDB concurrency tests, five demo-data tests requiring a dedicated migrated MariaDB schema, and one MariaDB-dependent domain relationship test. MariaDB exercised all eight. Laravel listed all 12 dashboard routes with the administrative middleware, and Pint passed for the affected PHP files.
+
+See the [dashboard API guide](docs/backend/admin/01-dashboard-overview-analytics.md) and the updated [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json). Prompt 13 awaits a separate request.
+
 ## Upcoming Prompts
 
 | Prompt | Title | Status | Dependencies |
 |--------|-------|--------|--------------|
-| 12 | Dashboard Overview and Analytics | ⏳ Pending | 11 |
-| 13 | AI Creator Tools | ⏳ Pending | 11 |
+| 13 | Administrative User Management REST APIs | ⏳ Pending | 12 |
 | 14 | Admin Management CRUD | ⏳ Pending | 11 |
 
 ---
 
 ## Branch
 
-Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 continues on `feature/11-admin-authorization`.
+Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 is recorded on `feature/11-admin-authorization`. Prompt 12 is recorded on `feature/12-dashboard-overview`.
