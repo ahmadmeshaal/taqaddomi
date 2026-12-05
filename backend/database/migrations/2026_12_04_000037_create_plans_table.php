@@ -24,7 +24,9 @@ return new class extends Migration
             $table->index('is_active');
         });
 
-        DB::statement('ALTER TABLE plans ADD CONSTRAINT plans_price_check CHECK (price >= 0)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE plans ADD CONSTRAINT plans_price_check CHECK (price >= 0)');
+        }
     }
 
     public function down(): void

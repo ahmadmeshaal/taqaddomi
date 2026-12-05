@@ -11,6 +11,8 @@ class AdminTwoFactor extends Model
 
     protected $guarded = ['*'];
 
+    protected $fillable = ['admin_id', 'encrypted_secret', 'confirmed_at', 'last_used_time_step', 'recovery_code_hashes'];
+
     protected $hidden = [
         'encrypted_secret',
         'recovery_code_hashes',

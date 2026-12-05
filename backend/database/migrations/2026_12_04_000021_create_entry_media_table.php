@@ -24,13 +24,16 @@ return new class extends Migration
         });
 
         // Laravel's schema builder does not expose table CHECK constraints.
-        DB::statement(<<<'SQL'
-            ALTER TABLE entry_media
-            ADD CONSTRAINT entry_media_exactly_one_source_check CHECK (
-                (media_asset_id IS NOT NULL AND external_url IS NULL)
-                OR (media_asset_id IS NULL AND external_url IS NOT NULL)
-            )
-            SQL);
+        // SQLite doesn't support ALTER TABLE ADD CONSTRAINT CHECK, so only add for non-SQLite.
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement(<<<'SQL'
+                ALTER TABLE entry_media
+                ADD CONSTRAINT entry_media_exactly_one_source_check CHECK (
+                    (media_asset_id IS NOT NULL AND external_url IS NULL)
+                    OR (media_asset_id IS NULL AND external_url IS NOT NULL)
+                )
+                SQL);
+        }
     }
 
     public function down(): void

@@ -29,8 +29,10 @@ return new class extends Migration
             $table->foreign('plan_id')->references('id')->on('plans')->restrictOnDelete();
         });
 
-        DB::statement('ALTER TABLE subscriptions ADD CONSTRAINT subscriptions_demo_check CHECK (is_demo = 1)');
-        DB::statement('ALTER TABLE subscriptions ADD CONSTRAINT subscriptions_period_check CHECK (ends_at IS NULL OR starts_at < ends_at)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE subscriptions ADD CONSTRAINT subscriptions_demo_check CHECK (is_demo = 1)');
+            DB::statement('ALTER TABLE subscriptions ADD CONSTRAINT subscriptions_period_check CHECK (ends_at IS NULL OR starts_at < ends_at)');
+        }
     }
 
     public function down(): void
