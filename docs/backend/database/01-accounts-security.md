@@ -124,8 +124,12 @@ Indexes are `(user_id)`, `(last_activity)`, and `(expires_at)`. The existing use
 | `last_activity` | INT UNSIGNED | No | Unix timestamp |
 | `authenticated_at` | DATETIME | Yes | NULL |
 | `expires_at` | DATETIME | Yes | NULL |
+| `session_ref` | VARCHAR(64) | Yes | NULL, unique |
+| `auth_version` | INT UNSIGNED | Yes | NULL, credential generation |
+| `reauthenticated_at` | BIGINT UNSIGNED | Yes | NULL, Unix timestamp |
+| `revoked_at` | BIGINT UNSIGNED | Yes | NULL, Unix timestamp |
 
-Indexes cover `(user_id)` through the FK, `(last_activity)`, and `(expires_at)`. Keep the `user_id` spelling for Laravel's session handler. The `admin` guard uses the `admins` provider and the `taqaddomi_admin_session` cookie scoped to `/api/v1/admin`. The existing flow uses encrypted session payloads, a 30-minute idle timeout, an eight-hour absolute timeout stored in the payload, and Remember Me disabled. A password-verified session is pending until successful TOTP or recovery-code verification. Logout, proactive revocation on account deactivation, and expanded session management remain in the authentication prompts. Session identifiers and payloads are confidential.
+Indexes cover `(user_id)` through the FK, `(last_activity)`, and `(expires_at)`. Keep the `user_id` spelling for Laravel's session handler. The `admin` guard uses the `admins` provider and the `taqaddomi_admin_session` cookie scoped to `/api/v1/admin`. The existing flow uses encrypted session payloads, a 30-minute idle timeout, an eight-hour absolute timeout stored in the payload, and Remember Me disabled. A password-verified session is pending until successful TOTP or recovery-code verification. Prompt 11 adds an owner/activity index and persists authentication timestamps, an opaque reference, and the credential generation. Revocation clears the payload and marks the row. The session handler excludes revoked rows from reads and writes. The migration preserves pre-existing rows, and metadata is populated after their next valid administrative request. See the [session security guide](../auth/03-admin-authorization-security.md).
 
 ## A07 · password_reset_tokens
 

@@ -20,9 +20,9 @@ Status records work against each implementation prompt. Existing functionality m
 | 06 | `TESTED` | Five moderation and notification tables, existing audit/settings models, database queue/cache, migration reversibility and administrative authentication verified. See the [verification report](database/05-moderation-system.md) and [54-table P0 inventory](database/00-database-overview.md). |
 | 07 | `TESTED` | 39 domain models with isolated Eloquent and authentication verification. See [model reference](02-models-relationships.md). |
 | 08 | `TESTED` | Core defaults, 29 factories, isolated small/standard demo data, integrity checks and authentication regression verified. See [fixture guide and counts](03-factories-seeders.md). |
-| 09 | `NOT_STARTED` | |
-| 10 | `NOT_STARTED` | |
-| 11 | `NOT_STARTED` | |
+| 09 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
+| 10 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
+| 11 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
 | 12 | `NOT_STARTED` | |
 | 13 | `NOT_STARTED` | |
 | 14 | `NOT_STARTED` | |

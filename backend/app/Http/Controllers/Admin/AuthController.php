@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
 use App\Http\Requests\Admin\ReauthenticateRequest;
 use App\Models\Admin\Admin;
+use App\Services\Admin\AdminAuthorizationService;
+use App\Services\Admin\AdminSessionService;
 use App\Services\Admin\AuthenticationEvents;
 use App\Services\Admin\AuthenticationThrottle;
 use App\Services\Admin\TwoFactorService;
@@ -21,7 +23,7 @@ class AuthController extends Controller
     public function login(LoginRequest $request): JsonResponse
     {
         $session = $request->session();
-        $session->forget(['admin_pending', 'admin_reauthenticated_at']);
+        $session->forget('admin_pending');
         $email = $request->validated('email');
         $key = 'admin-login:'.hash('sha256', $email);
         if ($response = AuthenticationThrottle::limit($key)) {
@@ -34,7 +36,8 @@ class AuthController extends Controller
         if (! $admin) {
             Hash::make($password);
         }
-        if (! $admin || ! Hash::check($password, $admin->password) || ! $admin->isActive()) {
+        if (! $admin || ! Hash::check($password, $admin->password) || ! $admin->isActive()
+            || ! AdminAuthorizationService::supportsRole($admin->role)) {
             RateLimiter::hit($key, 900);
             AuthenticationEvents::record('admin_login_failed', $request, $admin);
 
@@ -70,7 +73,17 @@ class AuthController extends Controller
         ]]);
     }
 
-    public function me(Request $request): JsonResponse
+    public function permissions(Request $request, AdminAuthorizationService $authorization): JsonResponse
+    {
+        $request->validate(['admin_id' => 'prohibited', 'role' => 'prohibited']);
+        $admin = $request->user('admin');
+
+        return response()->json(['success' => true, 'data' => [
+            'role' => $admin->role, 'permissions' => $authorization->permissionsFor($admin),
+        ]]);
+    }
+
+    public function me(Request $request, AdminSessionService $sessions): JsonResponse
     {
         $admin = $request->user('admin');
 
@@ -80,7 +93,7 @@ class AuthController extends Controller
             'session' => [
                 'authenticated_at' => $request->session()->get('admin_authenticated_at'),
                 'expires_at' => $request->session()->get('admin_expires_at'),
-                'reauthenticated_at' => $request->session()->get('admin_reauthenticated_at'),
+                'reauthenticated_at' => $sessions->reauthenticatedAt($request),
             ],
         ]]);
     }
@@ -101,11 +114,11 @@ class AuthController extends Controller
         return response()->json(['success' => true, 'message' => 'Logged out successfully.', 'data' => ['authenticated' => false]]);
     }
 
-    public function reauthenticate(ReauthenticateRequest $request, TwoFactorService $twoFactorService): JsonResponse
+    public function reauthenticate(ReauthenticateRequest $request, TwoFactorService $twoFactorService, AdminSessionService $sessions): JsonResponse
     {
         $admin = $request->user('admin');
         $session = $request->session();
-        $session->forget('admin_reauthenticated_at');
+        $sessions->clearReauthentication($request);
         $key = 'admin-reauth:'.$admin->id;
         if ($response = AuthenticationThrottle::limit($key)) {
             return $response;
@@ -123,14 +136,13 @@ class AuthController extends Controller
         }
 
         $now = now()->microsecond(0);
-        $seconds = min(300, $session->get('admin_expires_at') - $now->timestamp);
-        if ($seconds <= 0) {
+        $seconds = min(AdminSessionService::REAUTH_SECONDS, $session->get('admin_expires_at') - $now->timestamp);
+        if ($seconds <= 0 || ! $sessions->recordReauthentication($request, $now->timestamp)) {
             return response()->json(['success' => false, 'message' => 'Unauthenticated.', 'code' => 'UNAUTHENTICATED'], 401);
         }
 
         RateLimiter::clear($key);
         AuthenticationEvents::record('admin_reauth_success', $request, $admin, $result['method']);
-        $session->put('admin_reauthenticated_at', $now->timestamp);
         return response()->json(['success' => true, 'message' => 'Identity confirmed successfully.', 'data' => [
             'reauthenticated' => true,
             'valid_for_seconds' => $seconds,

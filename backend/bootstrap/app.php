@@ -2,6 +2,9 @@
 
 use App\Http\Middleware\Admin\ConfigureAdminSession;
 use App\Http\Middleware\Admin\EnsureAdminAuthenticated;
+use App\Http\Middleware\Admin\EnsureAdminPermission;
+use App\Http\Middleware\Admin\EnsureRecentReauthentication;
+use App\Http\Middleware\Admin\EnsureSuperAdmin;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -45,6 +48,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'admin.auth' => EnsureAdminAuthenticated::class,
+            'admin.permission' => EnsureAdminPermission::class,
+            'admin.reauth' => EnsureRecentReauthentication::class,
+            'admin.super' => EnsureSuperAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) use ($usesJsonContract): void {
@@ -63,7 +69,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     'message' => 'Validation failed.',
                     'code' => 'VALIDATION_ERROR',
                     'errors' => $exception->errors(),
-                ], $exception->status);
+                ], $exception->status)->header('Cache-Control', 'no-store');
             }
 
             $status = match (true) {
@@ -75,7 +81,7 @@ return Application::configure(basePath: dirname(__DIR__))
             [$code, $message] = match ($status) {
                 400 => ['BAD_REQUEST', 'Invalid request.'],
                 401 => ['UNAUTHENTICATED', 'Unauthenticated.'],
-                403 => ['FORBIDDEN', 'Forbidden.'],
+                403 => ['FORBIDDEN', 'You are not authorized to perform this action.'],
                 404 => ['NOT_FOUND', 'Resource not found.'],
                 405 => ['METHOD_NOT_ALLOWED', 'Method not allowed.'],
                 409 => ['CONFLICT', 'Request conflicts with the current state.'],
@@ -93,7 +99,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 'success' => false,
                 'message' => $message,
                 'code' => $code,
-            ], $status, $headers);
+            ], $status, $headers)->header('Cache-Control', 'no-store');
         });
     })
     ->create();

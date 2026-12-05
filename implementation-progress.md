@@ -164,12 +164,26 @@ The SQLite skips are the InnoDB row-lock test, five demo-data tests that require
 
 ---
 
+## Prompt 11 — Administrative authorization and session security
+
+Branch: `feature/11-admin-authorization`. The Prompt 10.1 baseline at `6af7467` reproduced 100 passing MariaDB tests and 1,011 assertions. SQLite reproduced 93 passing tests, seven skips, and 726 assertions. The prior security scenarios remain in the regression suite.
+
+Prompt 11 adds fixed role capabilities and Gates, administrative authorization middleware, session-scoped recent verification with atomic single-use consumption, and owned-session listing and revocation. An additive migration publishes safe session metadata and protects revocation against stale writes. Account-wide invalidation uses the existing credential generation. See the [authorization guide](docs/backend/auth/03-admin-authorization-security.md) and the [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json).
+
+| Regression run | Total | Passed | Failed | Errors | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|---:|
+| SQLite | 114 | 106 | 0 | 0 | 8 | 1,006 |
+| MariaDB 10.4.32 | 114 | 114 | 0 | 0 | 0 | 1,299 |
+
+The two MariaDB concurrency tests passed with 22 assertions across independent InnoDB connections. They exercised credential reset, TOTP and recovery-code replay, atomic consumption of recent proof, and stale-session writes after revocation. SQLite skips those two engine-specific tests, five demo-data cases that need a dedicated migrated MariaDB schema, and one MariaDB domain-relationship test. All eight run on MariaDB.
+
+`php artisan route:list --path=api/v1/admin -vv` confirmed the 12 routes and the administrative middleware stack. Prompt 12 awaits a separate request.
+
 ## Upcoming Prompts
 
 | Prompt | Title | Status | Dependencies |
 |--------|-------|--------|--------------|
-| 11 | Admin Authorization & Permissions | ⏳ Pending | 10 |
-| 12 | Content Moderation System | ⏳ Pending | 11 |
+| 12 | Dashboard Overview and Analytics | ⏳ Pending | 11 |
 | 13 | AI Creator Tools | ⏳ Pending | 11 |
 | 14 | Admin Management CRUD | ⏳ Pending | 11 |
 
@@ -177,4 +191,4 @@ The SQLite skips are the InnoDB row-lock test, five demo-data tests that require
 
 ## Branch
 
-Prompt 10.1 continues on `feature/10-admin-two-factor`. Prompt 11 awaits a separate request.
+Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 continues on `feature/11-admin-authorization`.

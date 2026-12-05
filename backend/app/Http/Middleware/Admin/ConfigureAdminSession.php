@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware\Admin;
 
+use App\Services\Admin\AdminSessionService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,8 +22,9 @@ class ConfigureAdminSession
 
         try {
             config(['session' => array_replace($session, [
-                'driver' => 'database', 'table' => 'admin_sessions', 'cookie' => 'taqaddomi_admin_session',
-                'path' => '/api/v1/admin', 'lifetime' => 30, 'expire_on_close' => true,
+                'driver' => 'admin_database', 'table' => 'admin_sessions', 'cookie' => 'taqaddomi_admin_session',
+                'connection' => config('database.default'),
+                'path' => '/api/v1/admin', 'lifetime' => AdminSessionService::IDLE_MINUTES, 'expire_on_close' => true,
                 'http_only' => true, 'secure' => app()->isProduction() || $session['secure'],
                 'same_site' => 'lax', 'encrypt' => true,
             ])]);

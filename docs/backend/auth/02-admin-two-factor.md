@@ -639,6 +639,10 @@ recovery_code: (from generated set)
 
 ---
 
+## Authorization and recent verification
+
+The [administrative authorization guide](03-admin-authorization-security.md) documents the final permission matrix and session management routes. A database-backed reauthentication timestamp is bound to the current session and credential generation. Recovery-code regeneration enforces the permission and consumes fresh proof inside the same transaction as code rotation, session invalidation, and audit logging.
+
 ## Automated Tests
 
 From the backend directory, run the suite with `php artisan test`. The default suite needs `pdo_sqlite`. Tests create and use `storage/testing.sqlite` with database-backed cache and sessions. The administrative middleware writes to `admin_sessions` and regular web requests write to `sessions`.
