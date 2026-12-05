@@ -36,7 +36,7 @@ class AuthController extends Controller
         if (! $admin) {
             Hash::make($password);
         }
-        if (! $admin || ! Hash::check($password, $admin->password) || ! $admin->isActive()
+        if (! $admin || ! Hash::check($password, $admin->password) || ! $admin->isActive() || $admin->recovery_required
             || ! AdminAuthorizationService::supportsRole($admin->role)) {
             RateLimiter::hit($key, 900);
             AuthenticationEvents::record('admin_login_failed', $request, $admin);
@@ -129,9 +129,10 @@ class AuthController extends Controller
         $result = Hash::check($request->validated('password'), $admin->password)
             ? $twoFactorService->verifyWithResult($admin->id, $request->validated('code'), $authVersion)
             : ['verified' => false];
-        if (! $result['verified'] || ! $admin->refresh()->isActive() || ! $admin->hasTwoFactorEnabled()
+        if (! $result['verified'] || ! $admin->refresh()->isActive() || $admin->recovery_required || ! $admin->hasTwoFactorEnabled()
             || $admin->auth_version !== $authVersion) {
             AuthenticationEvents::record('admin_reauth_failed', $request, $admin);
+
             return response()->json(['success' => false, 'message' => 'Reauthentication failed.', 'code' => 'REAUTHENTICATION_FAILED'], 401);
         }
 
@@ -143,6 +144,7 @@ class AuthController extends Controller
 
         RateLimiter::clear($key);
         AuthenticationEvents::record('admin_reauth_success', $request, $admin, $result['method']);
+
         return response()->json(['success' => true, 'message' => 'Identity confirmed successfully.', 'data' => [
             'reauthenticated' => true,
             'valid_for_seconds' => $seconds,

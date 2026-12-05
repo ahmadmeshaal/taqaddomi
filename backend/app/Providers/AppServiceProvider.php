@@ -12,6 +12,7 @@ use App\Models\Social\Comment;
 use App\Models\Social\Post;
 use App\Models\Tracking\Entry;
 use App\Models\Tracking\Tracker;
+use App\Policies\Admin\AdminAccountPolicy;
 use App\Policies\Admin\UserManagementPolicy;
 use App\Services\Admin\AdminAuthorizationService;
 use App\Session\AdminDatabaseSessionHandler;
@@ -37,6 +38,11 @@ class AppServiceProvider extends ServiceProvider
             $limiter->for('admin-dashboard', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
             $limiter->for('admin-user-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-session-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-management', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-management-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-enrollment', fn (Request $request) => Limit::perMinute(20)->by((string) $request->ip()));
+            $limiter->for('admin-enrollment-confirm', fn (Request $request) => Limit::perMinutes(15, 5)
+                ->by((string) ($request->session()->get('admin_enrollment.invitation_id') ?? $request->ip())));
         });
     }
 
@@ -46,6 +52,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(User::class, UserManagementPolicy::class);
+        Gate::policy(Admin::class, AdminAccountPolicy::class);
         Event::listen(Login::class, function (Login $event): void {
             if ($event->guard === 'web' && $event->user instanceof User && request()->hasSession()) {
                 request()->session()->put('user_auth_version', $event->user->auth_version ?? 1);

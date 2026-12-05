@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminEnrollmentController;
+use App\Http\Controllers\Admin\Administrators\AdministratorController;
+use App\Http\Controllers\Admin\Administrators\AdministratorSessionController;
 use App\Http\Controllers\Admin\AdminSessionController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
@@ -15,6 +18,12 @@ Route::get('/csrf-token', fn (Request $request) => response()->json([
 ]))->block(10, 10)->name('csrf-token');
 
 Route::prefix('auth')->name('auth.')->group(function () {
+    Route::prefix('enrollment')->name('enrollment.')->middleware('throttle:admin-enrollment')->group(function () {
+        Route::post('/validate', [AdminEnrollmentController::class, 'validateInvitation'])->block(10, 10)->name('validate');
+        Route::post('/setup', [AdminEnrollmentController::class, 'setup'])->block(10, 10)->name('setup');
+        Route::post('/confirm', [AdminEnrollmentController::class, 'confirm'])->middleware('throttle:admin-enrollment-confirm')
+            ->block(10, 10)->name('confirm');
+    });
     Route::middleware(['admin.auth:guest', 'throttle:20,15'])->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->block(10, 10)->name('login');
         Route::post('/2fa/verify', [TwoFactorController::class, 'verify'])->block(10, 10)->name('2fa.verify');
@@ -47,6 +56,42 @@ Route::prefix('auth')->name('auth.')->group(function () {
                 ->block(10, 10)->name('recovery-codes.regenerate');
         });
     });
+});
+
+Route::prefix('admins')->name('admins.')->middleware(['admin.auth', 'admin.super', 'throttle:admin-management'])->group(function () {
+    Route::middleware('admin.permission:admins.view')->group(function () {
+        Route::get('/', [AdministratorController::class, 'index'])->block(10, 10)->name('index');
+        Route::get('/statistics', [AdministratorController::class, 'statistics'])->block(10, 10)->name('statistics');
+        Route::get('/{admin}', [AdministratorController::class, 'show'])->whereNumber('admin')->block(10, 10)->name('show');
+        Route::get('/{admin}/activity-history', [AdministratorSessionController::class, 'activity'])
+            ->middleware('admin.permission:audit_logs.view,security_events.view')->whereNumber('admin')->block(10, 10)->name('activity');
+    });
+    Route::post('/', [AdministratorController::class, 'store'])
+        ->middleware(['admin.permission:admins.create', 'throttle:admin-management-mutations', 'admin.reauth'])
+        ->block(10, 10)->name('store');
+    Route::patch('/{admin}', [AdministratorController::class, 'update'])
+        ->middleware(['admin.permission:admins.update', 'throttle:admin-management-mutations', 'admin.reauth'])
+        ->whereNumber('admin')->block(10, 10)->name('update');
+    Route::post('/{admin}/deactivate', [AdministratorController::class, 'deactivate'])
+        ->middleware(['admin.permission:admins.deactivate', 'throttle:admin-management-mutations', 'admin.reauth'])
+        ->whereNumber('admin')->block(10, 10)->name('deactivate');
+    Route::post('/{admin}/reactivate', [AdministratorController::class, 'reactivate'])
+        ->middleware(['admin.permission:admins.reactivate', 'throttle:admin-management-mutations', 'admin.reauth'])
+        ->whereNumber('admin')->block(10, 10)->name('reactivate');
+    Route::post('/{admin}/invitation/resend', [AdministratorController::class, 'resend'])
+        ->middleware(['admin.permission:admins.create', 'throttle:admin-management-mutations', 'admin.reauth'])
+        ->whereNumber('admin')->block(10, 10)->name('invitation.resend');
+    Route::post('/{admin}/security/reset', [AdministratorController::class, 'resetSecurity'])
+        ->middleware(['admin.permission:admins.security.reset', 'throttle:admin-management-mutations', 'admin.reauth'])
+        ->whereNumber('admin')->block(10, 10)->name('security.reset');
+    Route::get('/{admin}/sessions', [AdministratorSessionController::class, 'index'])
+        ->middleware('admin.permission:admins.sessions.view')->whereNumber('admin')->block(10, 10)->name('sessions.index');
+    Route::delete('/{admin}/sessions/{session_ref}', [AdministratorSessionController::class, 'destroy'])
+        ->middleware(['admin.permission:admins.sessions.revoke', 'throttle:admin-management-mutations', 'admin.reauth'])
+        ->whereNumber('admin')->where('session_ref', '[a-f0-9]{64}')->block(10, 10)->name('sessions.destroy');
+    Route::post('/{admin}/sessions/revoke-all', [AdministratorSessionController::class, 'revokeAll'])
+        ->middleware(['admin.permission:admins.sessions.revoke', 'throttle:admin-management-mutations', 'admin.reauth'])
+        ->whereNumber('admin')->block(10, 10)->name('sessions.revoke-all');
 });
 
 Route::prefix('dashboard')->name('dashboard.')
