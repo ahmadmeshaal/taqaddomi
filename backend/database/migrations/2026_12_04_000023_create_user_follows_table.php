@@ -25,7 +25,9 @@ return new class extends Migration
             $table->foreign('following_id')->references('id')->on('users')->cascadeOnDelete();
         });
 
-        DB::statement('ALTER TABLE user_follows ADD CONSTRAINT user_follows_distinct_users_check CHECK (follower_id <> following_id)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE user_follows ADD CONSTRAINT user_follows_distinct_users_check CHECK (follower_id <> following_id)');
+        }
     }
 
     public function down(): void

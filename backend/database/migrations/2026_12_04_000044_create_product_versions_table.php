@@ -37,8 +37,10 @@ return new class extends Migration
             $table->foreign('reviewed_by')->references('id')->on('admins')->nullOnDelete();
         });
 
-        DB::statement('ALTER TABLE product_versions ADD CONSTRAINT product_versions_price_check CHECK (price >= 0)');
-        DB::statement('ALTER TABLE product_versions ADD CONSTRAINT product_versions_number_check CHECK (version_number > 0)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE product_versions ADD CONSTRAINT product_versions_price_check CHECK (price >= 0)');
+            DB::statement('ALTER TABLE product_versions ADD CONSTRAINT product_versions_number_check CHECK (version_number > 0)');
+        }
     }
 
     public function down(): void

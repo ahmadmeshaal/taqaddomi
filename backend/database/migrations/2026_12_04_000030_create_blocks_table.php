@@ -21,7 +21,9 @@ return new class extends Migration
             $table->foreign('blocked_id')->references('id')->on('users')->cascadeOnDelete();
         });
 
-        DB::statement('ALTER TABLE blocks ADD CONSTRAINT blocks_distinct_users_check CHECK (blocker_id <> blocked_id)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE blocks ADD CONSTRAINT blocks_distinct_users_check CHECK (blocker_id <> blocked_id)');
+        }
     }
 
     public function down(): void

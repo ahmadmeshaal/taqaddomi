@@ -31,7 +31,9 @@ return new class extends Migration
             $table->foreign('tracker_id')->references('id')->on('trackers')->cascadeOnDelete();
         });
 
-        DB::statement('ALTER TABLE ai_insights ADD CONSTRAINT ai_insights_period_check CHECK (period_end IS NULL OR period_start IS NULL OR period_end >= period_start)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE ai_insights ADD CONSTRAINT ai_insights_period_check CHECK (period_end IS NULL OR period_start IS NULL OR period_end >= period_start)');
+        }
     }
 
     public function down(): void
