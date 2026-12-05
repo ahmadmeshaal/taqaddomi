@@ -596,7 +596,7 @@ A Postman collection is available at: `docs/backend/postman/taqaddomi-admin-auth
 - **Reauthenticate** - Sensitive operation verification
 - **Logout** - Terminate session
 
-Each request includes pre-request scripts to handle CSRF token extraction and cookie management automatically.
+Start with **Get CSRF Token**. The Postman cookie jar follows administrative cookie rotation, and collection tests capture replacement CSRF tokens after password verification and 2FA. Set account credentials in a private local environment.
 
 ---
 
@@ -613,6 +613,10 @@ Each request includes pre-request scripts to handle CSRF token extraction and co
 9. **Account deactivation check**: Verified on every authenticated request
 
 ---
+
+## Administrative authorization and session management
+
+The current administrative role and permissions are available at `GET /api/v1/admin/auth/permissions`. Use `GET /api/v1/admin/auth/sessions` to list active owned sessions. Revoking one or all other sessions requires the administrative cookie, the current CSRF token, and fresh single-use reauthentication. See the [authorization and session security guide](03-admin-authorization-security.md) for route contracts and integration tests.
 
 ## Version History
 

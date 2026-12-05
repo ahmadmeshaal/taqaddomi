@@ -4,8 +4,13 @@ namespace Tests\Feature\Admin\Auth;
 
 use App\Models\Admin\Admin;
 use App\Models\Admin\AdminTwoFactor;
+use App\Services\Admin\AdminSessionService;
 use App\Services\Admin\TwoFactorService;
+use App\Session\AdminDatabaseSessionHandler;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\Request;
+use Illuminate\Session\Store;
 use Illuminate\Support\Facades\DB;
 use PragmaRX\Google2FA\Google2FA;
 use Tests\TestCase;
@@ -82,6 +87,77 @@ class AdminMariaDbConcurrencyTest extends TestCase
             $this->assertTrue($service->verifyWithResult($admin->id, $fixture['recovery_codes'][1], $version + 1)['verified']);
         } finally {
             DB::setDefaultConnection('tests');
+            $admin->delete();
+            DB::purge('auth_contender');
+        }
+    }
+
+    public function test_revocation_guards_a_stale_write_and_recent_proof_is_atomic_across_connections(): void
+    {
+        $this->freezeTime();
+        $primary = DB::connection();
+        if ($primary->getDriverName() !== 'mariadb') {
+            $this->markTestSkipped('Requires two MariaDB connections contending on InnoDB session rows.');
+        }
+
+        $this->artisan('migrate', ['--force' => true])->assertSuccessful();
+        config(['database.connections.auth_contender' => array_replace($primary->getConfig(), ['name' => 'auth_contender'])]);
+        $contender = DB::connection('auth_contender');
+        $contender->statement('SET SESSION innodb_lock_wait_timeout = 1');
+        $this->assertNotSame($primary->getPdo(), $contender->getPdo());
+
+        $admin = Admin::factory()->create()->refresh();
+        $request = Request::create('/api/v1/admin/auth/sessions/revoke-others', 'POST');
+        $sessionId = \Illuminate\Support\Str::random(40);
+        $handler = new AdminDatabaseSessionHandler($contender, 'admin_sessions', 30, $this->app);
+        $store = new Store('taqaddomi_admin_session', $handler, $sessionId);
+        $store->put([
+            'admin_auth_version' => $admin->auth_version,
+            'admin_authenticated_at' => now()->timestamp,
+            'admin_expires_at' => now()->addHours(8)->timestamp,
+        ]);
+        $request->setLaravelSession($store);
+        $sessions = app(AdminSessionService::class);
+        $previous = $this->app['request'];
+        try {
+            $primary->table('admin_sessions')->insert(AdminSessionService::metadata($store, $admin->id) + [
+                'id' => $sessionId, 'user_id' => $admin->id, 'last_activity' => now()->timestamp,
+                'reauthenticated_at' => now()->timestamp, 'payload' => base64_encode('stale-test-state'),
+            ]);
+            $this->assertSame('stale-test-state', $handler->read($sessionId));
+            $this->app->instance('request', $request);
+            $request->setUserResolver(fn () => $admin);
+
+            $primary->transaction(function () use ($sessions, $request) {
+                $sessions->consumeReauthentication($request);
+                DB::setDefaultConnection('auth_contender');
+                try {
+                    $this->assertLockTimeout(fn () => $sessions->consumeReauthentication($request));
+                } finally {
+                    DB::setDefaultConnection('tests');
+                }
+            });
+
+            DB::setDefaultConnection('auth_contender');
+            try {
+                $sessions->consumeReauthentication($request);
+                $this->fail('Consumed authorization was accepted by the second connection.');
+            } catch (HttpResponseException $exception) {
+                $this->assertSame('REAUTHENTICATION_REQUIRED', $exception->getResponse()->getData()->code);
+            } finally {
+                DB::setDefaultConnection('tests');
+            }
+
+            $primary->transaction(function () use ($primary, $handler, $sessionId) {
+                $primary->table('admin_sessions')->where('id', $sessionId)->update(AdminSessionService::revokedValues());
+                $this->assertLockTimeout(fn () => $handler->write($sessionId, 'stale-test-state'));
+            });
+            $handler->write($sessionId, 'stale-test-state');
+            $this->assertSame('', $handler->read($sessionId));
+            $this->assertDatabaseHas('admin_sessions', ['id' => $sessionId, 'payload' => '', 'revoked_at' => now()->timestamp]);
+        } finally {
+            $this->app->instance('request', $previous);
+            $admin->securityEvents()->delete();
             $admin->delete();
             DB::purge('auth_contender');
         }

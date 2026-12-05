@@ -10,6 +10,8 @@ use PragmaRX\Google2FA\Google2FA;
 
 class TwoFactorService
 {
+    public function __construct(private AdminAccountSecurity $accountSecurity) {}
+
     public function verify(int $adminId, string $code): bool
     {
         $result = $this->verifyWithResult($adminId, $code);
@@ -176,8 +178,7 @@ class TwoFactorService
             }
 
             // Increment auth_version to invalidate existing sessions
-            $lockedAdmin->auth_version = $lockedAdmin->auth_version + 1;
-            $lockedAdmin->save();
+            $this->accountSecurity->invalidateLocked($lockedAdmin);
 
             $twoFactor = new AdminTwoFactor();
 
@@ -231,8 +232,7 @@ class TwoFactorService
             $twoFactor->save();
 
             // Increment auth_version to invalidate existing sessions
-            $admin->auth_version = $admin->auth_version + 1;
-            $admin->save();
+            $this->accountSecurity->invalidateLocked($admin);
 
             return [
                 'recovery_codes' => $recoveryCodes,
@@ -261,9 +261,8 @@ class TwoFactorService
             }
 
             // Increment auth_version to invalidate all existing sessions
-            $admin->auth_version = $admin->auth_version + 1;
             $admin->password = $newPassword;
-            $admin->save();
+            $this->accountSecurity->invalidateLocked($admin);
 
             $twoFactor = AdminTwoFactor::where('admin_id', $adminId)
                 ->lockForUpdate()
