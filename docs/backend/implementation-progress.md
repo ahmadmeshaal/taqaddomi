@@ -1,0 +1,45 @@
+# Backend implementation progress
+
+Status records work against each implementation prompt. Existing functionality may inform a later prompt's assessment once its requirements are supplied.
+
+| State | Meaning |
+| --- | --- |
+| `NOT_STARTED` | Work against the prompt has yet to begin. |
+| `IN_PROGRESS` | Inspection or implementation is underway. |
+| `IMPLEMENTED` | The requested implementation is in place and awaits verification. |
+| `TESTED` | The implementation has recorded verification evidence. |
+| `BLOCKED` | A required dependency prevents progress. |
+
+| Prompt | Status | Scope or evidence |
+| --- | --- | --- |
+| 01 | `TESTED` | Backend foundation. Five Laravel tests, 14 assertions, and local HTTP and MariaDB verification. See [foundation report](01-foundation.md). |
+| 02 | `TESTED` | Accounts, Authentication and Security schema. Eleven Group A tables verified on MariaDB, with isolated constraint and admin HTTP regression checks. See [schema report](database/01-accounts-security.md). |
+| 03 | `TESTED` | Tracking, entries, and media schema. Ten Group B tables and three Group A media foreign keys verified on MariaDB, with isolated constraint and admin HTTP regression checks. See [schema report](database/02-tracking-media.md). |
+| 04 | `TESTED` | Eight social and three messaging tables, the deferred read marker, isolated MariaDB rollback and admin HTTP regression verified. See [schema report](database/03-social-messaging.md). |
+| 05 | `TESTED` | Two AI and nine Creator and commerce tables verified on MariaDB, including version retention, decimal precision, rollback and admin authentication. See [schema report](database/04-ai-commerce.md). |
+| 06 | `TESTED` | Five moderation and notification tables, existing audit/settings models, database queue/cache, migration reversibility and administrative authentication verified. See the [verification report](database/05-moderation-system.md) and [54-table P0 inventory](database/00-database-overview.md). |
+| 07 | `TESTED` | 39 domain models with isolated Eloquent and authentication verification. See [model reference](02-models-relationships.md). |
+| 08 | `TESTED` | Core defaults, 29 factories, isolated small/standard demo data, integrity checks and authentication regression verified. See [fixture guide and counts](03-factories-seeders.md). |
+| 09 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
+| 10 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
+| 11 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
+| 12 | `NOT_STARTED` | |
+| 13 | `NOT_STARTED` | |
+| 14 | `NOT_STARTED` | |
+| 15 | `NOT_STARTED` | |
+| 16 | `NOT_STARTED` | |
+| 17 | `NOT_STARTED` | |
+| 18 | `NOT_STARTED` | |
+| 19 | `NOT_STARTED` | |
+| 20 | `NOT_STARTED` | |
+| 21 | `NOT_STARTED` | |
+| 22 | `NOT_STARTED` | |
+| 23 | `NOT_STARTED` | |
+| 24 | `NOT_STARTED` | |
+| 25 | `NOT_STARTED` | |
+| 26 | `NOT_STARTED` | |
+| 27 | `NOT_STARTED` | |
+| 28 | `NOT_STARTED` | |
+| 29 | `NOT_STARTED` | |
+| 30 | `NOT_STARTED` | |
+| 31 | `NOT_STARTED` | |

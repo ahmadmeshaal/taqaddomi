@@ -2,43 +2,88 @@
 
 namespace Database\Factories;
 
+use App\Models\Account\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
- */
+/** @extends Factory<User> */
 class UserFactory extends Factory
 {
-    /**
-     * The current password being used by the factory.
-     */
-    protected static ?string $password;
+    protected $model = User::class;
 
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
+    protected static ?string $password = null;
+
+    public function configure(): static
+    {
+        return $this->afterMaking(function (User $user) {
+            if (! $user->isAdult() || $user->email_verified_at === null) {
+                $user->account_visibility = 'private';
+            }
+        });
+    }
+
     public function definition(): array
     {
         return [
-            'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
+            'full_name' => 'Demo '.fake()->firstName(),
+            'username' => fake()->unique()->bothify('demo_##########'),
+            'email' => fake()->unique()->bothify('reader##########@example.test'),
+            'password' => static::$password ??= Hash::make(Str::random(48)),
+            'date_of_birth' => today()->subYears(25)->toDateString(),
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'account_status' => 'active',
+            'account_visibility' => 'private',
         ];
     }
 
-    /**
-     * Indicate that the model's email address should be unverified.
-     */
+    public function verified(): static
+    {
+        return $this->state(fn () => ['email_verified_at' => now()]);
+    }
+
     public function unverified(): static
     {
-        return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
-        ]);
+        return $this->state(fn () => ['email_verified_at' => null]);
+    }
+
+    public function adult(): static
+    {
+        return $this->state(fn () => ['date_of_birth' => today()->subYears(28)]);
+    }
+
+    public function minor(): static
+    {
+        return $this->state(fn () => ['date_of_birth' => today()->subYears(16)]);
+    }
+
+    public function privateAccount(): static
+    {
+        return $this->state(fn () => ['account_visibility' => 'private']);
+    }
+
+    public function publicAccount(): static
+    {
+        return $this->state(fn () => ['account_visibility' => 'public']);
+    }
+
+    public function suspended(): static
+    {
+        return $this->state(fn () => ['account_status' => 'suspended']);
+    }
+
+    public function banned(): static
+    {
+        return $this->state(fn () => ['account_status' => 'banned']);
+    }
+
+    public function deactivated(): static
+    {
+        return $this->state(fn () => ['account_status' => 'deactivated', 'deactivated_at' => now()]);
+    }
+
+    public function pendingDeletion(): static
+    {
+        return $this->state(fn () => ['account_status' => 'pending_deletion', 'deletion_requested_at' => now()]);
     }
 }
