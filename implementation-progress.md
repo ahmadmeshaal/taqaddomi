@@ -1,0 +1,194 @@
+# Implementation Progress — Taqaddomi Platform
+
+**Last Updated:** 2026-12-05  
+**Current Branch:** `feature/10-admin-two-factor`  
+**Base Branch:** `main`
+
+---
+
+## Summary
+
+This document tracks the implementation status of all prompts for the Taqaddomi platform backend.
+
+---
+
+## Prompt 01-08: Foundation & Core Features
+
+| Prompt | Title | Status | Branch | Notes |
+|--------|-------|--------|--------|-------|
+| 01 | Laravel 12 Project Setup | ✅ Complete | main | PHP 8.4, Laravel 12, MariaDB |
+| 02 | Database Schema (Core) | ✅ Complete | main | Users, roles, permissions, sessions |
+| 03 | User Authentication | ✅ Complete | main | Web guard, email verification, password reset |
+| 04 | Admin Models & Relationships | ✅ Complete | main | Admin, AdminTwoFactor, AdminSession models |
+| 05 | Admin Authentication REST APIs | ✅ Complete | main | Login, 2FA verify, me, logout, reauth |
+| 06 | Admin Session Management | ✅ Complete | main | Separate admin_sessions table, CSRF rotation |
+| 07 | Security Events & Rate Limiting | ✅ Complete | main | security_events table, configurable throttle |
+| 08 | Admin Middleware & Guards | ✅ Complete | main | EnsureAdminAuthenticated, auth_version check |
+
+---
+
+## Prompt 09: Admin Authentication REST APIs (Completed)
+
+**Branch:** `main` (merged)
+
+### Completed Features
+- ✅ POST `/api/v1/admin/auth/login` — Password validation, creates pending state
+- ✅ POST `/api/v1/admin/auth/2fa/verify` — TOTP + recovery code verification
+- ✅ GET `/api/v1/admin/auth/me` — Current admin + session info
+- ✅ POST `/api/v1/admin/auth/logout` — Session destruction, CSRF rotation
+- ✅ POST `/api/v1/admin/auth/reauth` — Reauthentication for sensitive actions
+- ✅ TOTP replay protection via `last_used_time_step`
+- ✅ Rate limiting: 5 attempts / 15 min per admin
+- ✅ Security events: login_success, 2fa_failed, reauth_success/failed
+
+### Tests (28 passing)
+- AdminLoginTest (7 tests)
+- AdminTwoFactorVerificationTest (13 tests)
+- AdminReauthenticationTest (5 tests)
+- AdminMeTest (3 tests)
+- AdminLogoutTest (2 tests)
+
+---
+
+## Prompt 10: Admin Two-Factor Enrollment & Recovery (CURRENT)
+
+**Branch:** `feature/10-admin-two-factor`
+
+### Completed Features
+
+#### Database Migration
+- ✅ `2026_12_05_090921_add_auth_version_to_admins_table.php`
+  - Added `auth_version` BIGINT UNSIGNED DEFAULT 1
+  - Enables targeted session invalidation on credential rotation
+
+#### Model Updates
+- ✅ `Admin.php` — Added `auth_version` to `$fillable` and `$casts`
+- ✅ `AdminTwoFactor.php` — Added `admin_id` to `$fillable`
+
+#### Service Layer
+- ✅ `TwoFactorService.php` — Complete rewrite with:
+  - `verifyWithResult()` — Returns enum: TOTP / RECOVERY_CODE / INVALID
+  - `generateEnrollmentData()` — Creates secret + 10 recovery codes
+  - `verifyTotpForEnrollment()` — Validates TOTP during enrollment
+  - `saveEnrollment()` — Transactional save with row locks
+  - `regenerateRecoveryCodes()` — API endpoint logic with reauth
+  - `resetTwoFactor()` — Emergency reset logic
+  - Generates TOTP secret (32 Base32 chars)
+  - Generates recovery codes (20 hex chars, 80 bits each)
+  - Individual bcrypt hashing of recovery codes
+  - Single-use consumption with array reindexing
+
+#### Controllers
+- ✅ `AuthController.php`
+  - `login()` — Checks 2FA enrollment, returns `two_factor_required`
+  - `reauthenticate()` — Uses `verifyWithResult()`, tracks method
+- ✅ `TwoFactorController.php`
+  - `status()` — Returns 2FA status, recovery codes remaining, low indicator
+  - `regenerateRecoveryCodes()` — Requires recent reauth, rate limited (3/24hr)
+
+#### Middleware
+- ✅ `EnsureAdminAuthenticated.php`
+  - Validates `admin_auth_version` matches current `admin.auth_version`
+  - Rejects stale sessions after credential rotation
+
+#### Routes
+- ✅ `GET /api/v1/admin/auth/2fa/status`
+- ✅ `POST /api/v1/admin/auth/2fa/recovery-codes/regenerate`
+
+#### Artisan Commands
+- ✅ `admin:setup-super-2fa` — Enhanced with:
+  - Security event logging (`admin_2fa_enabled`)
+  - Targeted session invalidation
+  - Unconfirmed record cleanup
+  - Password strength validation
+  - TOTP verification with replay protection
+  - Recovery code generation (10 codes)
+  - Preserves existing Super Admin enrollment
+
+- ✅ `admin:setup-2fa {email?}` — New command for ordinary admins:
+  - Validates admin role (not super_admin)
+  - Trusted operator confirmation
+  - Secure password prompt
+  - TOTP enrollment with verification
+  - Targeted invalidation
+  - Security event with metadata
+
+- ✅ `admin:reset-2fa {email?}` — New emergency recovery command:
+  - Ordinary admins only (Super Admin separate procedure)
+  - Explicit confirmation + reason required
+  - Full credential rotation (secret + password + recovery codes)
+  - TOTP verification of new secret
+  - Increments auth_version
+  - Security event + audit log
+  - Displays new recovery codes once
+
+#### Security Events
+- ✅ `admin_2fa_enabled` — Successful enrollment (CLI)
+- ✅ `admin_2fa_failed` — Invalid TOTP/recovery code
+- ✅ `admin_login_success` — Full authentication (method tracked)
+- ✅ `admin_recovery_code_used` — Code consumed (remaining count)
+- ✅ `admin_recovery_codes_regenerated` — API regeneration
+- ✅ `admin_2fa_reset` — Emergency reset (reason, sessions invalidated)
+- ✅ `admin_reauth_success` / `admin_reauth_failed`
+
+#### Audit Logs
+- ✅ `admin.2fa_enrolled` — CLI operator enrolls admin
+- ✅ `admin.2fa_reset` — CLI operator resets admin 2FA
+- ✅ `admin.recovery_codes_regenerated` — Admin regenerates own codes
+
+#### Rate Limiting
+- ✅ `admin-login` — 5/15min (IP+email)
+- ✅ `admin-2fa` — 5/15min (admin_id)
+- ✅ `admin-reauth` — 5/15min (admin_id)
+- ✅ `admin-recovery-regeneration` — 3/24hr (admin_id)
+- ✅ `admin-routes` — 20/15min (IP)
+
+### Prompt 10.1 verification
+
+Administrative HTTP tests now carry the encrypted session cookie across requests and check its replacement on authentication and logout. Administrative sessions use `admin_sessions` in both testing and application environments. Duplicate or placeholder cases were consolidated into assertions against HTTP responses, database rows, and independent clients.
+
+The test suite covers reauthentication, recovery-code reuse, TOTP replay, session isolation and expiration, credential reset, and `auth_version` invalidation. It also verifies that failed reauthentication does not consume the second factor and that the TOTP used for enrollment cannot be replayed.
+
+The dedicated MariaDB run verifies InnoDB lock timeouts with two independent connections, replay rejection after the first transaction commits, and credential-reset serialization. See the [authentication verification guide](docs/backend/auth/02-admin-two-factor.md#automated-tests) for the test setup.
+
+| Regression run | Total | Passed | Failed | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|
+| SQLite | 100 | 93 | 0 | 7 | 726 |
+| MariaDB 10.4.32 | 100 | 100 | 0 | 0 | 1,011 |
+
+The SQLite skips are the InnoDB row-lock test, five demo-data tests that require a dedicated migrated MariaDB schema, and one MariaDB domain-relationship test.
+
+### Documentation
+- ✅ `docs/backend/auth/02-admin-two-factor.md` — Complete reference
+- ✅ `docs/backend/postman/taqaddomi-admin-auth.postman_collection.json` — 12 test scenarios
+
+---
+
+## Prompt 11 — Administrative authorization and session security
+
+Branch: `feature/11-admin-authorization`. The Prompt 10.1 baseline at `6af7467` reproduced 100 passing MariaDB tests and 1,011 assertions. SQLite reproduced 93 passing tests, seven skips, and 726 assertions. The prior security scenarios remain in the regression suite.
+
+Prompt 11 adds fixed role capabilities and Gates, administrative authorization middleware, session-scoped recent verification with atomic single-use consumption, and owned-session listing and revocation. An additive migration publishes safe session metadata and protects revocation against stale writes. Account-wide invalidation uses the existing credential generation. See the [authorization guide](docs/backend/auth/03-admin-authorization-security.md) and the [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json).
+
+| Regression run | Total | Passed | Failed | Errors | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|---:|
+| SQLite | 114 | 106 | 0 | 0 | 8 | 1,006 |
+| MariaDB 10.4.32 | 114 | 114 | 0 | 0 | 0 | 1,299 |
+
+The two MariaDB concurrency tests passed with 22 assertions across independent InnoDB connections. They exercised credential reset, TOTP and recovery-code replay, atomic consumption of recent proof, and stale-session writes after revocation. SQLite skips those two engine-specific tests, five demo-data cases that need a dedicated migrated MariaDB schema, and one MariaDB domain-relationship test. All eight run on MariaDB.
+
+`php artisan route:list --path=api/v1/admin -vv` confirmed the 12 routes and the administrative middleware stack. Prompt 12 awaits a separate request.
+
+## Upcoming Prompts
+
+| Prompt | Title | Status | Dependencies |
+|--------|-------|--------|--------------|
+| 12 | Dashboard Overview and Analytics | ⏳ Pending | 11 |
+| 13 | AI Creator Tools | ⏳ Pending | 11 |
+| 14 | Admin Management CRUD | ⏳ Pending | 11 |
+
+---
+
+## Branch
+
+Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 continues on `feature/11-admin-authorization`.

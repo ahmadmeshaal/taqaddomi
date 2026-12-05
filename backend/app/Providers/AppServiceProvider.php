@@ -2,6 +2,23 @@
 
 namespace App\Providers;
 
+use App\Models\Account\User;
+use App\Models\Admin\Admin;
+use App\Models\Commerce\Product;
+use App\Models\Commerce\ProductVersion;
+use App\Models\Creator\CreatorProfile;
+use App\Models\Messaging\Message;
+use App\Models\Social\Comment;
+use App\Models\Social\Post;
+use App\Models\Tracking\Entry;
+use App\Models\Tracking\Tracker;
+use App\Services\Admin\AdminAuthorizationService;
+use App\Session\AdminDatabaseSessionHandler;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Cache\RateLimiter;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +28,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->afterResolving(RateLimiter::class, function (RateLimiter $limiter): void {
+            $key = fn (Request $request): string => (string) ($request->user('admin')?->id ?? $request->ip());
+            $limiter->for('admin-api', fn (Request $request) => Limit::perMinute(120)->by($key($request)));
+            $limiter->for('admin-session-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+        });
     }
 
     /**
@@ -19,6 +40,29 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        $this->app['session']->extend('admin_database', fn ($app) => new AdminDatabaseSessionHandler(
+            $app['db']->connection($app['config']->get('session.connection')),
+            'admin_sessions',
+            (int) $app['config']->get('session.lifetime'),
+            $app,
+        ));
+
+        foreach (array_keys(config('admin_permissions')) as $permission) {
+            Gate::define($permission, fn ($actor): bool => $actor instanceof Admin
+                && app(AdminAuthorizationService::class)->hasPermission($actor, $permission));
+        }
+
+        Relation::morphMap([
+            'user' => User::class,
+            'tracker' => Tracker::class,
+            'entry' => Entry::class,
+            'post' => Post::class,
+            'comment' => Comment::class,
+            'message' => Message::class,
+            'creator_profile' => CreatorProfile::class,
+            'product' => Product::class,
+            'product_version' => ProductVersion::class,
+            'admin' => Admin::class,
+        ]);
     }
 }

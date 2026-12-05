@@ -14,6 +14,10 @@
 # Laravel storage
 backend/storage/*.key
 backend/storage/logs/*.log
+backend/storage/testing.sqlite
+backend/storage/testing.sqlite-wal
+backend/storage/testing.sqlite-shm
+backend/storage/testing.sqlite-journal
 backend/database/*.sqlite
 backend/public/storage
 
