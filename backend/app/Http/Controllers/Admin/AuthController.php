@@ -111,13 +111,13 @@ class AuthController extends Controller
             return $response;
         }
 
-        $code = $request->validated('code');
+        $authVersion = $admin->auth_version;
         RateLimiter::hit($key, 900);
-        $result = $twoFactorService->verifyWithResult($admin->id, $code);
-
-        if (! Hash::check($request->validated('password'), $admin->password)
-            || ! $result['verified']
-            || ! $admin->refresh()->isActive() || ! $admin->hasTwoFactorEnabled()) {
+        $result = Hash::check($request->validated('password'), $admin->password)
+            ? $twoFactorService->verifyWithResult($admin->id, $request->validated('code'), $authVersion)
+            : ['verified' => false];
+        if (! $result['verified'] || ! $admin->refresh()->isActive() || ! $admin->hasTwoFactorEnabled()
+            || $admin->auth_version !== $authVersion) {
             AuthenticationEvents::record('admin_reauth_failed', $request, $admin);
             return response()->json(['success' => false, 'message' => 'Reauthentication failed.', 'code' => 'REAUTHENTICATION_FAILED'], 401);
         }

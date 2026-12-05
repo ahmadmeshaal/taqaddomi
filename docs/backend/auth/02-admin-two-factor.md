@@ -641,35 +641,24 @@ recovery_code: (from generated set)
 
 ## Automated Tests
 
-### Test Files (124 tests, 64 skipped due to array driver)
+From the backend directory, run the suite with `php artisan test`. The default suite needs `pdo_sqlite`. Tests create and use `storage/testing.sqlite` with database-backed cache and sessions. The administrative middleware writes to `admin_sessions` and regular web requests write to `sessions`.
 
-| File | Coverage |
-|------|----------|
-| `AdminLoginTest` | Login validation, pending state, rate limiting, 2FA required |
-| `AdminTwoFactorVerificationTest` | TOTP/recovery verification, unconfirmed/inactive rejection |
-| `AdminRecoveryCodeTest` | Generation, hashing, single-use, concurrency |
-| `AdminRecoveryRegenerationTest` | Auth requirements, code replacement, secret preservation |
-| `AdminTwoFactorStatusTest` | Status API, low-code indicator, secret exclusion |
-| `AdminTwoFactorEnrollmentTest` | Enrollment logic, unique constraints, replay protection |
-| `AdminSecurityInvalidationTest` | Auth version, session invalidation, isolation |
-| `AdminReauthenticationTest` | Reauth flow, rate limits, timestamp updates |
-| `AdminLogoutTest` | Session destruction, isolation |
-| `AdminMeTest` | Current admin, session info, exclusion |
-| `AdminSessionIsolationTest` | Guard separation, cookie isolation, CSRF rotation |
+HTTP tests use `AdminAuthTestCase` to forward the encrypted session cookie from a preceding response. Each independent client starts with an empty cookie set. After password verification, pass the pending cookie to the 2FA endpoint. After successful 2FA, pass the replacement cookie to protected routes. Logout rotates the administrative cookie and CSRF token and invalidates the previous session ID.
 
-### Run Tests
-```bash
-cd backend
-./vendor/bin/phpunit --filter=Admin
+The suite checks cookie encryption, guard and table isolation, session persistence, idle and absolute expiration, logout, reauthentication, recovery-code reuse and TOTP replay across clients. It also checks that credential reset and recovery-code rotation invalidate pending and authenticated sessions via `auth_version`. Reauthentication verifies the password before consuming a second factor. Enrollment records the time step consumed by confirmation.
+
+### MariaDB integration
+
+Create an empty `taqaddomi_testing` schema on a dedicated local MariaDB instance listening on a separate port. Enable PHP's `pdo_mysql` extension. The test case reads the following settings only during the test run. For example, in PowerShell:
+
+```powershell
+$env:TAQADDOMI_TEST_MARIADB_PORT = '33317'
+$env:TAQADDOMI_TEST_MARIADB_USER = 'test_user'
+php artisan test --filter=AdminMariaDbConcurrencyTest
+php artisan test
 ```
 
-### Concurrency Testing
-
-For true concurrency verification, use MariaDB/MySQL test environment:
-- Simultaneous recovery code consumption → exactly one succeeds
-- Simultaneous TOTP verification → exactly one accepts time step
-- Credential reset + concurrent login → stale auth rejected
-- Concurrent regeneration → reauth consumption prevents bypass
+Set `TAQADDOMI_TEST_MARIADB_PASSWORD` in the test shell if required. The suite can rebuild the dedicated schema. The concurrency test holds real InnoDB row locks in one transaction while a second connection tries to acquire them. It verifies lock timeouts for recovery-code and TOTP verification, replay rejection after commit, and credential-reset serialization. The SQLite run skips this test and the MariaDB-dependent demo and domain-model tests.
 
 ---
 
@@ -686,8 +675,7 @@ For true concurrency verification, use MariaDB/MySQL test environment:
 
 1. **No remote invitation workflow** — Future: Prompt 14 (Admin Management)
 2. **No QR code generation** — Manual setup key entry only
-3. **Test environment limitations** — Array session driver doesn't persist across requests; full auth flow tests skipped
-4. **Pending session targeting** — Sessions without `user_id` cannot be targeted by admin_id; `auth_version` check handles rejection on next request
+3. **Pending session targeting** — Sessions without `user_id` cannot be targeted by admin_id; `auth_version` check handles rejection on next request
 
 ---
 

@@ -3,24 +3,24 @@
 namespace Tests\Feature\Admin\Auth;
 
 use App\Models\Admin\Admin;
+use App\Services\Admin\TwoFactorService;
 use App\Models\Admin\AdminTwoFactor;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
 
-class AdminTwoFactorEnrollmentTest extends TestCase
+class AdminTwoFactorEnrollmentTest extends AdminAuthTestCase
 {
-    use RefreshDatabase;
-
     public function test_active_unconfigured_admin_can_complete_enrollment(): void
     {
-        // Test that the service can generate enrollment data
-        $google2fa = new Google2FA();
-        $secret = $google2fa->generateSecretKey(32);
-
-        $this->assertEquals(32, strlen($secret));
-        $this->assertMatchesRegularExpression('/^[A-Z2-7]+$/', $secret);
+        $admin = Admin::factory()->create();
+        $service = app(TwoFactorService::class);
+        $fixture = $service->generateEnrollmentData();
+        $this->assertMatchesRegularExpression('/^[A-Z2-7]{32}$/', $fixture['secret']);
+        $step = $service->verifyTotpForEnrollment($fixture['secret'], $this->otp($fixture['secret']));
+        $this->assertIsInt($step);
+        $enrollment = $service->saveEnrollment($admin, $fixture['secret'], $step, $fixture['recovery_hashes']);
+        $this->assertTrue($enrollment->isConfirmed());
+        $this->assertCount(10, $enrollment->recovery_code_hashes);
     }
 
     public function test_confirmed_accounts_cannot_be_reenrolled(): void
@@ -55,21 +55,29 @@ class AdminTwoFactorEnrollmentTest extends TestCase
 
     public function test_invalid_confirmation_code_does_not_activate_enrollment(): void
     {
-        $google2fa = new Google2FA();
-        $secret = $google2fa->generateSecretKey(32);
-
-        // Wrong code
-        $code = '000000';
-        $timeStep = $google2fa->verifyKeyNewer($secret, $code, null, 1);
-
-        $this->assertFalse($timeStep);
+        $admin = Admin::factory()->create();
+        $service = app(TwoFactorService::class);
+        $fixture = $service->generateEnrollmentData();
+        $this->assertFalse($service->verifyTotpForEnrollment($fixture['secret'], 'invalid'));
+        $this->assertFalse($admin->hasTwoFactorEnabled());
     }
 
     public function test_enrollment_transactions_preserve_existing_state_on_failure(): void
     {
-        // This is tested by the database transaction behavior
-        // If an exception is thrown, the transaction rolls back
-        $this->assertTrue(true);
+        $admin = Admin::factory()->create()->refresh();
+        $service = app(TwoFactorService::class);
+        $fixture = $service->generateEnrollmentData();
+        $version = $admin->auth_version;
+        AdminTwoFactor::creating(fn () => throw new \RuntimeException('Fixture persistence failure'));
+
+        try {
+            $service->saveEnrollment($admin, $fixture['secret'], 0, $fixture['recovery_hashes']);
+            $this->fail('Enrollment should report the persistence failure.');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('Fixture persistence failure', $exception->getMessage());
+        }
+        $this->assertSame($version, $admin->refresh()->auth_version);
+        $this->assertFalse($admin->twoFactor()->exists());
     }
 
     public function test_confirmed_timestamps_stored(): void
@@ -123,11 +131,16 @@ class AdminTwoFactorEnrollmentTest extends TestCase
 
     public function test_enrollment_code_cannot_be_reused_for_login(): void
     {
-        // This test requires database-level replay protection which uses last_used_time_step
-        // The Google2FA library with window=1 allows adjacent time steps
-        // The actual replay prevention happens in TwoFactorService which checks
-        // last_used_time_step in the database transaction
-        $this->markTestSkipped('Requires database transaction for replay protection (array driver limitation)');
+        $admin = Admin::factory()->create(['password' => self::PASSWORD, 'is_active' => true]);
+        $service = app(TwoFactorService::class);
+        $secret = (new Google2FA())->generateSecretKey();
+        $code = $this->otp($secret);
+        $step = $service->verifyTotpForEnrollment($secret, $code);
+        $this->assertIsInt($step);
+        $service->saveEnrollment($admin, $secret, $step, []);
+
+        $this->verifyCode($this->beginLogin($admin), $code)->assertUnauthorized()
+            ->assertJsonPath('code', 'INVALID_AUTHENTICATION_CODE');
     }
 
     public function test_existing_admin_credentials_unchanged_when_enrollment_rejected(): void

@@ -2,86 +2,38 @@
 
 namespace Tests\Feature\Admin\Auth;
 
-use App\Models\Admin\Admin;
-use App\Models\Admin\AdminTwoFactor;
-use App\Models\Account\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
-
-class AdminLogoutTest extends TestCase
+class AdminLogoutTest extends AdminAuthTestCase
 {
-    use RefreshDatabase;
 
-    protected function authenticateAdmin(Admin $admin): void
+    public function test_logout_destroys_current_session_and_rotates_csrf(): void
     {
-        $google2fa = new Google2FA();
-        $secret = $google2fa->generateSecretKey();
+        [$admin, $secret, $codes] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $this->otp($secret));
+        $this->reauth($session, $codes[0])->assertOk();
+        $this->adminRequest('GET', 'auth/me', $session)->assertOk()
+            ->assertJsonPath('data.session.reauthenticated_at', now()->timestamp);
 
-        $twoFactor = new AdminTwoFactor();
-        $twoFactor->admin_id = $admin->id;
-        $twoFactor->encrypted_secret = $secret;
-        $twoFactor->confirmed_at = now();
-        $twoFactor->last_used_time_step = 0;
-        $twoFactor->recovery_code_hashes = [];
-        $twoFactor->save();
-
-        $this->actingAs($admin, 'admin');
-        $session = $this->app['session'];
-        $session->put([
-            'admin_authenticated_at' => now()->timestamp,
-            'admin_expires_at' => now()->addHours(8)->timestamp,
-            'admin_reauthenticated_at' => now()->timestamp,
-        ]);
-        $session->save();
+        $logout = $this->adminRequest('POST', 'auth/logout', $session)->assertOk()
+            ->assertJsonPath('data.authenticated', false);
+        $this->assertNotSame($this->sessionId($session), $this->sessionId($logout));
+        $this->assertDatabaseMissing('admin_sessions', ['id' => $this->sessionId($session)]);
+        $this->adminRequest('GET', 'auth/me', $session)->assertUnauthorized();
+        $this->adminRequest('GET', 'auth/me', $logout)->assertUnauthorized();
+        $this->verifyCode($logout, $codes[1])->assertUnauthorized()->assertJsonPath('code', 'AUTHENTICATION_SESSION_EXPIRED');
+        $token = $this->adminRequest('GET', 'csrf-token', $logout)->assertOk()->json('data.csrf_token');
+        $this->assertIsString($token);
+        $this->assertNotSame($session->json('data.csrf_token'), $token);
     }
 
-    public function test_authenticated_administrators_can_logout(): void
+    public function test_logout_preserves_other_admin_and_regular_sessions(): void
     {
-        // This test requires admin guard session persistence
-        // which doesn't work with array session driver in test environment.
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
-    }
+        [$admin, $secret, $codes] = $this->createAdminWithTotp();
+        $first = $this->authenticate($admin, $this->otp($secret));
+        $second = $this->authenticate($admin, $codes[0]);
+        $regular = $this->get('/')->assertOk()->getCookie(config('session.cookie'))->getValue();
 
-    public function test_current_administrative_session_becomes_invalid(): void
-    {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
-    }
-
-    public function test_authentication_state_is_removed(): void
-    {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
-    }
-
-    public function test_pending_authentication_state_is_removed(): void
-    {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
-    }
-
-    public function test_recent_reauthentication_state_is_removed(): void
-    {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
-    }
-
-    public function test_old_session_cannot_authenticate_again(): void
-    {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
-    }
-
-    public function test_auth_me_returns_401_after_logout(): void
-    {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
-    }
-
-    public function test_regular_user_session_not_affected(): void
-    {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
-    }
-
-    public function test_other_admin_sessions_remain_unaffected(): void
-    {
-        $this->markTestSkipped('Requires admin guard session persistence (array driver limitation)');
+        $this->adminRequest('POST', 'auth/logout', $first)->assertOk();
+        $this->adminRequest('GET', 'auth/me', $second)->assertOk()->assertJsonPath('data.admin.id', $admin->id);
+        $this->assertDatabaseHas('sessions', ['id' => $regular]);
     }
 }

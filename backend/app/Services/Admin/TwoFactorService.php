@@ -22,15 +22,15 @@ class TwoFactorService
      *
      * @return array{verified: bool, method: 'totp'|'recovery_code'|'failed'}
      */
-    public function verifyWithResult(int $adminId, string $code): array
+    public function verifyWithResult(int $adminId, string $code, ?int $authVersion = null): array
     {
-        return DB::transaction(function () use ($adminId, $code) {
+        return DB::transaction(function () use ($adminId, $code, $authVersion) {
 
             $admin = Admin::whereKey($adminId)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$admin || !$admin->isActive()) {
+            if (!$admin || !$admin->isActive() || ($authVersion !== null && $admin->auth_version !== $authVersion)) {
                 return ['verified' => false, 'method' => 'failed'];
             }
 
@@ -150,7 +150,7 @@ class TwoFactorService
     {
         $google2fa = new Google2FA();
 
-        return $google2fa->verifyKeyNewer($secret, $code, null, 1);
+        return $google2fa->verifyKeyNewer($secret, $code, 0, 1);
     }
 
     /**
@@ -198,14 +198,14 @@ class TwoFactorService
      *
      * @return array{recovery_codes: string[], recovery_hashes: string[]}
      */
-    public function regenerateRecoveryCodes(int $adminId): array
+    public function regenerateRecoveryCodes(int $adminId, ?int $authVersion = null): array
     {
-        return DB::transaction(function () use ($adminId) {
+        return DB::transaction(function () use ($adminId, $authVersion) {
             $admin = Admin::whereKey($adminId)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$admin || !$admin->isActive()) {
+            if (!$admin || !$admin->isActive() || ($authVersion !== null && $admin->auth_version !== $authVersion)) {
                 throw new \RuntimeException('Administrator not found or inactive.');
             }
 

@@ -4,16 +4,12 @@ namespace Tests\Feature\Admin\Auth;
 
 use App\Models\Admin\Admin;
 use App\Models\Admin\AdminTwoFactor;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use PragmaRX\Google2FA\Google2FA;
-use Tests\TestCase;
 
-class AdminRecoveryCodeTest extends TestCase
+class AdminRecoveryCodeTest extends AdminAuthTestCase
 {
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -98,12 +94,17 @@ class AdminRecoveryCodeTest extends TestCase
 
     public function test_valid_recovery_code_succeeds(): void
     {
-        $this->markTestSkipped('Requires session persistence across requests (array driver limitation)');
+        [$admin, , $codes] = $this->createAdminWithTotp();
+        $session = $this->authenticate($admin, $codes[0]);
+        $this->adminRequest('GET', 'auth/me', $session)->assertOk()->assertJsonPath('data.admin.id', $admin->id);
     }
 
     public function test_consumed_recovery_code_cannot_be_reused(): void
     {
-        $this->markTestSkipped('Requires session persistence across requests (array driver limitation)');
+        [$admin, , $codes] = $this->createAdminWithTotp();
+        $this->authenticate($admin, $codes[0]);
+        $this->verifyCode($this->beginLogin($admin), $codes[0])->assertUnauthorized()
+            ->assertJsonPath('code', 'INVALID_AUTHENTICATION_CODE');
     }
 
     public function test_successful_verification_removes_exactly_one_hash(): void
