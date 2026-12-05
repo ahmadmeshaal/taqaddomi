@@ -1,8 +1,10 @@
 <?php
 
-use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\AdminSessionController;
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\TwoFactorController;
+use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -45,3 +47,15 @@ Route::prefix('auth')->name('auth.')->group(function () {
         });
     });
 });
+
+Route::prefix('dashboard')->name('dashboard.')
+    ->middleware(['admin.auth', 'admin.permission:dashboard.view', 'throttle:admin-api', 'throttle:admin-dashboard'])
+    ->group(function () {
+        foreach (DashboardAnalytics::MODULE_PERMISSIONS as $module => $permissions) {
+            $route = Route::get('/'.$module, [DashboardController::class, 'show'])
+                ->defaults('module', $module)->block(10, 10)->name($module);
+            if ($permissions !== []) {
+                $route->middleware('admin.permission:'.implode(',', $permissions));
+            }
+        }
+    });

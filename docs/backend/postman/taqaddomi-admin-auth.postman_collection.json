@@ -908,6 +908,506 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Dashboard",
+      "description": "Use separate authenticated sessions for ordinary Admin and Super Admin coverage. The base URL already contains /api/v1/admin.",
+      "item": [
+        {
+          "name": "01 - Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/overview?period=last_30_days",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 - User Growth",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/user-growth?period=custom&from=2026-11-01&to=2026-11-30&granularity=day",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 - Progress Activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/progress-activity?period=this_week",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 - Tracker Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/trackers?period=last_30_days&granularity=week",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 - Engagement Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/engagement?period=last_7_days",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 - Moderation Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/moderation?period=last_30_days",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 - Creator Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/creators?period=this_month",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 - Marketplace Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/marketplace?period=last_90_days&granularity=month",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 - Subscription Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/subscriptions?period=this_month",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 - AI Usage Analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/ai-usage?period=last_7_days",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 - Recent Activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/recent-activity?period=last_7_days&limit=10",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 - Attention Required",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/attention-required?period=this_week",
+            "description": "Authenticate with a role that grants this endpoint before sending the request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Analytics metadata exists', () => pm.expect(pm.response.json().data).to.include.keys('period', 'generated_at', 'is_partial_period'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject unauthenticated overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/overview",
+            "description": "Use a fresh cookie jar."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "pm.test('JSON error contract', () => pm.expect(pm.response.json().code).to.equal('UNAUTHENTICATED'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject ordinary Admin in detailed analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/user-growth",
+            "description": "Authenticate as ordinary Admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('JSON error contract', () => pm.expect(pm.response.json().code).to.equal('FORBIDDEN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject reversed dates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/overview?period=custom&from=2026-11-30&to=2026-11-01",
+            "description": "Authenticate before testing filters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('JSON error contract', () => pm.expect(pm.response.json().code).to.equal('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject unsupported period",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/overview?period=quarterly",
+            "description": "Authenticate before testing filters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('JSON error contract', () => pm.expect(pm.response.json().code).to.equal('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject excessive custom range",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/overview?period=custom&from=2024-11-01&to=2026-11-30",
+            "description": "Authenticate before testing filters."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 422', () => pm.response.to.have.status(422));",
+                  "pm.test('JSON error contract', () => pm.expect(pm.response.json().code).to.equal('VALIDATION_ERROR'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject unauthorized marketplace statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/marketplace",
+            "description": "Authenticate as ordinary Admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('JSON error contract', () => pm.expect(pm.response.json().code).to.equal('FORBIDDEN'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject unauthorized AI usage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/dashboard/ai-usage",
+            "description": "Authenticate as ordinary Admin."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));",
+                  "pm.test('JSON error contract', () => pm.expect(pm.response.json().code).to.equal('FORBIDDEN'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "auth": {

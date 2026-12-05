@@ -14,8 +14,8 @@ use App\Models\Tracking\Entry;
 use App\Models\Tracking\Tracker;
 use App\Services\Admin\AdminAuthorizationService;
 use App\Session\AdminDatabaseSessionHandler;
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Cache\RateLimiter;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->afterResolving(RateLimiter::class, function (RateLimiter $limiter): void {
             $key = fn (Request $request): string => (string) ($request->user('admin')?->id ?? $request->ip());
             $limiter->for('admin-api', fn (Request $request) => Limit::perMinute(120)->by($key($request)));
+            $limiter->for('admin-dashboard', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
             $limiter->for('admin-session-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
         });
     }
