@@ -24,7 +24,9 @@ return new class extends Migration
             $table->foreign('media_asset_id')->references('id')->on('media_assets')->restrictOnDelete();
         });
 
-        DB::statement('ALTER TABLE post_media ADD CONSTRAINT post_media_exactly_one_source_check CHECK ((media_asset_id IS NULL) <> (external_url IS NULL))');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE post_media ADD CONSTRAINT post_media_exactly_one_source_check CHECK ((media_asset_id IS NULL) <> (external_url IS NULL))');
+        }
     }
 
     public function down(): void

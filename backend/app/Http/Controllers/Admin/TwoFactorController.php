@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\VerifyTwoFactorRequest;
 use App\Models\Admin\Admin;
-use App\Models\Security\SecurityEvent;
+use App\Services\Admin\AuthenticationEvents;
+use App\Services\Admin\AuthenticationThrottle;
 use App\Services\Admin\TwoFactorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
@@ -18,19 +19,11 @@ class TwoFactorController extends Controller
         TwoFactorService $twoFactorService
     ): JsonResponse
     {
-        if (Auth::guard('admin')->check()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Already authenticated.',
-                'code' => 'CONFLICT',
-            ], 409);
-        }
-
         // Retrieve pending authentication
         $pending = $request->session()->get('admin_pending');
 
         if (
-            !$pending ||
+            !is_array($pending) || !isset($pending['admin_id'], $pending['expires_at']) ||
             now()->timestamp >= $pending['expires_at']
         ) {
             $request->session()->forget('admin_pending');
@@ -58,13 +51,8 @@ class TwoFactorController extends Controller
         // Rate limiting
         $key = 'admin-2fa:' . $admin->id;
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Too many verification attempts.',
-                'code' => 'TOO_MANY_REQUESTS',
-                'retry_after' => RateLimiter::availableIn($key),
-            ], 429);
+        if ($response = AuthenticationThrottle::limit($key)) {
+            return $response;
         }
 
         RateLimiter::hit($key, 900);
@@ -77,13 +65,7 @@ class TwoFactorController extends Controller
 
         if (!$verified) {
 
-            SecurityEvent::create([
-                'admin_id' => $admin->id,
-                'event_type' => 'admin_2fa_failed',
-                'ip_address' => $request->ip(),
-                'user_agent' => $request->userAgent(),
-                'occurred_at' => now(),
-            ]);
+            AuthenticationEvents::record('admin_2fa_failed', $request, $admin);
 
             return response()->json([
                 'success' => false,
@@ -95,7 +77,7 @@ class TwoFactorController extends Controller
         // Recheck account status
         $admin->refresh();
 
-        if (!$admin->isActive()) {
+        if (!$admin->isActive() || !$admin->hasTwoFactorEnabled()) {
             $request->session()->forget('admin_pending');
 
             return response()->json([
@@ -110,13 +92,7 @@ class TwoFactorController extends Controller
         $admin->save();
 
         // Record successful authentication
-        SecurityEvent::create([
-            'admin_id' => $admin->id,
-            'event_type' => 'admin_login_success',
-            'ip_address' => $request->ip(),
-            'user_agent' => $request->userAgent(),
-            'occurred_at' => now(),
-        ]);
+        AuthenticationEvents::record('admin_login_success', $request, $admin, strlen($request->validated('code')) === 6 ? 'totp' : 'recovery_code');
 
         RateLimiter::clear($key);
 

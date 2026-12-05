@@ -4,81 +4,108 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
+use App\Http\Requests\Admin\ReauthenticateRequest;
 use App\Models\Admin\Admin;
+use App\Services\Admin\AuthenticationEvents;
+use App\Services\Admin\AuthenticationThrottle;
+use App\Services\Admin\TwoFactorService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 
 class AuthController extends Controller
 {
     public function login(LoginRequest $request): JsonResponse
     {
-        // Check if the admin is already authenticated
-        if (Auth::guard('admin')->check()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Already authenticated.',
-                'code' => 'CONFLICT',
-            ], 409);
+        $session = $request->session();
+        $session->forget(['admin_pending', 'admin_reauthenticated_at']);
+        $email = $request->validated('email');
+        $key = 'admin-login:'.hash('sha256', $email);
+        if ($response = AuthenticationThrottle::limit($key)) {
+            return $response;
         }
 
-        $data = $request->validated();
-
-        $request->session()->forget('admin_pending');
-
-        // Generate a unique key for rate limiting based on the email
-        $key = 'admin-login:' . hash('sha256', $data['email']);
-
-        // Limit failed login attempts
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Too many login attempts.',
-                'code' => 'TOO_MANY_REQUESTS',
-                'retry_after' => RateLimiter::availableIn($key),
-            ], 429);
+        $admin = Admin::where('email', $email)->first();
+        $password = $request->validated('password');
+        // Perform a configured password hash even when the email is unknown.
+        if (! $admin) {
+            Hash::make($password);
         }
-
-        // Find the administrator
-        $admin = Admin::where('email', $data['email'])->first();
-
-        // Verify credentials and account status
-        if (
-            !$admin ||
-            !Hash::check($data['password'], $admin->password) ||
-            !$admin->isActive()
-        ) {
+        if (! $admin || ! Hash::check($password, $admin->password) || ! $admin->isActive()) {
             RateLimiter::hit($key, 900);
+            AuthenticationEvents::record('admin_login_failed', $request, $admin);
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid credentials.',
-                'code' => 'INVALID_CREDENTIALS',
-            ], 401);
+            return response()->json(['success' => false, 'message' => 'Invalid credentials.', 'code' => 'INVALID_CREDENTIALS'], 401);
         }
 
         RateLimiter::clear($key);
+        AuthenticationEvents::record('admin_password_verified', $request, $admin);
+        $session->regenerate(true);
+        $session->put('admin_pending', ['admin_id' => $admin->id, 'expires_at' => now()->addMinutes(5)->timestamp]);
 
-        // Protect against session fixation
-        $request->session()->regenerate(true);
+        return response()->json(['success' => true, 'message' => 'Two-factor authentication required.', 'data' => [
+            'authenticated' => false, 'two_factor_required' => true,
+            'two_factor_setup_required' => ! $admin->hasTwoFactorEnabled(), 'csrf_token' => $session->token(),
+        ]]);
+    }
 
-        // Store temporary authentication state
-        $request->session()->put('admin_pending', [
-            'admin_id' => $admin->id,
-            'expires_at' => now()->addMinutes(5)->timestamp,
-        ]);
+    public function me(Request $request): JsonResponse
+    {
+        return response()->json(['success' => true, 'data' => [
+            'authenticated' => true, 'admin' => $request->user('admin')->only(['id', 'full_name', 'username', 'email', 'role']),
+        ]]);
+    }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Two-factor authentication required.',
-            'data' => [
-                'authenticated' => false,
-                'two_factor_required' => true,
-                'two_factor_setup_required' =>
-                    !$admin->hasTwoFactorEnabled(),
-                'csrf_token' => $request->session()->token(),
-            ],
-        ])->header('Cache-Control', 'no-store');
+    public function logout(Request $request): JsonResponse
+    {
+        $admin = $request->user('admin');
+        Auth::guard('admin')->logoutCurrentDevice();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        try {
+            AuthenticationEvents::record('admin_logout', $request, $admin);
+        } catch (\Throwable) {
+            Log::warning('Administrative logout completed but the security event could not be persisted.');
+        }
+
+        return response()->json(['success' => true, 'message' => 'Logged out successfully.', 'data' => ['authenticated' => false]]);
+    }
+
+    public function reauthenticate(ReauthenticateRequest $request, TwoFactorService $twoFactorService): JsonResponse
+    {
+        $admin = $request->user('admin');
+        $session = $request->session();
+        $session->forget('admin_reauthenticated_at');
+        $key = 'admin-reauth:'.$admin->id;
+        if ($response = AuthenticationThrottle::limit($key)) {
+            return $response;
+        }
+
+        $code = $request->validated('code');
+        RateLimiter::hit($key, 900);
+        if (! Hash::check($request->validated('password'), $admin->password)
+            || ! $twoFactorService->verify($admin->id, $code)
+            || ! $admin->refresh()->isActive() || ! $admin->hasTwoFactorEnabled()) {
+            AuthenticationEvents::record('admin_reauth_failed', $request, $admin);
+            return response()->json(['success' => false, 'message' => 'Reauthentication failed.', 'code' => 'REAUTHENTICATION_FAILED'], 401);
+        }
+
+        $now = now()->microsecond(0);
+        $seconds = min(300, $session->get('admin_expires_at') - $now->timestamp);
+        if ($seconds <= 0) {
+            return response()->json(['success' => false, 'message' => 'Unauthenticated.', 'code' => 'UNAUTHENTICATED'], 401);
+        }
+
+        RateLimiter::clear($key);
+        AuthenticationEvents::record('admin_reauth_success', $request, $admin, strlen($code) === 6 ? 'totp' : 'recovery_code');
+        $session->put('admin_reauthenticated_at', $now->timestamp);
+        return response()->json(['success' => true, 'message' => 'Identity confirmed successfully.', 'data' => [
+            'reauthenticated' => true, 'valid_for_seconds' => $seconds,
+            'expires_at' => $now->copy()->addSeconds($seconds)->utc()->toIso8601String(),
+        ]]);
     }
 }

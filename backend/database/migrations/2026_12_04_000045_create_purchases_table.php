@@ -31,8 +31,10 @@ return new class extends Migration
             $table->foreign('product_version_id')->references('id')->on('product_versions')->restrictOnDelete();
         });
 
-        DB::statement('ALTER TABLE purchases ADD CONSTRAINT purchases_demo_check CHECK (is_demo = 1)');
-        DB::statement('ALTER TABLE purchases ADD CONSTRAINT purchases_price_check CHECK (price_at_purchase >= 0)');
+        if (DB::getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE purchases ADD CONSTRAINT purchases_demo_check CHECK (is_demo = 1)');
+            DB::statement('ALTER TABLE purchases ADD CONSTRAINT purchases_price_check CHECK (price_at_purchase >= 0)');
+        }
     }
 
     public function down(): void

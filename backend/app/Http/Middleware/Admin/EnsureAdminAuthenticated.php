@@ -6,38 +6,35 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
-use App\Models\Admin\Admin;
 
 class EnsureAdminAuthenticated
 {
-    public function handle(
-        Request $request,
-        Closure $next
-    ): Response {
-        /** @var Admin|null $admin */
-        $admin = Auth::guard('admin')->user();
-        $expiresAt = $request->session()
-            ->get('admin_expires_at');
+    public function handle(Request $request, Closure $next, string $mode = 'authenticated'): Response
+    {
+        $admin = $request->user('admin');
+        $session = $request->session();
+        $start = $session->get('admin_authenticated_at');
+        $end = $session->get('admin_expires_at');
+        $now = now()->timestamp;
+        $valid = $admin && $admin->isActive() && is_int($start) && is_int($end)
+            && $start <= $now && $now < $end && $end <= $start + 8 * 3600
+            && $admin->hasTwoFactorEnabled();
 
-        if (
-            !$admin ||
-            !$admin->isActive() ||
-            !$expiresAt ||
-            now()->timestamp >= $expiresAt
-        ) {
-            Auth::guard('admin')->logout();
+        if ($admin && ! $valid) {
+            Auth::guard('admin')->logoutCurrentDevice();
+            $session->invalidate();
+            $session->regenerateToken();
+        }
 
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
+        if ($mode === 'guest') {
+            return $valid ? response()->json(['success' => false, 'message' => 'Already authenticated.', 'code' => 'CONFLICT'], 409)
+                : $next($request);
+        }
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthenticated.',
-                'code' => 'UNAUTHENTICATED',
-            ], 401);
+        if (! $valid) {
+            return response()->json(['success' => false, 'message' => 'Unauthenticated.', 'code' => 'UNAUTHENTICATED'], 401);
         }
 
         return $next($request);
-        
     }
 }

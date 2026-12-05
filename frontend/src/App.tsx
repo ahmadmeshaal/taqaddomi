@@ -1,19 +1,31 @@
-import { ShieldCheck } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { getCsrfToken } from "@/features/admin/api/authApi";
 
 function App() {
+  const [message, setMessage] = useState("Not connected");
+
+  async function testConnection() {
+    try {
+      setMessage("Connecting...");
+
+      await getCsrfToken();
+
+      setMessage("Connected successfully");
+    } catch (error) {
+      console.error(error);
+
+      setMessage("Connection failed");
+    }
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="bg-white rounded-2xl shadow-lg p-10 text-center">
-        <ShieldCheck className="mx-auto mb-4 text-brand" size={60} />
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+      <h1 className="text-3xl font-bold">Taqaddomi Admin</h1>
 
-        <h1 className="text-3xl font-bold text-gray-900">Taqaddomi</h1>
+      <p>{message}</p>
 
-        <p className="mt-2 text-gray-500">Super Admin Portal</p>
-
-        <button className="mt-6 bg-brand text-white font-semibold px-6 py-3 rounded-xl">
-          Admin Dashboard
-        </button>
-      </div>
+      <Button onClick={testConnection}>Test API Connection</Button>
     </div>
   );
 }
