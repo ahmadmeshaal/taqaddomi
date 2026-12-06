@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\CreatorManagementController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\MarketplaceController;
 use App\Http\Controllers\Admin\NotificationManagementController;
+use App\Http\Controllers\Admin\PlatformSettingsController;
 use App\Http\Controllers\Admin\ReportManagementController;
 use App\Http\Controllers\Admin\SecurityMonitoringController;
 use App\Http\Controllers\Admin\SocialManagementController;
@@ -23,6 +24,20 @@ use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('settings')->name('settings.')->middleware(['admin.auth', 'admin.permission:system_settings.view', 'throttle:admin-api'])->group(function () {
+    foreach (['/' => 'index', '/groups' => 'groups', '/history' => 'history', '/{key}' => 'show'] as $path => $operation) {
+        Route::get($path, [PlatformSettingsController::class, 'read'])->defaults('operation', $operation)->block(10, 10)->name($operation);
+    }
+    Route::patch('/{key}', [PlatformSettingsController::class, 'update'])
+        ->middleware(['admin.permission:system_settings.manage', 'admin.reauth'])->block(10, 10)->name('update');
+});
+
+Route::prefix('system')->name('system.')->middleware(['admin.auth', 'admin.permission:system_settings.view', 'throttle:admin-api'])->group(function () {
+    foreach (['status', 'capabilities'] as $operation) {
+        Route::get('/'.$operation, [PlatformSettingsController::class, 'read'])->defaults('operation', $operation)->block(10, 10)->name($operation);
+    }
+});
 
 Route::prefix('audit-logs')->name('audit-logs.')->middleware(['admin.auth', 'admin.permission:audit_logs.view', 'throttle:admin-api'])->group(function () {
     Route::get('/', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'audit_list')->block(10, 10)->name('index');

@@ -11549,6 +11549,120 @@
           ]
         }
       ]
+    },
+    {
+      "name": "System Settings and Platform Configuration",
+      "item": [
+        {
+          "name": "GET /settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings"
+          }
+        },
+        {
+          "name": "GET /settings/groups",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings/groups"
+          }
+        },
+        {
+          "name": "GET /settings/history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings/history"
+          }
+        },
+        {
+          "name": "GET /settings/dashboard.timezone",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings/dashboard.timezone"
+          }
+        },
+        {
+          "name": "GET /system/status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/system/status"
+          }
+        },
+        {
+          "name": "GET /system/capabilities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/system/capabilities"
+          }
+        },
+        {
+          "name": "Update reporting timezone",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/settings/dashboard.timezone",
+            "description": "Obtain fresh reauthentication and replace expected_revision with the current revision before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"Europe/Paris\",\n  \"expected_revision\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "auth": {

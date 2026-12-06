@@ -39,7 +39,7 @@ Follow the root [AGENTS.md](../../AGENTS.md) and [development workflow](../devel
 | 23 | `TESTED` | Twelve AI management APIs; safe analytics/configuration, shared revisions and frozen-term quota observations. Distinct targeted SQLite 52 passed/one InnoDB skip/1,017 assertions; MariaDB 53 passed/0 failed or skipped/1,036 assertions. No migration/full regression; no live calls, consumption or invented Journey to Book quota. See [guide](admin/12-ai-management.md). |
 | 24 | `TESTED` | Ten notification, broadcast and reminder monitoring APIs; additive broadcast/receipt migration. Targeted SQLite 12 passed/one InnoDB skip/215 assertions; MariaDB 13 passed/220 assertions. Full regression deferred to Prompt 31. See [guide](admin/13-notifications-management.md). |
 | 25 | `TESTED` | Eight read-only audit, event and security-policy APIs; no migration or editable security setting. Targeted SQLite and MariaDB each passed 14 tests/304 assertions. Full regression deferred to Prompt 31. See [guide](admin/14-audit-security-management.md). |
-| 26 | `NOT_STARTED` | |
+| 26 | `TESTED` | Seven settings and status endpoints. Reporting timezone is editable with a revision and mandatory audit. SQLite 52 passed and one InnoDB skip. MariaDB 53 passed across targeted runs. No migration. See [guide](admin/15-system-settings-management.md). |
 | 27 | `NOT_STARTED` | |
 | 28 | `NOT_STARTED` | |
 | 29 | `NOT_STARTED` | |
