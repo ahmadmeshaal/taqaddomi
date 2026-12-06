@@ -27,6 +27,20 @@ class UserModerationService
             $actor = $this->adminSessions->lockCurrentActor($request);
             $user = User::query()->lockForUpdate()->findOrFail($target->id);
             Gate::forUser($actor)->authorize('moderate', [$user, $operation]);
+            if (in_array($operation, ['restore', 'unban'], true)) {
+                $candidate = $this->accounts->actions($user)->lockForUpdate()->findOrFail($input['moderation_action_id']);
+                if ($candidate->action_type !== ($operation === 'restore' ? AccountAccess::SUSPENSION : AccountAccess::BAN)) {
+                    $this->conflict('INVALID_MODERATION_ACTION', 'The requested restriction is not eligible for this operation.');
+                }
+                Gate::forUser($actor)->authorize('moderate', [$user, $operation, $candidate]);
+            }
+
+            if (! empty($input['report_id'])) {
+                $this->authorizeReport($actor, $user, (int) $input['report_id']);
+            }
+            if (in_array($operation, ['ban', 'unban'], true)) {
+                $this->adminSessions->consumeReauthentication($request);
+            }
 
             $key = $input['idempotency_key'] ?? null;
             unset($input['idempotency_key']);
@@ -59,14 +73,6 @@ class UserModerationService
                 }
                 Gate::forUser($actor)->authorize('moderate', [$user, $operation, $action]);
             }
-            if (! empty($input['report_id'])) {
-                $this->authorizeReport($actor, $user, (int) $input['report_id']);
-            }
-
-            if (in_array($operation, ['ban', 'unban'], true)) {
-                $this->adminSessions->consumeReauthentication($request);
-            }
-
             if ($action) {
                 $action->forceFill(['status' => 'revoked', 'revoked_by' => $actor->id, 'revoked_at' => now(),
                     'revocation_reason' => $input['reason']])->save();
@@ -148,6 +154,7 @@ class UserModerationService
         if ((int) $owner !== $user->id) {
             throw ValidationException::withMessages(['report_id' => 'The report is not available for this account.']);
         }
+        app(ReportAccess::class)->reviewer($actor, $report);
     }
 
     private function productOwner(Report $report): mixed

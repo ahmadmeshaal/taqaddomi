@@ -93,7 +93,7 @@ class SocialManagementTest extends AdminAuthTestCase
         $entry = Entry::factory()->create(['tracker_id' => $tracker->id, 'content' => 'Synthetic private progress evidence.', 'visibility' => 'private']);
         $post = Post::factory()->published()->create(['user_id' => $owner->id, 'entry_id' => $entry->id, 'content' => 'Reported caption only.']);
         $comment = Comment::factory()->create(['post_id' => $post->id, 'user_id' => $owner->id]);
-        $report = Report::factory()->create(['reportable_type' => 'post', 'reportable_id' => $post->id, 'status' => 'pending', 'reviewed_by' => null]);
+        $report = Report::factory()->create(['reportable_type' => 'post', 'reportable_id' => $post->id, 'status' => 'under_review', 'assigned_to_admin_id' => $actor->id, 'reviewed_by' => null]);
         $response = $this->adminRequest('GET', 'posts/'.$post->id.'?report_id='.$report->id, $login)->assertOk()
             ->assertJsonPath('data.content_access', 'report_scoped_content')->assertJsonPath('data.content', 'Reported caption only.');
         $this->assertStringNotContainsString($entry->content, $response->getContent());
@@ -168,7 +168,7 @@ class SocialManagementTest extends AdminAuthTestCase
         [,$post] = $this->fixture();
         $private = $this->adult(['account_visibility' => 'private']);
         $comment = Comment::factory()->create(['post_id' => $post->id, 'user_id' => $private->id]);
-        $report = Report::factory()->create(['reportable_type' => 'comment', 'reportable_id' => $comment->id, 'status' => 'under_review', 'reviewed_by' => $actor->id]);
+        $report = Report::factory()->create(['reportable_type' => 'comment', 'reportable_id' => $comment->id, 'status' => 'under_review', 'assigned_to_admin_id' => $actor->id, 'reviewed_by' => $actor->id]);
         $input = ['reason' => 'Verified community policy violation.'];
         $this->adminRequest('POST', 'comments/'.$comment->id.'/restrict', $login, $input)->assertForbidden();
         $this->adminRequest('GET', 'comments/'.$comment->id.'?report_id='.$report->id, $login)->assertOk()->assertJsonPath('data.content', $comment->content);
