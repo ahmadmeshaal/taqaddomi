@@ -29,7 +29,7 @@ Status records work against each implementation prompt. Existing functionality m
 | 15 | `TESTED` | Fourteen taxonomy APIs; MariaDB 153 passed/2,097 assertions; SQLite 142 passed/11 skips. See [taxonomy guide](admin/04-categories-tags-management.md). |
 | 16 | `TESTED` | Sixteen tracker/entry moderation APIs; MariaDB 164 passed/2,251 assertions; SQLite 152 passed/12 engine-specific skips. See [guide](admin/05-trackers-entries-management.md). |
 | 17 | `TESTED` | Sixteen social management APIs; MariaDB 176 passed/2,450 assertions; SQLite 163 passed/13 engine-specific skips. See [guide](admin/06-posts-comments-management.md). |
-| 18 | `NOT_STARTED` | |
+| 18 | `TESTED` | Twenty report/moderation APIs; MariaDB 193 passed/2,785 assertions; SQLite 179 passed/14 justified skips/2,418 assertions. Migration upgrade/rollback preservation verified on both engines. See [guide](admin/07-reports-moderation-management.md). |
 | 19 | `NOT_STARTED` | |
 | 20 | `NOT_STARTED` | |
 | 21 | `NOT_STARTED` | |

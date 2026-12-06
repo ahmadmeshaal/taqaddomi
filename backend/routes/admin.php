@@ -6,14 +6,45 @@ use App\Http\Controllers\Admin\Administrators\AdministratorSessionController;
 use App\Http\Controllers\Admin\AdminSessionController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
+use App\Http\Controllers\Admin\ReportManagementController;
 use App\Http\Controllers\Admin\SocialManagementController;
 use App\Http\Controllers\Admin\TaxonomyController;
 use App\Http\Controllers\Admin\TrackingManagementController;
 use App\Http\Controllers\Admin\TwoFactorController;
 use App\Http\Controllers\Admin\Users\UserManagementController;
+use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('reports')->name('reports.')->middleware(['admin.auth', MonitorReportAccess::class, 'admin.permission:reports.view', 'throttle:admin-reports'])->group(function () {
+    Route::get('/', [ReportManagementController::class, 'index'])->block(10, 10)->name('index');
+    Route::get('/statistics', [ReportManagementController::class, 'statistics'])->block(10, 10)->name('statistics');
+    Route::get('/queue', [ReportManagementController::class, 'index'])->defaults('operation', 'queue')
+        ->middleware('admin.permission:reports.review')->block(10, 10)->name('queue');
+    Route::get('/{report}', [ReportManagementController::class, 'show'])->whereNumber('report')->block(10, 10)->name('show');
+    Route::get('/{report}/evidence', [ReportManagementController::class, 'evidence'])->whereNumber('report')
+        ->middleware(['admin.permission:reports.review', 'throttle:admin-report-evidence'])->block(10, 10)->name('evidence');
+    Route::get('/{report}/history', [ReportManagementController::class, 'history'])->whereNumber('report')->block(10, 10)->name('history');
+    Route::get('/{report}/actions', [ReportManagementController::class, 'reportActions'])->whereNumber('report')
+        ->middleware('admin.permission:moderation.actions.view')->block(10, 10)->name('actions.index');
+    Route::post('/{report}/actions', [ReportManagementController::class, 'applyAction'])->whereNumber('report')
+        ->middleware(['admin.permission:reports.review', 'throttle:admin-content-mutations'])->block(10, 10)->name('actions.store');
+    foreach (['claim', 'assign', 'release', 'priority', 'escalate', 'resolve', 'dismiss', 'reopen'] as $operation) {
+        $permission = in_array($operation, ['resolve', 'dismiss'], true) ? 'reports.'.$operation : 'reports.review';
+        Route::post('/{report}/'.$operation, [ReportManagementController::class, 'workflow'])->whereNumber('report')
+            ->defaults('operation', $operation)->middleware(['admin.permission:'.$permission, 'throttle:admin-report-workflows'])
+            ->block(10, 10)->name($operation);
+    }
+});
+
+Route::prefix('moderation/actions')->name('moderation.actions.')->middleware(['admin.auth', MonitorReportAccess::class, 'admin.permission:moderation.actions.view', 'throttle:admin-reports'])->group(function () {
+    Route::get('/', [ReportManagementController::class, 'actions'])->block(10, 10)->name('index');
+    Route::get('/statistics', [ReportManagementController::class, 'actionStatistics'])->block(10, 10)->name('statistics');
+    Route::get('/{action}', [ReportManagementController::class, 'action'])->whereNumber('action')->block(10, 10)->name('show');
+    Route::post('/{action}/reverse', [ReportManagementController::class, 'reverse'])->whereNumber('action')
+        ->middleware('throttle:admin-content-mutations')->block(10, 10)->name('reverse');
+});
 
 foreach (['posts', 'comments'] as $kind) {
     Route::prefix($kind)->name($kind.'.')->middleware(['admin.auth', 'throttle:admin-tracking'])->group(function () use ($kind) {
