@@ -18,6 +18,11 @@ class ModerationAction extends Model
 
     protected $table = 'moderation_actions';
 
+    protected static function supportedTargetTypes(): array
+    {
+        return [...self::TARGET_TYPES, 'book'];
+    }
+
     protected function casts(): array
     {
         return [

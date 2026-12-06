@@ -35,6 +35,7 @@ class CreatorConcurrencyTest extends TestCase
         $second = DB::connection('creator_contender');
         $second->statement('SET SESSION innodb_lock_wait_timeout=1');
         $this->assertNotSame($primary->getPdo(), $second->getPdo());
+        $securityEventsBefore = DB::table('security_events')->count();
         $actor = Admin::factory()->create(['role' => 'super_admin'])->refresh();
         $moderator = Admin::factory()->create()->refresh();
         AdminTwoFactor::forceCreate(['admin_id' => $actor->id, 'encrypted_secret' => (new Google2FA)->generateSecretKey(), 'confirmed_at' => now(), 'last_used_time_step' => 0, 'recovery_code_hashes' => []]);
@@ -78,6 +79,7 @@ class CreatorConcurrencyTest extends TestCase
             $ownerIds = $applications->pluck('user_id')->push($profile->user_id)->all();
             DB::table('content_moderation_requests')->whereIn('admin_id', [$actor->id, $moderator->id])->delete();
             DB::table('audit_logs')->whereIn('actor_id', [$actor->id, $moderator->id])->delete();
+            DB::table('security_events')->whereIn('user_id', $ownerIds)->delete();
             DB::table('admin_sessions')->where('user_id', $actor->id)->delete();
             DB::table('moderation_actions')->where('target_type', 'user')->whereIn('target_id', $ownerIds)->delete();
             DB::table('creator_applications')->whereIn('user_id', $ownerIds)->delete();
@@ -85,6 +87,7 @@ class CreatorConcurrencyTest extends TestCase
             User::whereIn('id', $ownerIds)->delete();
             $actor->delete();
             $moderator->delete();
+            $this->assertSame($securityEventsBefore, DB::table('security_events')->count());
             DB::purge('creator_contender');
         }
     }
