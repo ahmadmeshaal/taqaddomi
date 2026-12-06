@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `feature/20-creators-management`
-**Base Branch:** `feature/19-account-appeals`
+**Current Branch:** `feature/21-marketplace`
+**Base Branch:** `feature/20-creators-management`
 
 ---
 
@@ -296,6 +296,16 @@ The additive review-assignment migration preserves historical reviewer fields an
 Final distinct targeted verification: **SQLite 63 cases: 62 passed, one justified InnoDB skip, zero failed/errors, 1,167 assertions. MariaDB 10.4.32: 63 passed, zero failed/errors/skipped, 1,184 assertions.** Actual services and independent connections exercised competing approvals, approval/rejection, approval/account suspension and restore/revoke races. Related account moderation, authorization, reauthentication, dashboard, report and appeal tests passed. Full baseline/regression was intentionally deferred; full regression remains due at Prompt 21. Runtime PHP 8.5.11; independent PHP 8.4/MySQL and prior integration limitations remain outstanding. Prompt 21 is not started.
 
 Prompt 20.1 finalized the existing work without repeating verified application tests. Route/middleware, Pint, Postman JSON, documentation links and whitespace checks passed. The completed temporary Postman generator and isolated MariaDB/test-ini resources were removed after verified shutdown of port 33327/PID 13980; XAMPP port 3306 remained responsive.
+
+## Prompt 21 — Books and marketplace management
+
+Verified base includes Prompt 20 commit `ee7edb7ccc9cba8702cac16152fd717345ed72de` and AGENTS.md checkpoint `f1fe13b5f27d26d6a05bc59fb5f2973022593bc1`. Implemented 22 administrative endpoints on `feature/21-marketplace`, preserving the 70-permission catalog and all previous authentication/security functionality. Books keep independent generation/export/moderation state; private authored inspection requires exact current review ownership and mandatory audit. Source trackers/manifests and file paths remain protected. Version decisions preserve immutable snapshots and purchase references; product restoration preserves publication intent and rechecks commercial eligibility. Demo-only revocation consumes fresh proof even on receipt retries; monetary totals remain decimal-safe and currency-separated.
+
+Additive migration `2026_12_06_210000_add_marketplace_review_integrity` is required before deployment. It adds current assignment, approval integrity stamps and pre-suspension publication intent without inferring historical evidence. Upgrade/rollback, retained rows and constraints are tested. See the [implementation guide](docs/backend/admin/10-books-marketplace-management.md), updated commerce database documentation and Postman collection (22 endpoints, 22 negative examples).
+
+Final verification: focused marketplace and directly affected security/moderation/creator/dashboard suites passed on both engines. Independent MariaDB actual-service contention verifies approval/rejection, approval/creator suspension in both orders, product restore/new restriction, purchase revocation and approval/product suspension. Initial full runs identified implicit owner/reviewer fixtures leaked by new tests outside rollback and a retained security event in the prior creator-concurrency fixture; owned-record cleanup and assertions were corrected. The seven cases covering the final creator-cleanup/demo failure passed on MariaDB. **Complete SQLite: 239 total, 222 passed, 0 failed/errors, 17 justified engine skips, 3,279 assertions. Complete MariaDB: 239 passed, 0 failed/errors/skipped, 3,709 assertions.** A diagnostic engine overlap cleared shared fake-storage files; final engine verification was sequential. The guide explains all engine-specific skips; every case passed on MariaDB. Runtime PHP 8.5.11, isolated MariaDB 10.4.32 port 33328/datadir `backend/storage/p21-mariadb`, tracked PID 12460; independent PHP 8.4/MySQL and prior integration limitations remain outstanding. No Prompt 22 work has started.
+
+Pint, all 22 protected routes, Postman JSON/body/route matching (22 endpoint requests plus 22 negative examples), documentation links and whitespace checks passed. Cleanup reverified the isolated server's physical directory, port and PID, shut down only PID 12460/port 33328, confirmed exit and removed 29 owned temporary resources, including the completed Postman generator, logs, test ini and datadir. XAMPP port 3306 remained responsive. The ordinary ignored SQLite test database was retained. Apply the new additive migration before deployment; storefront, real payments, payouts, protected delivery and full PDF/malware inspection remain outside this phase. Ready for Prompt 22; it has not been started.
 
 ## Historical branch notes
 

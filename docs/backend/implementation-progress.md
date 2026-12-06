@@ -34,7 +34,7 @@ Follow the root [AGENTS.md](../../AGENTS.md) and [development workflow](../devel
 | 18 | `TESTED` | Twenty report/moderation APIs; MariaDB 193 passed/2,785 assertions; SQLite 179 passed/14 justified skips/2,418 assertions. Migration upgrade/rollback preservation verified on both engines. See [guide](admin/07-reports-moderation-management.md). |
 | 19 | `TESTED` | Eleven account-appeal APIs; distinct targeted SQLite 57 passed/one InnoDB skip/998 assertions, MariaDB 58 passed/1,018 assertions. Migration/history preservation and actual service races verified. Full regression deferred to Prompt 21. See [guide](admin/08-account-appeals-management.md). |
 | 20 | `TESTED` | Fifteen creator/application APIs; distinct targeted SQLite 62 passed/one InnoDB skip/1,167 assertions, MariaDB 63 passed/1,184 assertions. Eligibility, migration preservation and actual service concurrency verified. Full regression due at Prompt 21. See [guide](admin/09-creators-management.md). |
-| 21 | `NOT_STARTED` | |
+| 21 | `TESTED` | Twenty-two books/marketplace APIs, immutable edition/purchase snapshots, private review context, creator eligibility, reversible restrictions, decimal-safe demo values and proof-protected revocation. Final complete SQLite: 222 passed/17 engine skips/3,279 assertions; isolated MariaDB: 239 passed/0 failed or skipped/3,709 assertions. Initial fixture leaks were fixed and regression repeated. See [guide](admin/10-books-marketplace-management.md). |
 | 22 | `NOT_STARTED` | |
 | 23 | `NOT_STARTED` | |
 | 24 | `NOT_STARTED` | |
