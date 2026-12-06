@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `feature/F01-admin-frontend-foundation`
-**Base Branch:** `feature/26-system-settings`
+**Current Branch:** `feature/F02-admin-authentication`
+**Base Branch:** `feature/F01-admin-frontend-foundation`
 
 ---
 
@@ -352,10 +352,12 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 | Stage | Status | Scope |
 |---|---|---|
 | F01 | Tested | Responsive admin shell, permission-aware navigation metadata, bilingual themes, shared UI and the cookie/CSRF client foundation. TypeScript/Vite build and four Edge smoke tests passed. |
-| F02 | Pending | Login, TOTP, session lifecycle and permission integration. |
+| F02 | Implemented | Real cookie API integration for login, TOTP/recovery verification, identity, permissions, logout, sessions and fresh confirmation. Live development schema needs existing migrations before authenticated browser use. |
 | F03 | Pending | Live dashboard metrics and charts. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
+
+F02 starts from verified F01 commit `67f5621c7075e6d769f910399fc8dce7e2495b99`. It adds explicit initialization, pending, authenticated, expired and unavailable states with protected route checks and one-time recovery-code disclosure. Ten browser tests passed with synthetic mocked responses. The final helper integration was rechecked with six focused cases. TypeScript/build passed and lint completed with four warnings. Existing Laravel SQLite authentication verification passed 23 tests with 270 assertions. Live CSRF verification encountered a missing `admin_sessions.revoked_at` column in the normal development schema, which was preserved. See the [authentication guide](docs/frontend/admin/02-authentication-security.md). Full backend regression was deferred. F03 has not started.
 
 ## Historical branch notes
 

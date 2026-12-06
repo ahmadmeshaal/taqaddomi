@@ -23,6 +23,12 @@ export class AdminApiError extends Error {
 }
 
 let csrfToken: string | undefined
+const expiredListeners = new Set<() => void>()
+export function onAdminSessionExpired(listener: () => void) {
+  expiredListeners.add(listener)
+  return () => { expiredListeners.delete(listener) }
+}
+export function clearAdminCsrf() { csrfToken = undefined }
 
 const adminApi = axios.create({
   baseURL: import.meta.env.VITE_ADMIN_API_URL || '/api/v1/admin',
@@ -59,6 +65,7 @@ adminApi.interceptors.response.use((response) => {
   else if (status === 419) kind = 'csrf'
   else if (status === 422) kind = 'validation'
   if (kind === 'session-expired' || kind === 'unauthorized' || kind === 'csrf') csrfToken = undefined
+  if (code === 'UNAUTHENTICATED' || kind === 'session-expired') expiredListeners.forEach((listener) => listener())
   return Promise.reject(new AdminApiError(body?.message ?? 'Administrative request failed.', kind, status, code, body?.errors))
 })
 
