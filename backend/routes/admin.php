@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Administrators\AdministratorSessionController;
 use App\Http\Controllers\Admin\AdminSessionController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
+use App\Http\Controllers\Admin\SocialManagementController;
 use App\Http\Controllers\Admin\TaxonomyController;
 use App\Http\Controllers\Admin\TrackingManagementController;
 use App\Http\Controllers\Admin\TwoFactorController;
@@ -13,6 +14,23 @@ use App\Http\Controllers\Admin\Users\UserManagementController;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+foreach (['posts', 'comments'] as $kind) {
+    Route::prefix($kind)->name($kind.'.')->middleware(['admin.auth', 'throttle:admin-tracking'])->group(function () use ($kind) {
+        $reads = $kind === 'posts' ? ['comments', 'reactions', 'media', 'moderation-history'] : ['replies', 'moderation-history'];
+        foreach ([['GET', '/', 'index'], ['GET', '/statistics', 'statistics'], ['GET', '/{social_id}', 'show'],
+            ...array_map(fn ($read) => ['GET', '/{social_id}/'.$read, $read], $reads),
+            ['POST', '/{social_id}/restrict', 'restrict'], ['POST', '/{social_id}/restore', 'restore']] as [$method,$path,$operation]) {
+            $route = Route::match([$method], $path, [SocialManagementController::class, 'handle'])
+                ->defaults('social_kind', $kind)->defaults('social_operation', $operation)
+                ->middleware('admin.permission:'.$kind.($method === 'GET' ? '.view_moderation' : '.moderate'))
+                ->whereNumber('social_id')->block(10, 10)->name($operation);
+            if ($method === 'POST') {
+                $route->middleware('throttle:admin-content-mutations');
+            }
+        }
+    });
+}
 
 foreach (['trackers', 'entries'] as $kind) {
     Route::prefix($kind)->name($kind.'.')->middleware(['admin.auth', 'throttle:admin-tracking'])->group(function () use ($kind) {
