@@ -1,4 +1,5 @@
 import adminApi, { getCsrfToken } from "./adminApi";
+export { getCsrfToken } from "./adminApi";
 
 import type {
   LoginCredentials,

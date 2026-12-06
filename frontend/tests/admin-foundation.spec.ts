@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test'
 
-const development = 'http://127.0.0.1:5173'
+const development = 'http://127.0.0.1:5175'
 const production = 'http://127.0.0.1:4173'
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/admin/auth/me', (route) => route.fulfill({ status: 401, json: { success: false, code: 'UNAUTHENTICATED' } }))
+})
 
 test('desktop preview supports navigation and theme without calling the admin API', async ({ page }, info) => {
   const calls: string[] = []
@@ -70,12 +73,12 @@ test('protected routes and the production preview URL fail closed', async ({ pag
       await page.goto(origin + path)
       await expect(page).toHaveURL(origin + '/admin/login')
       await expect(page.getByRole('heading', { name: 'Admin sign-in' })).toBeVisible()
-      await expect(page.getByRole('textbox')).toHaveCount(0)
+      await expect(page.getByLabel('Email address')).toBeVisible()
       if (origin === production) await expect(page.getByRole('link', { name: 'Open layout preview' })).toHaveCount(0)
     }
   }
   await page.goto(production + '/admin/2fa')
-  await expect(page.getByRole('heading', { name: 'Two-factor verification' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Admin sign-in' })).toBeVisible()
 })
 
 test('admin client uses rotated CSRF headers and maps backend errors', async ({ page }) => {
@@ -89,6 +92,10 @@ test('admin client uses rotated CSRF headers and maps backend errors', async ({ 
   let writes = 0
   await page.route('**/api/v1/admin/**', async (route) => {
     const request = route.request()
+    if (request.url().endsWith('/auth/me')) {
+      await route.fulfill({ status: 401, json: { success: false, code: 'UNAUTHENTICATED' } })
+      return
+    }
     if (request.url().endsWith('/csrf-token')) {
       await route.fulfill({ json: { success: true, data: { csrf_token: 'test-bootstrap' } } })
       return

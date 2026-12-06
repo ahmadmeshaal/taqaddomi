@@ -37,5 +37,6 @@ export interface MeResponse {
   data: {
     authenticated: true;
     admin: Admin;
+    session?: { authenticated_at: number; expires_at: number; reauthenticated_at: number | null };
   };
 }

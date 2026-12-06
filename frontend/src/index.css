@@ -263,6 +263,7 @@ body { margin: 0; font-family: var(--app-font); background: var(--background); }
 .status-success { background: var(--success-surface); color: var(--success-text); }
 .status-warning { background: var(--warning-surface); color: var(--warning-text); }
 .status-error { background: var(--error-surface); color: var(--error-text); }
+[data-slot="button"].underline-offset-4 { color: var(--success-text); }
 [data-slot="dropdown-menu-radio-item"] { padding-inline: .4rem 2rem; }
 [data-slot="dropdown-menu-radio-item-indicator"] { inset-inline: auto .5rem; }
 
