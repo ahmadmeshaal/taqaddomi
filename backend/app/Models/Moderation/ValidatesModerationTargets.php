@@ -18,11 +18,16 @@ trait ValidatesModerationTargets
 
     private static function validateTargetType(?string $type): ?string
     {
-        if ($type !== null && ! in_array($type, self::TARGET_TYPES, true)) {
+        if ($type !== null && ! in_array($type, static::supportedTargetTypes(), true)) {
             throw new InvalidArgumentException('Unsupported moderation target type.');
         }
 
         return $type;
+    }
+
+    protected static function supportedTargetTypes(): array
+    {
+        return self::TARGET_TYPES;
     }
 
     public static function getActualClassNameForMorph($class)

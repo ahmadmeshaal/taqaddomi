@@ -2,6 +2,8 @@
 
 Status records work against each implementation prompt. Existing functionality may inform a later prompt's assessment once its requirements are supplied.
 
+Follow the root [AGENTS.md](../../AGENTS.md) and [development workflow](../development-workflow.md) for context use and verification selection. The documentation-only workflow update preserved prior feature results without rerunning application regression. Each feature's actual verification and unresolved limitations are recorded below.
+
 | State | Meaning |
 | --- | --- |
 | `NOT_STARTED` | Work against the prompt has yet to begin. |
@@ -25,16 +27,16 @@ Status records work against each implementation prompt. Existing functionality m
 | 11 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md). |
 | 12 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md#prompt-12--dashboard-overview-and-analytics). |
 | 13 | `TESTED` | See the [root implementation progress log](../../implementation-progress.md#prompt-13--administrative-users-management). |
-| 14 | `NOT_STARTED` | |
-| 15 | `NOT_STARTED` | |
-| 16 | `NOT_STARTED` | |
-| 17 | `NOT_STARTED` | |
-| 18 | `NOT_STARTED` | |
-| 19 | `NOT_STARTED` | |
-| 20 | `NOT_STARTED` | |
-| 21 | `NOT_STARTED` | |
-| 22 | `NOT_STARTED` | |
-| 23 | `NOT_STARTED` | |
+| 14 | `TESTED` | See the [administrator management guide](admin/03-administrators-management.md). Remote recovery is explicitly closed until independent recipient identity verification is available. |
+| 15 | `TESTED` | Fourteen taxonomy APIs; MariaDB 153 passed/2,097 assertions; SQLite 142 passed/11 skips. See [taxonomy guide](admin/04-categories-tags-management.md). |
+| 16 | `TESTED` | Sixteen tracker/entry moderation APIs; MariaDB 164 passed/2,251 assertions; SQLite 152 passed/12 engine-specific skips. See [guide](admin/05-trackers-entries-management.md). |
+| 17 | `TESTED` | Sixteen social management APIs; MariaDB 176 passed/2,450 assertions; SQLite 163 passed/13 engine-specific skips. See [guide](admin/06-posts-comments-management.md). |
+| 18 | `TESTED` | Twenty report/moderation APIs; MariaDB 193 passed/2,785 assertions; SQLite 179 passed/14 justified skips/2,418 assertions. Migration upgrade/rollback preservation verified on both engines. See [guide](admin/07-reports-moderation-management.md). |
+| 19 | `TESTED` | Eleven account-appeal APIs; distinct targeted SQLite 57 passed/one InnoDB skip/998 assertions, MariaDB 58 passed/1,018 assertions. Migration/history preservation and actual service races verified. Full regression deferred to Prompt 21. See [guide](admin/08-account-appeals-management.md). |
+| 20 | `TESTED` | Fifteen creator/application APIs; distinct targeted SQLite 62 passed/one InnoDB skip/1,167 assertions, MariaDB 63 passed/1,184 assertions. Eligibility, migration preservation and actual service concurrency verified. Full regression due at Prompt 21. See [guide](admin/09-creators-management.md). |
+| 21 | `TESTED` | Twenty-two books/marketplace APIs, immutable edition/purchase snapshots, private review context, creator eligibility, reversible restrictions, decimal-safe demo values and proof-protected revocation. Final complete SQLite: 222 passed/17 engine skips/3,279 assertions; isolated MariaDB: 239 passed/0 failed or skipped/3,709 assertions. Initial fixture leaks were fixed and regression repeated. See [guide](admin/10-books-marketplace-management.md). |
+| 22 | `TESTED` | Fifteen plan/subscription APIs and reusable feature entitlement resolution. Immutable new grant terms, guarded Free fallback, single-use proofs and overlap protection. Distinct targeted SQLite 63 passed/one InnoDB skip/1,211 assertions; MariaDB 64 passed/0 failed or skipped/1,230 assertions. Full regression not repeated; next scheduled at Prompt 24. See [guide](admin/11-plans-subscriptions-management.md). |
+| 23 | `TESTED` | Twelve AI management APIs; safe analytics/configuration, shared revisions and frozen-term quota observations. Distinct targeted SQLite 52 passed/one InnoDB skip/1,017 assertions; MariaDB 53 passed/0 failed or skipped/1,036 assertions. No migration/full regression; no live calls, consumption or invented Journey to Book quota. See [guide](admin/12-ai-management.md). |
 | 24 | `NOT_STARTED` | |
 | 25 | `NOT_STARTED` | |
 | 26 | `NOT_STARTED` | |
