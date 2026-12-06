@@ -12,7 +12,12 @@ Start with [implementation-progress.md](../implementation-progress.md), verify t
 | New or modified functionality | Meaningful new/modified tests and directly affected existing tests |
 | Security, permissions, credentials, sessions, account restrictions, privacy, shared moderation, financial integrity, or constraints | Relevant security and database integration tests immediately |
 | MariaDB locks, transactions, concurrency, SQL compatibility, or constraints | MariaDB-specific tests on an isolated database |
-| Prompts 21, 24, 27, 29, 31 | Complete SQLite and isolated MariaDB regression suites |
+| Prompts 24–26 | Targeted verification, including mandatory security and database checks |
+| Prompt 27 | Integration verification |
+| Prompt 28 | Postman validation |
+| Prompt 29 | Essential coverage gaps |
+| Prompt 30 | OpenAPI contract validation |
+| Prompt 31 | Complete SQLite and isolated MariaDB regression suites |
 | Other prompts | Targeted tests, with broader regression when justified by the change or task requirements |
 | Documentation-only workflow changes | Review documentation, links, scope, and whitespace; no application regression unless required by the task |
 
