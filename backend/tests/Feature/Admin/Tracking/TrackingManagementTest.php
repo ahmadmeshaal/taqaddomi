@@ -137,7 +137,7 @@ class TrackingManagementTest extends AdminAuthTestCase
         $login = $this->authenticate($admin, $codes[0]);
         [, $tracker, $entry] = $this->fixture();
         $post = Post::factory()->create(['user_id' => $tracker->user_id, 'entry_id' => $entry->id,
-            'published_at' => now(), 'unpublished_at' => null]);
+            'status' => 'published', 'published_at' => now(), 'unpublished_at' => null]);
         $access = app(ModerationContentAccess::class);
         $this->assertTrue($access->linkedPostEligible($post));
         $this->app->bind(ValidateCsrfToken::class, fn ($app) => new class($app, $app['encrypter']) extends ValidateCsrfToken

@@ -110,6 +110,21 @@
       "key": "content_moderation_action_id",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "post_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "comment_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "social_moderation_action_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -3922,6 +3937,644 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"reason\": \"Disposable moderation exercise.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 419',()=>pm.response.to.have.status(419));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Posts Management",
+      "item": [
+        {
+          "name": "GET posts",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET posts/statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts/statistics",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET posts/{{post_id}}",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts/{{post_id}}",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET posts/{{post_id}}/comments",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts/{{post_id}}/comments",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET posts/{{post_id}}/reactions",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts/{{post_id}}/reactions",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET posts/{{post_id}}/media",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts/{{post_id}}/media",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET posts/{{post_id}}/moderation-history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts/{{post_id}}/moderation-history",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "POST posts/{{post_id}}/restrict",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/posts/{{post_id}}/restrict",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Verified community policy violation.\",\n  \"report_id\": \"{{report_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST posts/{{post_id}}/restore",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/posts/{{post_id}}/restore",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Restriction reviewed and reversed.\",\n  \"report_id\": \"{{report_id}}\",\n  \"moderation_action_id\": \"{{social_moderation_action_id}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comments Management",
+      "item": [
+        {
+          "name": "GET comments",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/comments",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET comments/statistics",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/comments/statistics",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET comments/{{comment_id}}",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/comments/{{comment_id}}",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET comments/{{comment_id}}/replies",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/comments/{{comment_id}}/replies",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "GET comments/{{comment_id}}/moderation-history",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/comments/{{comment_id}}/moderation-history",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "POST comments/{{comment_id}}/restrict",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/comments/{{comment_id}}/restrict",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Verified community policy violation.\",\n  \"report_id\": \"{{report_id}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "POST comments/{{comment_id}}/restore",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/comments/{{comment_id}}/restore",
+            "description": "Use disposable resources and private cookie jars. Individual private reads require ?report_id={{report_id}} for the exact target; it never authorizes source progress or siblings.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotency_key}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Restriction reviewed and reversed.\",\n  \"report_id\": \"{{report_id}}\",\n  \"moderation_action_id\": \"{{social_moderation_action_id}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Social Privacy Negative Scenarios",
+      "item": [
+        {
+          "name": "Guest post listing",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 401',()=>pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Private comment text search",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/comments?search=private-text",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 422',()=>pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Private author browsing",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts?user_id=1",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 422',()=>pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unrelated post report",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts/{{post_id}}?report_id={{report_id}}",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Comment report cannot authorize sibling",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/comments/{{comment_id}}?report_id={{report_id}}",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Private post thread denied",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/posts/{{post_id}}/comments",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Deleted comment mutation",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/comments/{{comment_id}}/restrict",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Deleted comment test fixture.\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 409',()=>pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unsupported publication mutation",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/posts/{{post_id}}/restrict",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Invalid publication field fixture.\",\n  \"status\": \"published\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 422',()=>pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wrong resource action reversal",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/comments/{{comment_id}}/restore",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Wrong action fixture.\",\n  \"moderation_action_id\": \"{{social_moderation_action_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 404',()=>pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Higher authority reversal",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/posts/{{post_id}}/restore",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Higher authority fixture.\",\n  \"moderation_action_id\": \"{{social_moderation_action_id}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected 403',()=>pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid CSRF",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/posts/{{post_id}}/restrict",
+            "description": "Prepare the stated condition using disposable fixtures, appropriate permissions and separate cookie jars.",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "invalid"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"CSRF denial fixture operation.\"\n}"
             }
           },
           "event": [

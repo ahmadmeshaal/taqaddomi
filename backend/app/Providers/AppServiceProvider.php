@@ -13,6 +13,7 @@ use App\Models\Social\Post;
 use App\Models\Tracking\Entry;
 use App\Models\Tracking\Tracker;
 use App\Policies\Admin\AdminAccountPolicy;
+use App\Policies\Admin\SocialModerationPolicy;
 use App\Policies\Admin\TrackingModerationPolicy;
 use App\Policies\Admin\UserManagementPolicy;
 use App\Services\Admin\AdminAuthorizationService;
@@ -57,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(User::class, UserManagementPolicy::class);
+        Gate::policy(Post::class, SocialModerationPolicy::class);
+        Gate::policy(Comment::class, SocialModerationPolicy::class);
         Gate::policy(Tracker::class, TrackingModerationPolicy::class);
         Gate::policy(Entry::class, TrackingModerationPolicy::class);
         Gate::policy(Admin::class, AdminAccountPolicy::class);

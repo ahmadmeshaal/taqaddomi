@@ -2,9 +2,11 @@
 
 namespace App\Services\Admin;
 
+use App\Models\Account\User;
 use App\Models\Admin\AuditLog;
 use App\Models\Moderation\ModerationAction;
 use App\Models\Moderation\Report;
+use App\Models\Social\Comment;
 use App\Models\Social\Post;
 use App\Models\Tracking\Entry;
 use App\Models\Tracking\Tracker;
@@ -21,8 +23,22 @@ class ModerationContentAccess
         return ModerationAction::query()->where('target_type', $type)->where('target_id', $id);
     }
 
-    public function restricted(Tracker|Entry $resource): bool
+    public function restricted(Tracker|Entry|Post|Comment $resource): bool
     {
+        if ($resource instanceof Post) {
+            return ! app(AccountAccess::class)->permits($resource->author)
+                || $this->directlyRestricted($resource)
+                || ($resource->entry_id !== null && ($resource->entry === null || $this->restricted($resource->entry)));
+        }
+        if ($resource instanceof Comment) {
+            $parent = $resource->parent_id ? $resource->parent()->withTrashed()->first() : null;
+
+            return $resource->author === null || ! app(AccountAccess::class)->permits($resource->author)
+                || ! $this->validComment($resource) || $this->restricted($resource->post)
+                || $this->directlyRestricted($resource)
+                || ($parent !== null && ($this->directlyRestricted($parent)
+                    || (! $parent->trashed() && ($parent->author === null || ! app(AccountAccess::class)->permits($parent->author)))));
+        }
         $tracker = $resource instanceof Entry ? $resource->tracker : $resource;
 
         return ! app(AccountAccess::class)->permits($tracker->user)
@@ -30,13 +46,28 @@ class ModerationContentAccess
             || ($resource instanceof Entry && $this->actions('entry', $resource->id)->where('action_type', self::RESTRICTION)->whereNull('revoked_at')->effectiveAt(now())->exists());
     }
 
-    public function publicContent(Tracker|Entry $resource): bool
+    public function publicContent(Tracker|Entry|Post|Comment $resource): bool
     {
         return $this->publicVisibility($resource) && ! $this->restricted($resource);
     }
 
-    public function publicVisibility(Tracker|Entry $resource): bool
+    public function publicVisibility(Tracker|Entry|Post|Comment $resource): bool
     {
+        if ($resource instanceof Post) {
+            return $this->publicAuthor($resource->author) && $resource->status === 'published'
+                && $resource->published_at !== null && $resource->published_at->lte(now()) && $resource->unpublished_at === null
+                && ($resource->entry_id === null || ($resource->entry !== null
+                    && $resource->user_id === $resource->entry->tracker->user_id && $this->publicVisibility($resource->entry)));
+        }
+        if ($resource instanceof Comment) {
+            if (! $this->validComment($resource) || $resource->trashed() || ! $this->publicAuthor($resource->author)
+                || ! $this->publicVisibility($resource->post)) {
+                return false;
+            }
+            $parent = $resource->parent_id ? $resource->parent()->withTrashed()->first() : null;
+
+            return $parent === null || $parent->trashed() || $this->publicAuthor($parent->author);
+        }
         $tracker = $resource instanceof Entry ? $resource->tracker : $resource;
         $owner = $tracker->user;
 
@@ -46,14 +77,15 @@ class ModerationContentAccess
             && (! $resource instanceof Entry || $resource->visibility === 'shared');
     }
 
-    public function report(Request $request, Tracker|Entry $resource, bool $lock = false): ?Report
+    public function report(Request $request, Tracker|Entry|Post|Comment $resource, bool $lock = false): ?Report
     {
         if (! $request->filled('report_id')) {
             return null;
         }
         $actor = $request->user('admin');
-        $type = $resource instanceof Entry ? 'entry' : 'tracker';
-        Gate::forUser($actor)->authorize($type === 'entry' ? 'entries.moderate' : 'trackers.moderate');
+        $type = $this->type($resource);
+        abort_if($resource instanceof Comment && ! $this->validComment($resource), 404);
+        Gate::forUser($actor)->authorize($this->permissionPrefix($type).'.moderate');
         Gate::forUser($actor)->authorize('reports.view');
         Gate::forUser($actor)->authorize('reports.review');
         $query = Report::query()->where('reportable_type', $type)->where('reportable_id', $resource->id)
@@ -65,13 +97,20 @@ class ModerationContentAccess
         return $report;
     }
 
-    public function level(Request $request, Tracker|Entry $resource, bool $audit = true): string
+    public function level(Request $request, Tracker|Entry|Post|Comment $resource, bool $audit = true): string
     {
+        if ($resource instanceof Comment && ($resource->trashed() || ! $this->validComment($resource))) {
+            if ($request->filled('report_id')) {
+                $this->report($request, $resource, true);
+            }
+
+            return 'metadata_only';
+        }
         if ($report = $this->report($request, $resource, true)) {
             if ($audit) {
                 AuditLog::forceCreate(['actor_id' => $request->user('admin')->id,
-                    'action' => ($resource instanceof Entry ? 'entry' : 'tracker').'.private_content_inspected',
-                    'target_type' => $resource instanceof Entry ? 'entry' : 'tracker', 'target_id' => $resource->id,
+                    'action' => $this->type($resource).'.private_content_inspected',
+                    'target_type' => $this->type($resource), 'target_id' => $resource->id,
                     'after_data' => ['report_id' => $report->id], 'occurred_at' => now()]);
             }
 
@@ -83,9 +122,46 @@ class ModerationContentAccess
 
     public function linkedPostEligible(Post $post): bool
     {
-        return $post->entry_id !== null && $post->entry !== null && $this->publicContent($post->entry)
-            && ! $this->actions('post', $post->id)->whereNull('revoked_at')->effectiveAt(now())->exists()
-            && $post->user_id === $post->entry->tracker->user_id
-            && $post->published_at !== null && $post->published_at->lte(now()) && $post->unpublished_at === null;
+        return $post->entry_id !== null && $this->publicContent($post);
+    }
+
+    public function type(Tracker|Entry|Post|Comment $resource): string
+    {
+        return match (true) {
+            $resource instanceof Tracker => 'tracker', $resource instanceof Entry => 'entry',
+            $resource instanceof Post => 'post', default => 'comment'
+        };
+    }
+
+    public function permissionPrefix(string $type): string
+    {
+        return match ($type) {
+            'tracker' => 'trackers', 'entry' => 'entries', 'post' => 'posts', 'comment' => 'comments'
+        };
+    }
+
+    public function directlyRestricted(Tracker|Entry|Post|Comment $resource): bool
+    {
+        return $this->actions($this->type($resource), $resource->id)->where('action_type', self::RESTRICTION)
+            ->whereNull('revoked_at')->effectiveAt(now())->exists();
+    }
+
+    public function validComment(Comment $comment): bool
+    {
+        if ($comment->post === null) {
+            return false;
+        }
+        if ($comment->parent_id === null) {
+            return true;
+        }
+        $parent = $comment->parent()->withTrashed()->first();
+
+        return $parent !== null && $parent->id !== $comment->id && $parent->post_id === $comment->post_id && $parent->parent_id === null;
+    }
+
+    public function publicAuthor(?User $user): bool
+    {
+        return $user !== null && $user->isAdult() && $user->account_visibility === 'public'
+            && app(AccountAccess::class)->permits($user);
     }
 }
