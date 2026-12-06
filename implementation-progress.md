@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
-**Last Updated:** 2026-12-05  
-**Current Branch:** `feature/16-trackers-entries`
-**Base Branch:** `feature/15-categories-tags`
+**Last Updated:** 2026-12-06
+**Current Branch:** `feature/17-posts-comments`
+**Base Branch:** `feature/16-trackers-entries`
 
 ---
 
@@ -238,6 +238,20 @@ Sixteen routes implement privacy-aware tracker/entry metadata, retained aggregat
 The additive content-receipt migration reuses Prompt 13 actor/target/fingerprint semantics. Repeated active restrictions create no duplicate action or notification. Restorations preserve inherited restrictions; higher-authority reversals require fresh single-use proof. Independent MariaDB connections exercise the actual service with competing restrictions, restoration and parent/child operations. Listing query counts remain bounded. Existing indexes support representative tracker, entry and moderation lookup plans.
 
 Final regression: **MariaDB 164 passed, 0 failed, 0 errors, 0 skipped, 2,251 assertions. SQLite 164 total: 152 passed, 0 failed, 0 errors, 12 skipped, 1,918 assertions.** SQLite skips the eleven prior engine/schema cases documented under Prompt 15 plus the new content-service concurrency test, which needs independent InnoDB connections. All twelve passed on isolated MariaDB. Pint and whitespace checks passed. All nine tracker and seven entry routes were inspected. The receipt migration was confirmed applied to the isolated test database. See [tracker/entry guide](docs/backend/admin/05-trackers-entries-management.md). Prior CAPTCHA, remote recovery, production invitation delivery, React enrollment, invitation double-confirmation, user.access adoption, restricted notice/appeal access, PHP 8.4/MySQL runtime verification and taxonomy stale-edit limitations remain unresolved. Prompt 17 is not started.
+
+## Prompt 17 — Posts and comments management
+
+Based on verified Prompt 16 commit `8708fc728272abfb4f8416f4cb0923ddc2467e7b`. Both baselines reproduced before implementation: MariaDB 164 passed/2,251 assertions; SQLite 152 passed/twelve skips/1,918 assertions. Testing uses isolated SQLite or dedicated MariaDB 10.4.32 at port 33324, schema `taqaddomi_testing`.
+
+Nine post and seven comment APIs extend the existing shared access, moderation, exact-target report, receipt and notification services. Standalone and source-linked publication eligibility remain separate from direct moderation. Private/minor authors are excluded before ordinary pagination; restricted post/root branches are excluded from comment candidate totals. Reports do not grant private source progress or sibling access. Soft-deleted roots remain tombstones, surviving eligible replies retain their own paths, and malformed one-level relationships fail closed. Reversal cannot revive deleted content or remove inherited restrictions.
+
+No new schema or permission is introduced. Content notifications add safe resource references/reason to the existing after-commit payload. The inherited linked-post helper now checks actual publication status; its previous synthetic fixture was corrected to explicitly create a published post. Existing tracker/entry behavior remains covered. Direct/effective restriction aggregates do not claim full future feed visibility. Numeric ID search only; private text and owner-history searching remain unavailable.
+
+Targeted HTTP tests cover all sixteen routes, audit failure preventing disclosure, mutation rollback, private/minor scopes, source inheritance, tombstones, malformed replies, media, engagement preservation, CSRF, receipts, notifications, authority and bounded query counts. Independent InnoDB connections exercise actual service contention for posts/comments, source-entry versus post restoration, post versus comment restoration, parent/reply actions and receipt retries. Existing indexes support representative post, root/reply, reaction and moderation plans. The actual privacy-filtered post/comment EXPLAIN plans have 16/33 rows respectively and use existing primary, publication and moderation indexes; no unsupported scale guarantee or new index is claimed.
+
+Final regression: **MariaDB 176 passed, 0 failed, 0 errors, 0 skipped, 2,450 assertions. SQLite 176 total: 163 passed, 0 failed, 0 errors, 13 skipped, 2,103 assertions.** SQLite skips seven independent InnoDB concurrency cases (two admin-authentication, one invitation, one user moderation, one taxonomy, one tracking-content and one social-content), five MariaDB demo-schema cases and one MariaDB domain-relationship case. All thirteen passed on isolated MariaDB. Pint and whitespace checks passed; Laravel listed nine post and seven comment routes, and the Postman collection contains all sixteen requests plus eleven negative scenarios.
+
+See [social management guide](docs/backend/admin/06-posts-comments-management.md) and updated secret-free Postman folders. Existing CAPTCHA, independent recovery verification, production invitation delivery, React enrollment, simultaneous invitation-confirmation testing, user.access adoption, restricted notices/appeals, feed/follow/block/membership integration, protected media delivery, taxonomy stale-edit detection and independent PHP 8.4/MySQL execution remain unresolved. Prompt 18 is not started.
 
 ## Upcoming Prompts
 
