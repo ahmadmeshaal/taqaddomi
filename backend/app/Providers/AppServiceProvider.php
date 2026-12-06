@@ -6,6 +6,7 @@ use App\Models\Account\User;
 use App\Models\Admin\Admin;
 use App\Models\Commerce\Product;
 use App\Models\Commerce\ProductVersion;
+use App\Models\Creator\CreatorApplication;
 use App\Models\Creator\CreatorProfile;
 use App\Models\Messaging\Message;
 use App\Models\Moderation\AccountAppeal;
@@ -16,6 +17,7 @@ use App\Models\Tracking\Entry;
 use App\Models\Tracking\Tracker;
 use App\Policies\Admin\AccountAppealPolicy;
 use App\Policies\Admin\AdminAccountPolicy;
+use App\Policies\Admin\CreatorManagementPolicy;
 use App\Policies\Admin\ReportPolicy;
 use App\Policies\Admin\SocialModerationPolicy;
 use App\Policies\Admin\TrackingModerationPolicy;
@@ -49,6 +51,8 @@ class AppServiceProvider extends ServiceProvider
             $limiter->for('admin-tracking', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
             $limiter->for('admin-reports', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
             $limiter->for('admin-appeals', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-creators', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-creator-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-appeal-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-report-workflows', fn (Request $request) => Limit::perMinute(20)->by($key($request)));
             $limiter->for('admin-report-evidence', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
@@ -74,6 +78,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Admin::class, AdminAccountPolicy::class);
         Gate::policy(Report::class, ReportPolicy::class);
         Gate::policy(AccountAppeal::class, AccountAppealPolicy::class);
+        Gate::policy(CreatorApplication::class, CreatorManagementPolicy::class);
+        Gate::policy(CreatorProfile::class, CreatorManagementPolicy::class);
         Event::listen(Login::class, function (Login $event): void {
             if ($event->guard === 'web' && $event->user instanceof User && request()->hasSession()) {
                 request()->session()->put('user_auth_version', $event->user->auth_version ?? 1);
