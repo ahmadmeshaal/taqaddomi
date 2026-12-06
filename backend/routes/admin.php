@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminEnrollmentController;
 use App\Http\Controllers\Admin\Administrators\AdministratorController;
 use App\Http\Controllers\Admin\Administrators\AdministratorSessionController;
 use App\Http\Controllers\Admin\AdminSessionController;
+use App\Http\Controllers\Admin\AiManagementController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CommerceController;
 use App\Http\Controllers\Admin\CreatorManagementController;
@@ -20,6 +21,24 @@ use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('ai')->name('ai.')->middleware(['admin.auth', 'throttle:admin-ai'])->group(function () {
+    foreach (['overview' => 'overview', 'statistics' => 'statistics', 'usage' => 'usage', 'usage/{id}' => 'show',
+        'features' => 'features', 'features/{feature}' => 'feature', 'settings' => 'settings', 'providers' => 'providers', 'errors' => 'errors', 'users/{id}/usage' => 'user'] as $path => $operation) {
+        $permission = match ($operation) {
+            'settings' => 'ai.settings.manage', 'usage', 'show', 'user' => 'ai.usage.view', default => 'ai.analytics.view'
+        };
+        $route = Route::get('/'.$path, [AiManagementController::class, 'read'])->whereNumber('id')->defaults('operation', $operation)
+            ->middleware('admin.permission:'.$permission)->block(10, 10)->name($operation);
+        if ($operation === 'user') {
+            $route->middleware('admin.permission:users.view');
+        }
+    }
+    foreach (['settings', 'features/{feature}'] as $path) {
+        Route::patch('/'.$path, [AiManagementController::class, 'mutate'])->middleware(['admin.permission:ai.settings.manage', 'admin.reauth', 'throttle:admin-ai-mutations'])
+            ->block(10, 10)->name($path === 'settings' ? 'settings.update' : 'feature.update');
+    }
+});
 
 foreach (['plans' => 'plan', 'subscriptions' => 'subscription'] as $prefix => $kind) {
     Route::prefix($prefix)->name($prefix.'.')->middleware(['admin.auth', 'admin.permission:'.$prefix.'.view', 'throttle:admin-commerce'])->group(function () use ($kind, $prefix) {
