@@ -11190,6 +11190,206 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Notification Broadcasts and Reminder Monitoring",
+      "item": [
+        {
+          "name": "List notification metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Notification statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications/statistics",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Inspect notification metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications/{{notification_id}}",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "List broadcasts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Broadcast status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts/{{broadcast_id}}",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Preview adult audience",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts/preview",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"audience\": \"adult_users\",\n  \"title\": \"Service notice\",\n  \"body\": \"A scheduled service notice for members.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create confirmed broadcast",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "broadcast-example-001"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"audience\": \"adult_users\",\n  \"title\": \"Service notice\",\n  \"body\": \"A scheduled service notice for members.\",\n  \"confirm\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel pending broadcast",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts/{{broadcast_id}}/cancel",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List reminder metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/reminders",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Reminder statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/reminders/statistics",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        }
+      ]
     }
   ],
   "auth": {

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\CommerceController;
 use App\Http\Controllers\Admin\CreatorManagementController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\MarketplaceController;
+use App\Http\Controllers\Admin\NotificationManagementController;
 use App\Http\Controllers\Admin\ReportManagementController;
 use App\Http\Controllers\Admin\SocialManagementController;
 use App\Http\Controllers\Admin\TaxonomyController;
@@ -21,6 +22,23 @@ use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('notifications')->name('notifications.')->middleware(['admin.auth', 'admin.permission:notifications.view', 'throttle:admin-api'])->group(function () {
+    Route::get('/', [NotificationManagementController::class, 'read'])->defaults('operation', 'notifications')->block(10, 10)->name('index');
+    Route::get('/statistics', [NotificationManagementController::class, 'read'])->defaults('operation', 'notification_statistics')->block(10, 10)->name('statistics');
+    Route::get('/broadcasts', [NotificationManagementController::class, 'read'])->defaults('operation', 'broadcasts')->block(10, 10)->name('broadcasts.index');
+    Route::get('/broadcasts/{broadcast}', [NotificationManagementController::class, 'read'])->whereNumber('broadcast')->defaults('operation', 'broadcast')->block(10, 10)->name('broadcasts.show');
+    Route::post('/broadcasts/preview', [NotificationManagementController::class, 'preview'])->middleware('admin.permission:notifications.broadcast')->block(10, 10)->name('broadcasts.preview');
+    Route::post('/broadcasts', [NotificationManagementController::class, 'create'])->middleware(['admin.permission:notifications.broadcast', 'admin.reauth'])->block(10, 10)->name('broadcasts.create');
+    Route::post('/broadcasts/{broadcast}/cancel', [NotificationManagementController::class, 'cancel'])->whereNumber('broadcast')
+        ->middleware(['admin.permission:notifications.manage', 'admin.reauth'])->block(10, 10)->name('broadcasts.cancel');
+    Route::get('/{notification}', [NotificationManagementController::class, 'read'])->whereUuid('notification')->defaults('operation', 'notification')->block(10, 10)->name('show');
+});
+
+Route::prefix('reminders')->name('reminders.')->middleware(['admin.auth', 'admin.permission:notifications.view', 'throttle:admin-api'])->group(function () {
+    Route::get('/', [NotificationManagementController::class, 'read'])->defaults('operation', 'reminders')->block(10, 10)->name('index');
+    Route::get('/statistics', [NotificationManagementController::class, 'read'])->defaults('operation', 'reminder_statistics')->block(10, 10)->name('statistics');
+});
 
 Route::prefix('ai')->name('ai.')->middleware(['admin.auth', 'throttle:admin-ai'])->group(function () {
     foreach (['overview' => 'overview', 'statistics' => 'statistics', 'usage' => 'usage', 'usage/{id}' => 'show',
