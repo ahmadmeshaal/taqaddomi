@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `feature/26-system-settings`
-**Base Branch:** `feature/25-audit-security-logs`
+**Current Branch:** `feature/F01-admin-frontend-foundation`
+**Base Branch:** `feature/26-system-settings`
 
 ---
 
@@ -346,6 +346,16 @@ See the [guide](docs/backend/admin/14-audit-security-management.md) and Postman 
 Verified Prompt 25 base `d691f11f502d81c3107284d0eef0fa896a3a41d0` and remote ancestry. Seven Super Admin endpoints expose an allowlisted registry, safe audit history and system capabilities. Only the existing reporting timezone is editable. Updates require CSRF, fresh single-use proof and the current revision. The value, revision and audit commit together. No migration is required. See the [settings guide](docs/backend/admin/15-system-settings-management.md) and updated Postman collection.
 
 SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoDB-only skip. Isolated MariaDB 10.4.32 passed 53 distinct tests with 1,075 assertions across the targeted batch and focused rerun. The initial MariaDB fixture attempted to create two Super Admins. The corrected test uses two sessions for one Super Admin and verifies lock contention and stale revision rejection. Both runs covered AI, subscription, dashboard, security monitoring and authorization compatibility. Full regression remains due at Prompt 31. Prompt 27 has not started.
+
+## Admin frontend roadmap
+
+| Stage | Status | Scope |
+|---|---|---|
+| F01 | Tested | Responsive admin shell, permission-aware navigation metadata, bilingual themes, shared UI and the cookie/CSRF client foundation. TypeScript/Vite build and four Edge smoke tests passed. |
+| F02 | Pending | Login, TOTP, session lifecycle and permission integration. |
+| F03 | Pending | Live dashboard metrics and charts. |
+
+F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
 ## Historical branch notes
 
