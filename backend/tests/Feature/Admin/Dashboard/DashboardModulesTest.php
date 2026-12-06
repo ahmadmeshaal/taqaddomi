@@ -157,7 +157,7 @@ class DashboardModulesTest extends AdminAuthTestCase
         $this->assertSame(1, $queues['pending_creator_applications']);
         $this->assertSame(1, $queues['failed_ai_requests']);
         $ordinaryQueues = $this->adminRequest('GET', 'dashboard/attention-required', $ordinary)->assertOk()->json('data.items');
-        $this->assertSame(['urgent_reports', 'pending_reports', 'pending_appeals'], array_column($ordinaryQueues, 'key'));
+        $this->assertSame(['urgent_reports', 'pending_reports', 'unassigned_reports', 'escalated_reports', 'pending_appeals'], array_column($ordinaryQueues, 'key'));
         $this->assertDatabaseCount('creator_applications', 4);
         $this->assertDatabaseCount('ai_usage_logs', 2);
     }

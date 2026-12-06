@@ -261,6 +261,18 @@ See [social management guide](docs/backend/admin/06-posts-comments-management.md
 
 ---
 
-## Branch
+## Prompt 18 — Reports and centralized moderation
+
+Continues verified Prompt 17 commit `595b699808878482f990e4cb0b6cf0759e2bf5d2` on `feature/18-reports-moderation`. Before implementation, isolated MariaDB reproduced 176 passed / 2,450 assertions. An independent temporary archive of the exact base commit also reproduced SQLite 163 passed / 13 skips / 2,103 assertions; its first baseline terminal result had not been retained.
+
+Twenty administrative endpoints implement safe report metadata, queue ordering, assignment/claim/release, priority, protected escalation, audited exact-target evidence, append-only case history, existing-service moderation dispatch, resolution/dismissal, controlled reopening, cross-target action metadata/statistics and authorized reversal. The 70-permission catalog is unchanged. Current assignment uses additive fields rather than reinterpreting historical reviewer fields. Earlier report-context moderation APIs now enforce explicit current assignment. Messages and future commerce targets expose safe references only; arbitrary evidence JSON and private downloads remain unavailable.
+
+The additive assignment/escalation migration preserves existing records and introduces only the measured reviewer/status index. Workflow history and receipts reuse existing audit/receipt tables. Permanent account receipt retries now require fresh single-use proof; current assignment and issuer authority are checked before replay. Failed mandatory audits roll back mutations or block disclosure. Database notifications are queued after commit without duplicating domain moderation notices.
+
+See the [complete API, security, concurrency, deployment and verification guide](docs/backend/admin/07-reports-moderation-management.md). Existing unresolved remote recovery, invitation delivery and simultaneous confirmation, CAPTCHA, regular-user access, public feeds, follow/block/membership, protected media and independent PHP 8.4/MySQL requirements remain unchanged. Prompt 19 Account Appeals is not started.
+
+Final regression: **MariaDB 10.4.32: 193 passed, zero failed/errors/skipped, 2,785 assertions. SQLite: 193 total, 179 passed, zero failed/errors, 14 justified skips, 2,418 assertions.** The 13 previous SQLite engine/schema skips remain, plus the new report-workflow contention case; all 14 run successfully on MariaDB. Runtime is PHP 8.5.11. Independent PDO connections exercised real workflows, assignment/evidence races, closure/action races, direct/report moderation and duplicate escalation/receipts. Separate disposable migration harnesses passed clean setup, historical-record upgrade preservation, rollback and reapplication on both engines. Pint, route listings, Postman JSON and whitespace checks passed. No Super Admin credentials or production/test environment configuration were changed.
+
+## Branch history
 
 Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 is recorded on `feature/11-admin-authorization`. Prompt 12 is recorded on `feature/12-dashboard-overview`. Prompt 13 is recorded on `feature/13-users-management`.

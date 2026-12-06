@@ -75,7 +75,7 @@ class TrackingManagementTest extends AdminAuthTestCase
         [$admin, , $codes] = $this->createAdminWithTotp();
         $login = $this->authenticate($admin, $codes[0]);
         [, $tracker, $entry] = $this->fixture([], ['visibility' => 'private']);
-        $report = Report::factory()->create(['reportable_type' => 'entry', 'reportable_id' => $entry->id, 'status' => 'pending', 'reviewed_by' => null]);
+        $report = Report::factory()->create(['reportable_type' => 'entry', 'reportable_id' => $entry->id, 'status' => 'under_review', 'assigned_to_admin_id' => $admin->id, 'reviewed_by' => null]);
         $this->adminRequest('GET', 'entries/'.$entry->id.'?report_id='.$report->id, $login)->assertOk()
             ->assertJsonPath('data.content_access', 'report_scoped_content')->assertJsonPath('data.content', $entry->content);
         $this->adminRequest('GET', 'trackers/'.$tracker->id.'?report_id='.$report->id, $login)->assertNotFound();
@@ -119,7 +119,7 @@ class TrackingManagementTest extends AdminAuthTestCase
         [, $tracker, $entry] = $this->fixture([], ['visibility' => 'private']);
         $input = ['reason' => 'Verified community policy violation.'];
         $this->adminRequest('POST', 'entries/'.$entry->id.'/restrict', $login, $input)->assertForbidden();
-        $report = Report::factory()->create(['reportable_type' => 'entry', 'reportable_id' => $entry->id, 'status' => 'pending', 'reviewed_by' => null]);
+        $report = Report::factory()->create(['reportable_type' => 'entry', 'reportable_id' => $entry->id, 'status' => 'under_review', 'assigned_to_admin_id' => $admin->id, 'reviewed_by' => null]);
         AuditLog::creating(fn () => throw new \RuntimeException('Forced audit failure'));
         try {
             $this->adminRequest('POST', 'entries/'.$entry->id.'/restrict', $login, $input + ['report_id' => $report->id])->assertStatus(500);

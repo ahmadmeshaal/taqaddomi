@@ -90,12 +90,14 @@ class OperationalAnalytics
             'pending_reports' => "status = 'pending'", 'under_review_reports' => "status = 'under_review'",
             'resolved_reports' => "status = 'resolved'", 'dismissed_reports' => "status = 'dismissed'",
             'urgent_reports' => "priority = 'urgent' AND status IN ('pending', 'under_review')",
+            'unassigned_reports' => "assigned_to_admin_id IS NULL AND status IN ('pending', 'under_review')",
+            'escalated_reports' => "escalated_at IS NOT NULL AND status IN ('pending', 'under_review')",
         ]);
         if (in_array('appeals.view', $grants, true)) {
             $counts['pending_appeals'] = DB::table('account_appeals')->where('status', 'pending')->count();
         }
         if (! $details) {
-            return array_intersect_key($counts, array_flip(['pending_reports', 'under_review_reports', 'urgent_reports', 'pending_appeals']));
+            return array_intersect_key($counts, array_flip(['pending_reports', 'under_review_reports', 'urgent_reports', 'unassigned_reports', 'escalated_reports', 'pending_appeals']));
         }
 
         $cohort = AnalyticsQuery::inPeriod($reports, 'created_at', $period);
@@ -124,6 +126,8 @@ class OperationalAnalytics
         $reasonDistribution = AnalyticsQuery::distribution(DB::query()->fromSub($safeReasons, 'reason_codes'), 'reason', 'reason');
 
         return $counts + [
+            'recorded_closure_events' => DB::table('audit_logs')->where('target_type', 'report')->whereIn('action', ['report.resolve', 'report.dismiss'])
+                ->where('occurred_at', '>=', $period->start->utc())->where('occurred_at', '<', $period->end->utc())->count(),
             'new_reports' => $count, 'resolution_rate' => AnalyticsQuery::rate($resolved->count(), $count),
             'average_resolution_time_hours' => $average === null ? null : round((float) $average / 3600, 2),
             'report_comparison' => AnalyticsQuery::compare($reports, 'created_at', $period),
