@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Administrators\AdministratorController;
 use App\Http\Controllers\Admin\Administrators\AdministratorSessionController;
 use App\Http\Controllers\Admin\AdminSessionController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CommerceController;
 use App\Http\Controllers\Admin\CreatorManagementController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\MarketplaceController;
@@ -19,6 +20,28 @@ use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+foreach (['plans' => 'plan', 'subscriptions' => 'subscription'] as $prefix => $kind) {
+    Route::prefix($prefix)->name($prefix.'.')->middleware(['admin.auth', 'admin.permission:'.$prefix.'.view', 'throttle:admin-commerce'])->group(function () use ($kind, $prefix) {
+        foreach (['' => 'index', 'statistics' => 'statistics', '{id}' => 'show'] as $path => $operation) {
+            Route::get('/'.$path, [CommerceController::class, 'read'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', $operation)->block(10, 10)->name($operation);
+        }
+        if ($kind === 'subscription') {
+            Route::get('/{id}/history', [CommerceController::class, 'read'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', 'history')->block(10, 10)->name('history');
+        }
+        Route::middleware(['admin.permission:'.$prefix.'.manage', 'throttle:admin-commerce-mutations', 'admin.reauth'])->group(function () use ($kind) {
+            Route::post('/', [CommerceController::class, 'mutate'])->defaults('kind', $kind)->defaults('operation', 'create')->block(10, 10)->name('create');
+            if ($kind === 'plan') {
+                Route::patch('/{id}', [CommerceController::class, 'mutate'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', 'update')->block(10, 10)->name('update');
+            }
+            foreach ($kind === 'plan' ? ['activate', 'deactivate'] : ['cancel', 'extend'] as $operation) {
+                Route::post('/{id}/'.$operation, [CommerceController::class, 'mutate'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', $operation)->block(10, 10)->name($operation);
+            }
+        });
+    });
+}
+Route::get('/users/{id}/subscription', [CommerceController::class, 'read'])->whereNumber('id')->defaults('kind', 'subscription')->defaults('operation', 'user')
+    ->middleware(['admin.auth', 'admin.permission:users.view', 'admin.permission:subscriptions.view', 'throttle:admin-commerce'])->block(10, 10)->name('users.subscription');
 
 foreach (['books' => 'book', 'marketplace/products' => 'product', 'marketplace/versions' => 'product_version', 'marketplace/purchases' => 'purchase'] as $prefix => $kind) {
     Route::prefix($prefix)->name(str_replace('/', '.', $prefix).'.')->middleware(['admin.auth', 'throttle:admin-marketplace'])->group(function () use ($kind) {

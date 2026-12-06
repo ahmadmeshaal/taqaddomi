@@ -22,6 +22,8 @@ class Subscription extends Model
             'ends_at' => 'datetime',
             'cancelled_at' => 'datetime',
             'is_demo' => 'boolean',
+            'terms_snapshot' => 'array',
+            'terms_captured_at' => 'datetime',
         ];
     }
 
