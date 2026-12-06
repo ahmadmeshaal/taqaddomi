@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `feature/24-notifications`
-**Base Branch:** `feature/23-ai-management`
+**Current Branch:** `feature/25-audit-security-logs`
+**Base Branch:** `feature/24-notifications`
 
 ---
 
@@ -334,6 +334,12 @@ Verified clean Prompt 23 base `8e664c69b4393d2284f335206ef065a224d11160` and rem
 Apply additive migration `2026_12_06_240000_create_admin_broadcasts.php` and run the configured database queue worker. See the [implementation guide](docs/backend/admin/13-notifications-management.md), updated Postman collection and revised [verification workflow](docs/development-workflow.md). Prompt 24–26 now use targeted verification; Prompt 27 integration, 28 Postman, 29 coverage gaps, 30 OpenAPI, and 31 full regression. Mandatory security/database checks remain immediate.
 
 Actual final targeted results: **SQLite 13 total, 12 passed, one justified InnoDB-only skip, 0 failed/errors, 215 assertions. Isolated MariaDB 10.4.32: 13 passed, 0 failed/errors/skipped, 220 assertions.** Included new HTTP, receipt, cancellation and independent two-connection InnoDB contention cases plus directly affected authorization and fresh-proof tests. Full regression was deferred under the new schedule; Prompt 21 remains the latest full checkpoint. Runtime PHP 8.5.11; independent PHP 8.4/MySQL and earlier external integration limitations remain outstanding. Prompt 25 has not started.
+
+## Prompt 25 — Audit logs, security events and security monitoring
+
+Verified clean Prompt 24 base `7316d992cb60cd9a514e7bfd60db02eced0bbf22` and remote ancestry. Eight read-only Super Admin APIs expose bounded audit/security metadata, filtered statistics and trends, a dual-permission security overview, and fixed non-secret security policy. The 70-permission catalog is unchanged. Explicit projections omit before/after audit JSON, reasons, event metadata, network/device fields, credentials and private content; unknown legacy identifiers are reduced to safe categories. Recorded events are not represented as confirmed attacks. No editable security settings are approved, so PATCH is absent (405). Existing audit/event retention and mandatory controls remain unchanged; no migration is required.
+
+See the [guide](docs/backend/admin/14-audit-security-management.md) and Postman examples. **Targeted SQLite: 14 passed, 0 failed/skipped, 304 assertions. Isolated MariaDB 10.4.32: 14 passed, 0 failed/skipped, 304 assertions.** New privacy/authorization/statistics tests and directly affected authorization, fresh-proof and dashboard module tests passed. Full regression was deferred to Prompt 31. Existing `audit_logs.actor_id` is nullified on physical actor deletion, so already lost attribution cannot be reconstructed; inactive actor IDs remain. PHP 8.4/MySQL and earlier external integration limitations remain unverified. Prompt 26 has not started.
 
 ## Historical branch notes
 
