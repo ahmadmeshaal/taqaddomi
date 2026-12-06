@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `feature/22-plans-subscriptions`
-**Base Branch:** `feature/21-marketplace`
+**Current Branch:** `feature/23-ai-management`
+**Base Branch:** `feature/22-plans-subscriptions`
 
 ---
 
@@ -316,6 +316,16 @@ Additive migration `2026_12_06_220000_add_subscription_terms_snapshot` adds null
 Actual distinct targeted results: **SQLite 64 total, 63 passed, one justified InnoDB skip, 0 failed/errors, 1,211 assertions. MariaDB 10.4.32: 64 passed, 0 failed/errors/skipped, 1,230 assertions.** New HTTP/entitlement, migration preservation and concurrency tests passed alongside related authorization, recent reauthentication, account moderation, creator, marketplace and dashboard tests. Independent InnoDB actual-service races verified competing grants, cancellation/extension and plan deactivation/grant contention, including post-commit outcomes, fresh proofs, notification deduplication and owned fixture cleanup. The initial validation batch hit the real limiter; coverage now verifies 429 before advancing time. Engines ran sequentially. Full regression was intentionally not repeated; Prompt 21 remains the latest full checkpoint and Prompt 24 is next scheduled. Runtime PHP 8.5.11; independent PHP 8.4/MySQL and prior integration limitations remain outstanding. Isolated MariaDB used port 33329/datadir `backend/storage/p22-mariadb`, tracked PID 2856.
 
 Affected-file Pint, all 15 expanded route protections, Postman JSON/body/route matching, documentation links and whitespace checks passed. Cleanup reverified the isolated port, physical datadir and PID, shut down only PID 2856/port 33329, confirmed exit and removed 16 owned temporary resources (including the completed Postman generator, logs, test ini and datadir). XAMPP port 3306 remained responsive, and the normal ignored SQLite test file was retained. Apply the additive migration before deployment; legacy term reconciliation, future user-service adoption, real billing and AI usage/provider enforcement remain separate work. Ready for Prompt 23; it has not been started.
+
+## Prompt 23 / 23.1 — AI management, usage analytics and configuration
+
+Continued verified base `e441bb950b993b1a87d25fe27795e488e9c7c850` on `feature/23-ai-management`, preserving AGENTS.md, all earlier features and the 70-permission catalog. Twelve administrative APIs implement safe usage analytics/detail, bounded configuration, unverified provider metadata, sanitized failure categories and user-scoped quota observations. Every configuration mutation requires fresh single-use proof, expected shared revision and mandatory audit, with transaction/receipt protection. No migration is required; no historical usage, subscription snapshots or existing seed configuration was rewritten.
+
+The metadata-only Gemini adapter performs no network calls and never implies connectivity. Models require a deployment-approved catalog, empty by default; credentials remain secure environment configuration. Frozen subscription allowances and current account/consent checks are reused. Weekly/monthly recaps share `ai_recaps`; consumption/reservation policy is not invented, so remaining quota stays unknown and execution is unavailable. Journey to Book remains unavailable without an approved usage identifier and quota. See the [guide](docs/backend/admin/12-ai-management.md), AI database documentation and updated Postman collection (12 endpoints and 14 essential negative examples).
+
+Prompt 23.1 recovered actual successful feature logs without restarting or repeating those tests: SQLite 16 passed/one InnoDB-only skip/345 assertions; MariaDB 17 passed/365 assertions, including configuration concurrency. Ran only the missing directly affected subscription, authorization, recent-proof, dashboard and account-moderation checks: 36 passed on each engine (SQLite 672 assertions; MariaDB 671). **Distinct final targeted coverage: SQLite 53 total, 52 passed, 1 justified skip, 0 failed/errors, 1,017 assertions; MariaDB 53 passed, 0 failed/errors/skipped, 1,036 assertions.** Independent actual-service/PDO contention verified no lost configuration updates, stale cross-feature revision conflicts, atomic proofs and fixture cleanup. No full regression was repeated. Runtime PHP 8.5.11; PHP 8.4/MySQL and prior integration limitations remain outstanding. Isolated MariaDB port 33330/datadir `backend/storage/p23-mariadb`, tracked PID 24680, was verified before testing.
+
+Affected-file Pint, all 12 protected routes, Postman JSON/body/route matching, documentation links and whitespace checks passed. Cleanup reverified physical PID file, exact PID 24680, port 33330 and temporary datadir, shut down only that instance, confirmed exit and removed 15 owned temporary resources (including the completed generator, logs, test ini and datadir). XAMPP port 3306 remained responsive; normal development configuration/data/credentials and the ignored SQLite testing file were preserved. No provider connectivity, AI consumption/reservation or Journey to Book quota is claimed. Ready for the separately requested Prompt 24; it has not been started.
 
 ## Historical branch notes
 
