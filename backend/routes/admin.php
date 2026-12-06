@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\AdminSessionController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CreatorManagementController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
+use App\Http\Controllers\Admin\MarketplaceController;
 use App\Http\Controllers\Admin\ReportManagementController;
 use App\Http\Controllers\Admin\SocialManagementController;
 use App\Http\Controllers\Admin\TaxonomyController;
@@ -18,6 +19,37 @@ use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+foreach (['books' => 'book', 'marketplace/products' => 'product', 'marketplace/versions' => 'product_version', 'marketplace/purchases' => 'purchase'] as $prefix => $kind) {
+    Route::prefix($prefix)->name(str_replace('/', '.', $prefix).'.')->middleware(['admin.auth', 'throttle:admin-marketplace'])->group(function () use ($kind) {
+        $controller = MarketplaceController::class;
+        $view = match ($kind) {
+            'book' => 'books.view', 'purchase' => 'marketplace.purchases.view', default => 'marketplace.products.view'
+        };
+        $reads = ['/{id}' => 'show'];
+        if ($kind !== 'product_version') {
+            $reads = ['/' => 'index', '/statistics' => 'statistics'] + $reads;
+        }
+        if (in_array($kind, ['book', 'product'], true)) {
+            $reads['/{id}/history'] = 'history';
+            $reads[$kind === 'book' ? '/{id}/chapters' : '/{id}/versions'] = $kind === 'book' ? 'chapters' : 'versions';
+        }
+        foreach ($reads as $path => $operation) {
+            Route::get($path, [$controller, 'read'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', $operation)
+                ->middleware('admin.permission:'.$view)->block(10, 10)->name($operation);
+        }
+        $operations = match ($kind) {
+            'book' => ['restrict', 'restore'], 'product' => ['suspend', 'restore'], 'product_version' => ['review', 'approve', 'reject'], 'purchase' => ['revoke']
+        };
+        $permission = match ($kind) {
+            'book' => 'books.moderate', 'product' => 'marketplace.products.manage', 'product_version' => 'marketplace.products.review', 'purchase' => 'marketplace.purchases.revoke'
+        };
+        foreach ($operations as $operation) {
+            Route::post('/{id}/'.$operation, [$controller, 'mutate'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', $operation)
+                ->middleware(['admin.permission:'.$view, 'admin.permission:'.$permission, 'throttle:admin-marketplace-mutations'])->block(10, 10)->name($operation);
+        }
+    });
+}
 
 foreach (['creator-applications' => 'creator_application', 'creators' => 'creator_profile'] as $prefix => $kind) {
     Route::prefix($prefix)->name($prefix.'.')->middleware(['admin.auth', 'admin.permission:creators.view', 'throttle:admin-creators'])->group(function () use ($kind) {

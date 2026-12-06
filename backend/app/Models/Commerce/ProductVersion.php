@@ -16,6 +16,8 @@ class ProductVersion extends Model
 
     protected $table = 'product_versions';
 
+    protected $hidden = ['rejection_reason'];
+
     protected function casts(): array
     {
         return [
@@ -23,6 +25,8 @@ class ProductVersion extends Model
             'price' => 'decimal:3',
             'reviewed_at' => 'datetime',
             'submitted_at' => 'datetime',
+            'assigned_at' => 'datetime',
+            'approved_book_revision' => 'integer',
         ];
     }
 
