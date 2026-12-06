@@ -1,14 +1,20 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `feature/17-posts-comments`
-**Base Branch:** `feature/16-trackers-entries`
+**Current Branch:** `docs/token-efficient-workflow`
+**Base Branch:** `feature/18-reports-moderation`
 
 ---
 
 ## Summary
 
 This document tracks the implementation status of all prompts for the Taqaddomi platform backend.
+
+Persistent development instructions are in [AGENTS.md](AGENTS.md); see the [development workflow](docs/development-workflow.md) for verification selection. Use recorded checkpoints and targeted affected tests by default, with full SQLite/MariaDB regression at Prompts 21, 24, 27, 29, and 31. Mandatory security/database checks and task-specific requirements still apply.
+
+## Development workflow optimization — 2026-12-06
+
+Documentation-only follow-up to Prompt 18 commit `c2532ae3c66071df6402a3388c3a87b45f3e136d`. Added root `AGENTS.md` with persistent context-efficiency, implementation, security, test-selection, database-safety, documentation, Git, and reporting rules, preserving the local RTK instruction. Added the workflow guide and linked the progress records. Validation covers documentation content, relative links, changed-file scope, and whitespace. No application tests or full regression were run for this documentation-only task; the recorded Prompt 18 results and unresolved limitations remain unchanged. Prompt 19 has not been started.
 
 ---
 

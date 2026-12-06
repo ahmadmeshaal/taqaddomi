@@ -2,6 +2,8 @@
 
 Status records work against each implementation prompt. Existing functionality may inform a later prompt's assessment once its requirements are supplied.
 
+Follow the root [AGENTS.md](../../AGENTS.md) and [development workflow](../development-workflow.md) for context use and verification selection. This documentation-only workflow update preserves the recorded feature results and unresolved limitations; no application regression was run. Prompt 19 remains unstarted.
+
 | State | Meaning |
 | --- | --- |
 | `NOT_STARTED` | Work against the prompt has yet to begin. |

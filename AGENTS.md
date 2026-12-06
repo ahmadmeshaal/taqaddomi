@@ -1,0 +1,166 @@
+# Taqaddomi development instructions
+
+@C:\Users\Orange\.codex\RTK.md
+
+Preserve the existing local RTK requirement: prefix shell commands with `rtk`; use `rtk proxy` when raw output is needed.
+
+## 1. Project architecture
+
+- Laravel 12 backend and React frontend.
+- PHP 8.4-compatible code.
+- MySQL/MariaDB application database; SQLite for isolated automated testing only.
+- REST APIs follow the existing API conventions.
+- Preserve the fixed Admin and Super Admin permission catalog.
+- Preserve approved product specifications and architectural decisions.
+
+## 2. Context efficiency
+
+- Read `implementation-progress.md` before starting a task.
+- Inspect only files relevant to the current feature.
+- Read relevant documentation sections instead of repeatedly reading every project document.
+- Reuse existing services, models, policies, middleware, validators, and test helpers.
+- Do not scan `vendor`, `node_modules`, generated files, or unrelated modules.
+- Do not rebuild completed functionality.
+- Avoid unnecessary agents and duplicated research.
+- Keep reasoning summaries and implementation explanations concise.
+- Do not repeatedly print unchanged code or complete file contents.
+
+## 3. Implementation rules
+
+- Follow existing repository conventions.
+- Keep controllers thin and business logic in appropriate services.
+- Prefer simple Laravel solutions over unnecessary abstractions.
+- Briefly explain the objective and benefit of major implementation steps.
+- Implement only the requested feature.
+- Do not modify frontend files during administrative backend development.
+- Preserve existing API contracts.
+- Use additive migrations when necessary; never modify previously applied migrations.
+- Do not silently change approved business rules.
+
+## 4. Security rules
+
+- Preserve authentication, authorization, CSRF, mandatory administrative TOTP, and session isolation.
+- Reuse the existing permission catalog and enforce resource-level authorization.
+- Preserve minor-account protections and private-content boundaries.
+- Use exact-target report authorization where required.
+- Preserve atomic single-use reauthentication.
+- Use transactions for security-sensitive mutations and row locking where concurrency requires it.
+- Preserve audit and notification consistency.
+- Never expose credentials, private content, tokens, storage paths, or authentication secrets.
+- Fail closed when a security requirement cannot be satisfied.
+
+## 5. Token-efficient testing strategy
+
+### Baseline verification
+
+Do not rerun the entire previous test suite before every feature. Instead:
+
+- Verify the expected previous commit and working tree.
+- Read the recorded previous test results.
+- Run a targeted baseline test only if the relevant implementation changed or the previous result is unreliable.
+
+### Feature-level testing
+
+For every implementation prompt:
+
+- Add meaningful tests for the new functionality.
+- Reuse existing fixtures and authentication helpers.
+- Run newly created or modified test files and existing tests directly affected by the changes.
+- Cover successful operations, important validation failures, authorization failures, and critical edge cases.
+- Avoid redundant tests covering identical behavior.
+- Do not weaken or delete existing meaningful tests.
+
+### Full regression schedule
+
+Run complete SQLite and isolated MariaDB regression suites at **Prompts 21, 24, 27, 29, and 31**.
+
+For other prompts, use targeted testing unless the changes justify broader regression verification.
+
+### Mandatory exceptions
+
+Run relevant security and database integration tests immediately when modifying:
+
+- Authentication or authorization.
+- Administrative permissions.
+- Credential invalidation or session security.
+- Account restrictions.
+- Private-content authorization.
+- Financial or subscription integrity.
+- Shared moderation services.
+- Database constraints.
+
+Run MariaDB-specific tests whenever new behavior depends on database locks, transactions, concurrency, SQL compatibility, or database-specific constraints. Do not defer critical security verification merely to save tokens.
+
+### Efficient test execution
+
+- Prefer focused PHPUnit or Laravel test filters.
+- Avoid verbose output unless debugging a failure.
+- Capture lengthy output into temporary local logs when appropriate; inspect failure details only when needed.
+- Do not repeatedly rerun unchanged passing tests.
+- After fixing a failure, rerun the affected tests first.
+- Report actual tests executed.
+- Never describe targeted testing as a complete regression suite or claim unexecuted tests passed.
+
+## 6. Database safety
+
+- MySQL/MariaDB remains the normal application database.
+- Never perform destructive testing against development or production databases.
+- Verify the effective testing database before executing destructive test setup.
+- Use isolated databases and temporary data directories.
+- When starting isolated MariaDB, use a dedicated port and track its exact process ID.
+- Shut down only the isolated testing instance; never terminate all `mysqld` or `mariadbd` processes by name.
+- Never stop the XAMPP development database service or delete the XAMPP `mysql/data` directory.
+- Never modify real administrator credentials.
+- Do not change the normal application `.env` database configuration for testing.
+
+## 7. Documentation
+
+For each feature:
+
+- Create or update its relevant implementation guide.
+- Update `implementation-progress.md` and the existing Postman collection.
+- Document new migrations and deployment requirements.
+- Preserve unresolved limitations.
+
+Document new behavior and changes only. Reference existing shared documentation instead of duplicating it. Keep documentation concise but sufficient for frontend integration.
+
+## 8. Git workflow
+
+For each feature:
+
+1. Inspect Git status, branch, remote, and recent commits.
+2. Fetch the remote.
+3. Verify the expected previous checkpoint.
+4. Create or safely reuse the requested feature branch.
+5. Implement the requested functionality.
+6. Run the required tests.
+7. Review the relevant staged changes.
+8. Verify formatting and whitespace.
+9. Commit the implementation.
+10. Push the feature branch.
+11. Verify the remote commit hash.
+
+Do not automatically merge, force push, discard unrelated changes, or commit secrets. Do not push unresolved critical security failures.
+
+## 9. Completion report
+
+Keep the final implementation report concise. Include only:
+
+- Implementation status, endpoints, and major features implemented.
+- Important security or business decisions.
+- Migrations and deployment requirements.
+- Tests actually executed, passed, failed, and skipped.
+- Whether full regression was executed or deferred.
+- Known limitations and documentation updates.
+- Git branch, commit hash, and verified push result.
+- Readiness for the next prompt.
+
+Avoid long file-by-file explanations unless necessary.
+
+## 10. Execution rules
+
+- Do not automatically proceed to the next implementation prompt.
+- Avoid unrelated refactoring.
+- Do not silently ignore failed tests; report blockers accurately.
+- Prioritize correctness and security over satisfying endpoint counts.
+- Task-specific requirements may require additional verification beyond this default strategy.
