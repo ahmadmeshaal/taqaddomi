@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `feature/25-audit-security-logs`
-**Base Branch:** `feature/24-notifications`
+**Current Branch:** `feature/26-system-settings`
+**Base Branch:** `feature/25-audit-security-logs`
 
 ---
 
@@ -340,6 +340,12 @@ Actual final targeted results: **SQLite 13 total, 12 passed, one justified InnoD
 Verified clean Prompt 24 base `7316d992cb60cd9a514e7bfd60db02eced0bbf22` and remote ancestry. Eight read-only Super Admin APIs expose bounded audit/security metadata, filtered statistics and trends, a dual-permission security overview, and fixed non-secret security policy. The 70-permission catalog is unchanged. Explicit projections omit before/after audit JSON, reasons, event metadata, network/device fields, credentials and private content; unknown legacy identifiers are reduced to safe categories. Recorded events are not represented as confirmed attacks. No editable security settings are approved, so PATCH is absent (405). Existing audit/event retention and mandatory controls remain unchanged; no migration is required.
 
 See the [guide](docs/backend/admin/14-audit-security-management.md) and Postman examples. **Targeted SQLite: 14 passed, 0 failed/skipped, 304 assertions. Isolated MariaDB 10.4.32: 14 passed, 0 failed/skipped, 304 assertions.** New privacy/authorization/statistics tests and directly affected authorization, fresh-proof and dashboard module tests passed. Full regression was deferred to Prompt 31. Existing `audit_logs.actor_id` is nullified on physical actor deletion, so already lost attribution cannot be reconstructed; inactive actor IDs remain. PHP 8.4/MySQL and earlier external integration limitations remain unverified. Prompt 26 has not started.
+
+## Prompt 26 — System settings and platform configuration
+
+Verified Prompt 25 base `d691f11f502d81c3107284d0eef0fa896a3a41d0` and remote ancestry. Seven Super Admin endpoints expose an allowlisted registry, safe audit history and system capabilities. Only the existing reporting timezone is editable. Updates require CSRF, fresh single-use proof and the current revision. The value, revision and audit commit together. No migration is required. See the [settings guide](docs/backend/admin/15-system-settings-management.md) and updated Postman collection.
+
+SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoDB-only skip. Isolated MariaDB 10.4.32 passed 53 distinct tests with 1,075 assertions across the targeted batch and focused rerun. The initial MariaDB fixture attempted to create two Super Admins. The corrected test uses two sessions for one Super Admin and verifies lock contention and stale revision rejection. Both runs covered AI, subscription, dashboard, security monitoring and authorization compatibility. Full regression remains due at Prompt 31. Prompt 27 has not started.
 
 ## Historical branch notes
 
