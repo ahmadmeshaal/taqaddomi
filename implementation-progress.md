@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `feature/19-account-appeals`
-**Base Branch:** `docs/token-efficient-workflow`
+**Current Branch:** `feature/20-creators-management`
+**Base Branch:** `feature/19-account-appeals`
 
 ---
 
@@ -287,6 +287,16 @@ The additive assignment/escalation migration preserves historical reviewer field
 
 Final distinct targeted coverage: **SQLite: 58 tests, 57 passed, one justified InnoDB skip, zero failed/errors, 998 assertions. MariaDB 10.4.32: 58 passed, zero failed/errors/skipped, 1,018 assertions.** Includes new appeal tests plus directly affected user moderation, report, authorization, reauthentication and dashboard tests. Independent InnoDB service races cover competing claims, approval/rejection and approval versus direct restoration in both orders. Full baseline/regression was not rerun; scheduled full regression remains due at Prompt 21. Prior unresolved limitations are retained. Prompt 20 is not started.
 
-## Earlier branch history
+## Prompt 20 — Creators and creator applications
+
+Verified base `bd91bd4317a8111803d38f1db1019932c163960f` includes the preceding implementation and AGENTS.md. Fifteen Super Admin-authorized APIs implement creator application metadata, explicit review ownership with unchanged pending/approved/rejected/withdrawn statuses, audited private experience inspection, atomic approval/rejection, creator lifecycle, statistics and safe commercial aggregates. The 70-permission catalog is unchanged. New `CreatorEligibility` reuses account/age verification for application approval, restoration and future commercial APIs; stored creator status, account restrictions and publication/entitlement states remain independent. Revocation requires fresh single-use proof, including receipt retries. No existing profile can be revived by application approval, and books/products/purchases are preserved.
+
+The additive review-assignment migration preserves historical reviewer fields and profile ownership uniqueness. Upgrade, rollback, constraints and history preservation passed on both engines. See [creator management guide](docs/backend/admin/09-creators-management.md) and updated Postman collection for all contracts and Prompt 21 integration requirements.
+
+Final distinct targeted verification: **SQLite 63 cases: 62 passed, one justified InnoDB skip, zero failed/errors, 1,167 assertions. MariaDB 10.4.32: 63 passed, zero failed/errors/skipped, 1,184 assertions.** Actual services and independent connections exercised competing approvals, approval/rejection, approval/account suspension and restore/revoke races. Related account moderation, authorization, reauthentication, dashboard, report and appeal tests passed. Full baseline/regression was intentionally deferred; full regression remains due at Prompt 21. Runtime PHP 8.5.11; independent PHP 8.4/MySQL and prior integration limitations remain outstanding. Prompt 21 is not started.
+
+Prompt 20.1 finalized the existing work without repeating verified application tests. Route/middleware, Pint, Postman JSON, documentation links and whitespace checks passed. The completed temporary Postman generator and isolated MariaDB/test-ini resources were removed after verified shutdown of port 33327/PID 13980; XAMPP port 3306 remained responsive.
+
+## Historical branch notes
 
 Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 is recorded on `feature/11-admin-authorization`. Prompt 12 is recorded on `feature/12-dashboard-overview`. Prompt 13 is recorded on `feature/13-users-management`.

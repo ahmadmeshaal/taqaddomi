@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\Administrators\AdministratorController;
 use App\Http\Controllers\Admin\Administrators\AdministratorSessionController;
 use App\Http\Controllers\Admin\AdminSessionController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CreatorManagementController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\ReportManagementController;
 use App\Http\Controllers\Admin\SocialManagementController;
@@ -17,6 +18,24 @@ use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+foreach (['creator-applications' => 'creator_application', 'creators' => 'creator_profile'] as $prefix => $kind) {
+    Route::prefix($prefix)->name($prefix.'.')->middleware(['admin.auth', 'admin.permission:creators.view', 'throttle:admin-creators'])->group(function () use ($kind) {
+        $controller = CreatorManagementController::class;
+        Route::get('/', [$controller, 'index'])->defaults('kind', $kind)->block(10, 10)->name('index');
+        Route::get('/statistics', [$controller, 'statistics'])->defaults('kind', $kind)->block(10, 10)->name('statistics');
+        Route::get('/{id}', [$controller, 'show'])->whereNumber('id')->defaults('kind', $kind)->block(10, 10)->name('show');
+        Route::get('/{id}/history', [$controller, 'history'])->whereNumber('id')->defaults('kind', $kind)->block(10, 10)->name('history');
+        if ($kind === 'creator_profile') {
+            Route::get('/{id}/activity-summary', [$controller, 'activity'])->whereNumber('id')->defaults('kind', $kind)->block(10, 10)->name('activity');
+        }
+        foreach ($kind === 'creator_application' ? ['review', 'approve', 'reject'] : ['suspend', 'restore', 'revoke'] as $operation) {
+            $permission = $kind === 'creator_profile' ? 'creators.manage' : ($operation === 'review' ? 'creators.applications.review' : 'creators.applications.resolve');
+            Route::post('/{id}/'.$operation, [$controller, 'mutate'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', $operation)
+                ->middleware(['admin.permission:'.$permission, 'throttle:admin-creator-mutations'])->block(10, 10)->name($operation);
+        }
+    });
+}
 
 Route::prefix('appeals')->name('appeals.')->middleware(['admin.auth', 'admin.permission:appeals.view', 'throttle:admin-appeals'])->group(function () {
     Route::get('/', [AccountAppealController::class, 'index'])->block(10, 10)->name('index');
