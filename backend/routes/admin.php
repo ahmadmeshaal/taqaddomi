@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountAppealController;
 use App\Http\Controllers\Admin\AdminEnrollmentController;
 use App\Http\Controllers\Admin\Administrators\AdministratorController;
 use App\Http\Controllers\Admin\Administrators\AdministratorSessionController;
@@ -16,6 +17,20 @@ use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('appeals')->name('appeals.')->middleware(['admin.auth', 'admin.permission:appeals.view', 'throttle:admin-appeals'])->group(function () {
+    Route::get('/', [AccountAppealController::class, 'index'])->block(10, 10)->name('index');
+    Route::get('/statistics', [AccountAppealController::class, 'statistics'])->block(10, 10)->name('statistics');
+    Route::get('/queue', [AccountAppealController::class, 'index'])->defaults('operation', 'queue')
+        ->middleware('admin.permission:appeals.review')->block(10, 10)->name('queue');
+    Route::get('/{appeal}', [AccountAppealController::class, 'show'])->whereNumber('appeal')->block(10, 10)->name('show');
+    Route::get('/{appeal}/history', [AccountAppealController::class, 'history'])->whereNumber('appeal')->block(10, 10)->name('history');
+    foreach (['claim', 'assign', 'release', 'escalate', 'approve', 'reject'] as $operation) {
+        Route::post('/{appeal}/'.$operation, [AccountAppealController::class, 'workflow'])->whereNumber('appeal')
+            ->defaults('operation', $operation)->middleware(['admin.permission:appeals.review', 'throttle:admin-appeal-mutations'])
+            ->block(10, 10)->name($operation);
+    }
+});
 
 Route::prefix('reports')->name('reports.')->middleware(['admin.auth', MonitorReportAccess::class, 'admin.permission:reports.view', 'throttle:admin-reports'])->group(function () {
     Route::get('/', [ReportManagementController::class, 'index'])->block(10, 10)->name('index');

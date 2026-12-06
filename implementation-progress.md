@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `docs/token-efficient-workflow`
-**Base Branch:** `feature/18-reports-moderation`
+**Current Branch:** `feature/19-account-appeals`
+**Base Branch:** `docs/token-efficient-workflow`
 
 ---
 
@@ -279,6 +279,14 @@ See the [complete API, security, concurrency, deployment and verification guide]
 
 Final regression: **MariaDB 10.4.32: 193 passed, zero failed/errors/skipped, 2,785 assertions. SQLite: 193 total, 179 passed, zero failed/errors, 14 justified skips, 2,418 assertions.** The 13 previous SQLite engine/schema skips remain, plus the new report-workflow contention case; all 14 run successfully on MariaDB. Runtime is PHP 8.5.11. Independent PDO connections exercised real workflows, assignment/evidence races, closure/action races, direct/report moderation and duplicate escalation/receipts. Separate disposable migration harnesses passed clean setup, historical-record upgrade preservation, rollback and reapplication on both engines. Pint, route listings, Postman JSON and whitespace checks passed. No Super Admin credentials or production/test environment configuration were changed.
 
-## Branch history
+## Prompt 19 — Account appeals management
+
+Verified ancestry includes Prompt 18 `c2532ae3c66071df6402a3388c3a87b45f3e136d` and workflow `f1fe13b5f27d26d6a05bc59fb5f2973022593bc1`. Eleven administrative appeal APIs implement scoped metadata/statistics, audited current-reviewer statement inspection, assignment/release/escalation, durable history and authorized approval/rejection. Approval uses the existing reversal dispatcher/service; inactive actions conflict, other restrictions and voluntary account states remain protected, and permanent approval receipts require fresh single-use proof. No permission-catalog change or user-facing appeals API was introduced.
+
+The additive assignment/escalation migration preserves historical reviewer fields and owner/action uniqueness. Upgrade/rollback, historical-field preservation and assignment FK enforcement passed on both test engines. See [appeals guide](docs/backend/admin/08-account-appeals-management.md) and updated Postman examples for contracts and deployment requirements.
+
+Final distinct targeted coverage: **SQLite: 58 tests, 57 passed, one justified InnoDB skip, zero failed/errors, 998 assertions. MariaDB 10.4.32: 58 passed, zero failed/errors/skipped, 1,018 assertions.** Includes new appeal tests plus directly affected user moderation, report, authorization, reauthentication and dashboard tests. Independent InnoDB service races cover competing claims, approval/rejection and approval versus direct restoration in both orders. Full baseline/regression was not rerun; scheduled full regression remains due at Prompt 21. Prior unresolved limitations are retained. Prompt 20 is not started.
+
+## Earlier branch history
 
 Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 is recorded on `feature/11-admin-authorization`. Prompt 12 is recorded on `feature/12-dashboard-overview`. Prompt 13 is recorded on `feature/13-users-management`.
