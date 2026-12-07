@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F03-admin-dashboard-analytics`
-**Base Branch:** `feature/F02-admin-authentication`
+**Current Branch:** `feature/F04-admin-users-administrators`
+**Base Branch:** `feature/F03-admin-dashboard-analytics`
 
 ---
 
@@ -354,6 +354,7 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 | F01 | Tested | Responsive admin shell, permission-aware navigation metadata, bilingual themes, shared UI and the cookie/CSRF client foundation. TypeScript/Vite build and four Edge smoke tests passed. |
 | F02 | Implemented | Real cookie API integration for login, TOTP/recovery verification, identity, permissions, logout, sessions and fresh confirmation. Live development schema needs existing migrations before authenticated browser use. |
 | F03 | Tested | Twelve dashboard API connections, WAPM overview, permission-authorized detailed analytics, period filters and cancellable in-memory queries. |
+| F04 | Tested | Users and Super Admin administrator management, confirmed moderation, invitations, sessions and secret-safe public enrollment; 25 API connections. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
@@ -361,7 +362,13 @@ F02 starts from verified F01 commit `67f5621c7075e6d769f910399fc8dce7e2495b99`. 
 
 F03 retains F02 implementation `36f771c2551e04b17a6b18ebdc6b8b544e19f8ba` and verified setup repair `7997d161818ac5b74a39965349b09674a6eb1d88`. The frontend renders live endpoint values with zero/unknown distinctions, safe activity/attention links, bilingual charts and accessible tables. Query caches clear on authentication reset and logout. **Edge browser verification passed 17 cases**, including seven new dashboard cases using responses captured from real isolated Laravel fixtures. **Targeted Laravel SQLite verification passed 10 tests with 462 assertions**, including the new twelve-endpoint response contract test. TypeScript/Vite build, affected PHP Pint and whitespace checks passed. Lint completed with the four existing advisories. Full backend regression was deferred.
 
-F03 inspected development migration status and applied no migrations. Eight existing feature migrations remain pending. Complete live authenticated dashboard verification awaits authorized schema deployment and a provisioned administrator. Exact safe migration commands, response limitations and startup instructions are in the [dashboard integration guide](docs/frontend/admin/03-dashboard-analytics.md). F04 has not started.
+F03 inspected development migration status and applied no migrations. Eight existing feature migrations remain pending. Complete live authenticated dashboard verification awaits authorized schema deployment and a provisioned administrator. Exact safe migration commands, response limitations and startup instructions are in the [dashboard integration guide](docs/frontend/admin/03-dashboard-analytics.md).
+
+## Frontend F04 — Users and administrators management
+
+Verified clean F03 checkpoint and remote ancestry at `7f280c654b1a246843cbb5554329eafb516744bf`. Implemented permission-aware user and administrator lists/details, server filters/sorting/pagination, exact-restriction moderation, fresh confirmation for permanent actions and all administrator mutations, invitations, lifecycle/profile controls and session revocation. Public invitation enrollment removes URL secrets before requests, uses memory-only password/TOTP/recovery state and returns to normal login. The 70-permission catalog and backend API contracts are unchanged. Super Admin/self mutation, remote 2FA recovery and arbitrary deletion remain unavailable.
+
+**28 Edge browser cases passed, including 11 new F04 cases. Targeted Laravel SQLite: 23 passed, zero failed/skipped, 434 assertions**, including a ten-endpoint real read-contract capture. Browser mutations use mocked transport. TypeScript/Vite build and affected-file Pint passed; lint retains four existing advisories and Vite the existing chunk-size advisory. Full backend regression was deferred; no MariaDB or development database mutations were performed. Eight pending development migrations, provisioned-account/live mutation verification and external invitation delivery remain outstanding. See the [F04 guide](docs/frontend/admin/04-users-administrators-management.md) and existing Postman requests. Ready for F05; it has not started.
 
 ## Historical branch notes
 

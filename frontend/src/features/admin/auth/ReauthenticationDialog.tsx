@@ -8,7 +8,7 @@ import { CodeField, PasswordField } from './credentials'
 import { safeAuthError } from './errors'
 import { authMessages } from './messages'
 
-export type ProtectedOperation = { label: string; execute: () => Promise<void> }
+export type ProtectedOperation = { label: string; execute: () => Promise<void>; formatError?: (error: unknown) => string }
 export function ReauthenticationDialog({ operation, close }: { operation: ProtectedOperation; close: () => void }) {
   const { language } = usePreferences()
   const m = authMessages(language)
@@ -29,7 +29,7 @@ export function ReauthenticationDialog({ operation, close }: { operation: Protec
       if (result.data.data?.reauthenticated !== true) throw new Error('Confirmation incomplete')
       await operation.execute()
       close()
-    } catch (failure) { setError(safeAuthError(failure, language)) }
+    } catch (failure) { setError(operation.formatError ? operation.formatError(failure) : safeAuthError(failure, language)) }
     finally { setPassword(''); setCode(''); setBusy(false) }
   }
   return <Dialog open onOpenChange={(open) => { if (!open && !busy) close() }}>

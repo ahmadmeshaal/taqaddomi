@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Taqaddomi Admin Authentication",
-    "description": "Administrative login, two-factor authentication, permissions, and session security. Use an isolated test account and a private local Postman environment. base_url includes /api/v1/admin. Run Get CSRF Token first and leave the Postman cookie jar enabled. Password login and 2FA rotate the cookie and return the next CSRF token. For two-client checks, use separate cookie jars and separate local environments. Prompt 14 adds Super Admin management and invitation enrollment. Remote recovery is closed until independent identity verification is approved.",
+    "description": "Administrative login, two-factor authentication, permissions, and session security. Use an isolated test account and a private local Postman environment. base_url includes /api/v1/admin. Run Get CSRF Token first and leave the Postman cookie jar enabled. Password login and 2FA rotate the cookie and return the next CSRF token. For two-client checks, use separate cookie jars and separate local environments. Prompt 14 adds Super Admin management and invitation enrollment. Remote recovery is closed until independent identity verification is approved. F04 connects existing users, administrators and enrollment requests without API changes; see docs/frontend/admin/04-users-administrators-management.md for browser flows, permissions and verification limitations.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "taqaddomi"
   },

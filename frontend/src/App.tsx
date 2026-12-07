@@ -6,6 +6,7 @@ import { AuthPage, SessionGate } from '@/features/admin/auth/AuthPages'
 import { ProtectedAdmin } from '@/features/admin/auth/ProtectedAdmin'
 
 const Preview = import.meta.env.DEV ? lazy(() => import('@/features/admin/preview/AdminPreview')) : null
+const EnrollmentPage = lazy(() => import('@/features/admin/management/EnrollmentPage'))
 
 function AdminRoutes() {
   return <AuthProvider><SessionGate><Routes>
@@ -15,8 +16,9 @@ function AdminRoutes() {
   </Routes></SessionGate></AuthProvider>
 }
 
-export default function App() {
+export default function App({ enrollmentSecret = { read: () => '', clear: () => {} } }: { enrollmentSecret?: { read: () => string; clear: () => void } }) {
   return <PreferencesProvider><BrowserRouter><Routes>
+    <Route path="/admin/enrollment" element={<Suspense><EnrollmentPage secret={enrollmentSecret} /></Suspense>} />
     <Route path="/admin/*" element={<AdminRoutes />} />
     {Preview && <Route path="/admin-preview/*" element={<Suspense><Preview /></Suspense>} />}
     <Route path="*" element={<Navigate to="/admin/login" replace />} />
