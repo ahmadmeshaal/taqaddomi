@@ -1,4 +1,5 @@
 const en = {
+  addFilter: 'Add filter', back: 'Back', editFilter: 'Edit filter', sortButton: 'Sort', previousMonth: 'Previous month', nextMonth: 'Next month',
   advanced: 'Advanced filters', advancedHelp: 'Refine account results. Changes apply when submitted.',
   accountFilters: 'Account filters', registration: 'Registration dates', removeFilter: 'Remove filter', clearFilters: 'Clear filters',
   range: 'Showing', of: 'of', results: 'results', pagination: 'Table pagination',
@@ -48,6 +49,7 @@ const en = {
   pending: 'Pending', report: 'Report reference', revocation: 'Restoration reason', actor: 'Issuing administrator',
 }
 const ar: typeof en = {
+  addFilter: 'إضافة مرشح', back: 'رجوع', editFilter: 'تعديل المرشح', sortButton: 'ترتيب', previousMonth: 'الشهر السابق', nextMonth: 'الشهر التالي',
   advanced: 'مرشحات متقدمة', advancedHelp: 'حدّد نتائج الحسابات. تُطبّق التغييرات عند الإرسال.',
   accountFilters: 'مرشحات الحساب', registration: 'تواريخ التسجيل', removeFilter: 'إزالة المرشح', clearFilters: 'مسح المرشحات',
   range: 'عرض', of: 'من', results: 'نتيجة', pagination: 'صفحات الجدول',

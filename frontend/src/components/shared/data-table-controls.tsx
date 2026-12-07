@@ -1,10 +1,12 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowDownUp, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowDown, ArrowDownUp, ArrowUp, ChevronLeft, ChevronRight, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { Select } from '@/components/ui/select'
+import { FilterChip } from './filter-menus'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 
 export function DataTableToolbar({ search, searchLabel, searchMaxLength, onSearch, children }: {
   search: string; searchLabel: string; searchMaxLength: number; onSearch: (value: string) => void; children: ReactNode
@@ -18,42 +20,31 @@ export function DataTableToolbar({ search, searchLabel, searchMaxLength, onSearc
   </div>
 }
 
-export function AdvancedFilters({ title, description, count, language, children }: {
-  title: string; description: string; count: number; language: string; children: (close: () => void) => ReactNode
-}) {
-  const [open, setOpen] = useState(false)
-  return <Sheet open={open} onOpenChange={setOpen}>
-    <SheetTrigger render={<Button variant="outline" className="h-9" />}>
-      <SlidersHorizontal size={15} aria-hidden="true" />{title}
-      {count > 0 && <span className="rounded-full bg-primary/15 px-1.5 text-xs tabular-nums">{count.toLocaleString(language)}</span>}
-    </SheetTrigger>
-    <SheetContent side={language === 'ar' ? 'left' : 'right'} showCloseButton={false} className="w-full! sm:max-w-md!" dir={language === 'ar' ? 'rtl' : 'ltr'}>
-      <SheetHeader className="border-b p-5"><SheetTitle>{title}</SheetTitle><SheetDescription>{description}</SheetDescription></SheetHeader>
-      {open && children(() => setOpen(false))}
-    </SheetContent>
-  </Sheet>
-}
-
-export function ActiveFilterChips({ chips, removeLabel, clearLabel, clear }: {
-  chips: { key: string; label: string; remove: () => void }[]; removeLabel: string; clearLabel: string; clear: () => void
+export function ActiveFilterChips({ chips, editLabel, removeLabel, clearLabel, clear }: {
+  chips: { key: string; label: string; remove: () => void; editor?: (close: () => void) => ReactNode }[]; editLabel: string; removeLabel: string; clearLabel: string; clear: () => void
 }) {
   if (!chips.length) return null
   return <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-    {chips.map((chip) => <Button key={chip.key} size="sm" variant="secondary" className="h-auto min-h-7 max-w-full whitespace-normal py-1 text-start text-xs"
-      aria-label={removeLabel + ': ' + chip.label} onClick={chip.remove}>{chip.label}<X size={12} className="shrink-0" aria-hidden="true" /></Button>)}
+    {chips.map(({ key, ...chip }) => <FilterChip key={key} {...chip} editLabel={editLabel} removeLabel={removeLabel} />)}
     <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={clear}>{clearLabel}</Button>
   </div>
 }
 
-export function SortControl({ label, value, options, change }: {
-  label: string; value: string; options: { value: string; label: string }[]; change: (value: string) => void
+export function SortControl({ field, direction, options, labels, change }: {
+  field: string; direction: string; options: { value: string; label: string }[];
+  labels: { sortButton: string; sort: string; direction: string; asc: string; desc: string }; change: (field: string, direction: string) => void
 }) {
-  return <div className="relative min-w-0 max-w-full">
-    <ArrowDownUp size={15} className="pointer-events-none absolute start-3 top-2.5 text-muted-foreground" aria-hidden="true" />
-    <select aria-label={label} className="dashboard-select h-9! w-full max-w-60 ps-9! text-xs" value={value} onChange={(event) => change(event.target.value)}>
-      {options.map((option) => <option key={option.value} value={option.value}>{label}: {option.label}</option>)}
-    </select>
-  </div>
+  return <DropdownMenu><DropdownMenuTrigger render={<Button variant="ghost" className="h-9 text-muted-foreground" />}><ArrowDownUp size={15} />{labels.sortButton}
+    {(field !== 'created_at' || direction !== 'desc') && <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />}
+  </DropdownMenuTrigger><DropdownMenuContent className="w-56 max-w-[calc(100vw-1rem)] rounded-xl p-1.5">
+    <DropdownMenuGroup><DropdownMenuLabel>{labels.sort}</DropdownMenuLabel><DropdownMenuRadioGroup value={field} onValueChange={(value) => change(value, direction)}>
+      {options.map((option) => <DropdownMenuRadioItem closeOnClick={false} className="min-h-8 ps-2 pe-8 rtl:pl-8 rtl:pr-2 [&>[data-slot]]:end-2 [&>[data-slot]]:start-auto" key={option.value} value={option.value}>{option.label}</DropdownMenuRadioItem>)}
+    </DropdownMenuRadioGroup></DropdownMenuGroup><DropdownMenuSeparator />
+    <DropdownMenuGroup><DropdownMenuLabel>{labels.direction}</DropdownMenuLabel><DropdownMenuRadioGroup value={direction} onValueChange={(value) => change(field, value)}>
+      <DropdownMenuRadioItem closeOnClick={false} value="asc" className="min-h-8 gap-2"><ArrowUp size={14} />{labels.asc}</DropdownMenuRadioItem>
+      <DropdownMenuRadioItem closeOnClick={false} value="desc" className="min-h-8 gap-2"><ArrowDown size={14} />{labels.desc}</DropdownMenuRadioItem>
+    </DropdownMenuRadioGroup></DropdownMenuGroup>
+  </DropdownMenuContent></DropdownMenu>
 }
 
 export function DataTablePagination({ page, lastPage, perPage, total, sizes, language, labels, onPage, onSize }: {
@@ -69,9 +60,7 @@ export function DataTablePagination({ page, lastPage, perPage, total, sizes, lan
     <p aria-live="polite">{labels.range} <bdi>{format(first)}–{format(last)}</bdi> {labels.of} {format(total)} {labels.results}</p>
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-2"><Label htmlFor={sizeId} className="text-xs">{labels.perPage}</Label>
-        <select id={sizeId} className="dashboard-select h-8! w-auto! text-xs" value={perPage} onChange={(event) => onSize(Number(event.target.value))}>
-          {sizes.map((size) => <option key={size} value={size}>{format(size)}</option>)}
-        </select>
+        <Select id={sizeId} label={labels.perPage} value={String(perPage)} options={sizes.map((size) => ({ value: String(size), label: format(size) }))} onValueChange={(value) => onSize(Number(value))} />
       </div>
       <nav aria-label={labels.pagination} className="flex items-center gap-2">
         <span>{labels.page} {format(page)} {labels.of} {format(Math.max(1, lastPage))}</span>
