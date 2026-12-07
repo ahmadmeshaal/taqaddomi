@@ -37,6 +37,14 @@ Preserve the existing local RTK requirement: prefix shell commands with `rtk`; u
 - Use additive migrations when necessary; never modify previously applied migrations.
 - Do not silently change approved business rules.
 
+### Administrative management table UI
+
+- Reuse `frontend/src/components/shared/data-table-controls.tsx` for current and future management lists: `DataTableToolbar`, `AdvancedFilters`, `ActiveFilterChips`, `SortControl` and `DataTablePagination`.
+- Keep search and only frequent quick filters in a compact toolbar inside the table container. Put secondary filters in the accessible advanced-filter sheet with Apply and Reset actions; do not add large always-visible filter grids.
+- Show removable chips for applied non-default filters and a clear-all action. Keep page size, displayed range, total and navigation in the footer. Preserve every supported backend filter, sort, page size and permission gate.
+- Debounce search, cancel obsolete reads, and reset pagination when effective filters, sorting or page size change. Stage advanced edits until applied; closing the sheet discards unsubmitted edits.
+- Keep controls compact, bilingual, keyboard accessible and responsive in RTL/LTR and all themes. Wrap management table content/actions on mobile where practical. See [the shared table convention](docs/frontend/admin/04.1-table-filter-ux.md).
+
 ## 4. Security rules
 
 - Preserve authentication, authorization, CSRF, mandatory administrative TOTP, and session isolation.

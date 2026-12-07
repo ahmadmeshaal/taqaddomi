@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F04-admin-users-administrators`
-**Base Branch:** `feature/F03-admin-dashboard-analytics`
+**Current Branch:** `feature/F04.1-admin-table-ux`
+**Base Branch:** `feature/F04-admin-users-administrators`
 
 ---
 
@@ -355,6 +355,7 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 | F02 | Implemented | Real cookie API integration for login, TOTP/recovery verification, identity, permissions, logout, sessions and fresh confirmation. Live development schema needs existing migrations before authenticated browser use. |
 | F03 | Tested | Twelve dashboard API connections, WAPM overview, permission-authorized detailed analytics, period filters and cancellable in-memory queries. |
 | F04 | Tested | Users and Super Admin administrator management, confirmed moderation, invitations, sessions and secret-safe public enrollment; 25 API connections. |
+| F04.1 | Tested | Shared compact table toolbar, advanced-filter sheet, applied chips, sorting and responsive pagination footer on Users and Administrators. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
@@ -369,6 +370,12 @@ F03 inspected development migration status and applied no migrations. Eight exis
 Verified clean F03 checkpoint and remote ancestry at `7f280c654b1a246843cbb5554329eafb516744bf`. Implemented permission-aware user and administrator lists/details, server filters/sorting/pagination, exact-restriction moderation, fresh confirmation for permanent actions and all administrator mutations, invitations, lifecycle/profile controls and session revocation. Public invitation enrollment removes URL secrets before requests, uses memory-only password/TOTP/recovery state and returns to normal login. The 70-permission catalog and backend API contracts are unchanged. Super Admin/self mutation, remote 2FA recovery and arbitrary deletion remain unavailable.
 
 **28 Edge browser cases passed, including 11 new F04 cases. Targeted Laravel SQLite: 23 passed, zero failed/skipped, 434 assertions**, including a ten-endpoint real read-contract capture. Browser mutations use mocked transport. TypeScript/Vite build and affected-file Pint passed; lint retains four existing advisories and Vite the existing chunk-size advisory. Full backend regression was deferred; no MariaDB or development database mutations were performed. Eight pending development migrations, provisioned-account/live mutation verification and external invitation delivery remain outstanding. See the [F04 guide](docs/frontend/admin/04-users-administrators-management.md) and existing Postman requests. Ready for F05; it has not started.
+
+## Frontend F04.1 — Shared table/filter UX
+
+Verified clean F04 base `d7d424bca384ccd75fc4646b025d186dff1bb50a` and remote ancestry. Users and Administrators use reusable table controls with 350ms debounced search, quick status, staged grouped advanced filters, applied counts/removable chips, combined server sorting and footer page-size/range/navigation. All existing supported parameters, permission gates and mutations are preserved. Management rows/actions wrap on mobile. The convention is recorded in AGENTS.md and the [table UX guide](docs/frontend/admin/04.1-table-filter-ux.md).
+
+Focused production build/TypeScript and affected-file lint passed. **16 focused Edge browser cases passed**, including seven new filter/pagination/search/layout cases and the existing account security workflows. Desktop/light and mobile/Arabic/dark renders for both pages were inspected and captured. Vite retains its existing chunk-size advisory. No backend tests, full backend regression, database changes or migrations were performed. Existing live integration/deployment limitations remain unchanged. F05 has not started.
 
 ## Historical branch notes
 

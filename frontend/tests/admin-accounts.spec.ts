@@ -50,8 +50,9 @@ async function backend(page: Page, ordinary = false) {
     }
     if (path === '/users') {
       const pageNumber = Number(url.searchParams.get('page') ?? 1)
+      const perPage = Number(url.searchParams.get('per_page') ?? 20)
       return ok({ ...fixture.users, items: fixture.users.items.map((item) => ({ ...item, id: pageNumber === 1 ? item.id : 25, account_status: active ? 'active' : item.account_status })),
-        pagination: { current_page: pageNumber, per_page: 10, last_page: 3, total: 21 } })
+        pagination: { current_page: pageNumber, per_page: perPage, last_page: Math.ceil(21 / perPage), total: 21 } })
     }
     if (path === '/users/statistics') return ok(fixture.userStatistics)
     if (path === '/users/' + userId) return ok({ ...fixture.userDetail,
@@ -61,7 +62,7 @@ async function backend(page: Page, ordinary = false) {
       if (forbiddenHistory) return route.fulfill({ status: 403, json: { success: false } })
       return ok({ ...fixture.userHistory, items: fixture.userHistory.items.map((action) => ({ ...action, ends_at: new Date(Date.now() + 3 * 86400000).toISOString(), status: active ? 'revoked' : 'active', revoked_at: active ? new Date().toISOString() : null })) })
     }
-    if (path === '/admins') return ok(fixture.administrators)
+    if (path === '/admins') return ok({ ...fixture.administrators, pagination: { ...fixture.administrators.pagination, per_page: Number(url.searchParams.get('per_page') ?? 20) } })
     if (path === '/admins/statistics') return ok(fixture.administratorStatistics)
     if (path === '/admins/' + administratorId) return ok({ ...fixture.administratorDetail, account: {
       ...fixture.administratorDetail.account, is_active: administratorActive, two_factor_enabled: !administratorPending,
@@ -96,9 +97,10 @@ test('user lists send server filters and pagination and preserve safe minor deta
   await expect(page.getByRole('cell', { name: /Synthetic User/ })).toBeVisible()
   await page.getByLabel('Search', { exact: true }).fill('synthetic')
   await page.getByLabel('Stored status', { exact: true }).selectOption('suspended')
+  await page.getByRole('button', { name: 'Advanced filters', exact: true }).click()
   await page.getByLabel('Age group', { exact: true }).selectOption('minor')
-  await page.getByLabel('Rows per page').selectOption('10')
   await page.getByRole('button', { name: 'Apply filters' }).click()
+  await page.getByLabel('Rows per page').selectOption('10')
   await expect.poll(() => mock.calls.some((call) => call.path === '/users' && call.params.get('search') === 'synthetic' && call.params.get('age_group') === 'minor')).toBe(true)
   await page.getByRole('button', { name: 'Next', exact: true }).click()
   await expect.poll(() => mock.calls.some((call) => call.path === '/users' && call.params.get('page') === '2')).toBe(true)
@@ -239,3 +241,112 @@ test('Arabic dark users page fits mobile', async ({ page }, info) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.screenshot({ path: info.outputPath('users-mobile-ar.png'), fullPage: true })
 })
+
+test('advanced filters are staged, retained as chips, and reset pagination independently', async ({ page }) => {
+  const mock = await backend(page)
+  await page.goto(origin + '/admin/users')
+  await expect(page.getByRole('cell', { name: /Synthetic User/ })).toBeVisible()
+  await expect(page.getByLabel('Email verified', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Remove filter:/ })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Advanced filters', exact: true }).click()
+  const baseline = mock.calls.filter((call) => call.path === '/users').length
+  for (const [label, value] of [['Email verified', '1'], ['Visibility', 'private'], ['Age group', 'adult'], ['Active creator', '0'], ['Plan', 'premium']]) {
+    await page.getByLabel(label, { exact: true }).selectOption(value)
+  }
+  await page.getByLabel('Registered from').fill('2026-01-01')
+  await page.getByLabel('Registered to').fill('2026-12-07')
+  expect(mock.calls.filter((call) => call.path === '/users')).toHaveLength(baseline)
+  await page.getByRole('button', { name: 'Apply filters', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Advanced filters 7' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Remove filter:/ })).toHaveCount(7)
+  await expect.poll(() => mock.calls.some((call) => call.params.get('email_verified') === '1' && call.params.get('is_creator') === '0'
+    && call.params.get('plan') === 'premium' && call.params.get('registered_from') === '2026-01-01' && call.params.get('registered_to') === '2026-12-07')).toBe(true)
+  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(page.getByText('Page 2 of 2', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Remove filter: Age group: Adult', exact: true }).click()
+  await expect(page.getByText('Page 1 of 2', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /Advanced filters/ }).click()
+  await expect(page.getByLabel('Age group', { exact: true })).toHaveValue('')
+  await expect(page.getByLabel('Plan', { exact: true })).toHaveValue('premium')
+  await page.getByLabel('Plan', { exact: true }).selectOption('free')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Remove filter: Plan: Premium', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Advanced filters/ })).toBeFocused()
+  await page.getByRole('button', { name: 'Clear filters', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Remove filter:/ })).toHaveCount(0)
+  expect(mock.calls.filter((call) => call.path === '/users/statistics')).toHaveLength(1)
+})
+
+test('administrator sorting, page size and advanced filters preserve supported parameters', async ({ page }) => {
+  const mock = await backend(page)
+  await page.goto(origin + '/admin/administrators')
+  await expect(page.getByRole('cell', { name: /super_admin/ })).toHaveCount(0)
+  await page.getByLabel('Sort by', { exact: true }).selectOption('last_login_at:asc')
+  await page.getByLabel('Rows per page').selectOption('50')
+  await page.getByRole('button', { name: 'Advanced filters', exact: true }).click()
+  await page.getByLabel('Role', { exact: true }).selectOption('admin')
+  await page.getByLabel('Active', { exact: true }).selectOption('0')
+  await page.getByRole('button', { name: 'Apply filters', exact: true }).click()
+  await expect.poll(() => mock.calls.some((call) => call.path === '/admins' && call.params.get('sort_by') === 'last_login_at'
+    && call.params.get('sort_direction') === 'asc' && call.params.get('per_page') === '50' && call.params.get('is_active') === '0' && call.params.get('role') === 'admin')).toBe(true)
+  await page.getByRole('button', { name: /Advanced filters/ }).click()
+  await page.getByRole('button', { name: 'Reset', exact: true }).click()
+  await expect(page.getByRole('button', { name: /Remove filter:/ })).toHaveCount(0)
+  await expect(page.getByLabel('Sort by', { exact: true })).toHaveValue('last_login_at:asc')
+})
+
+test('search debounces, cancels stale reads and renders empty pagination', async ({ page }) => {
+  await backend(page)
+  let release = () => {}
+  const pending = new Promise<void>((resolve) => { release = resolve })
+  let oldStarted = false
+  let oldFinished = false
+  const searches: string[] = []
+  await page.route('**/api/v1/admin/users?**', async (route) => {
+    const search = new URL(route.request().url()).searchParams.get('search')
+    if (!search) return route.fallback()
+    searches.push(search)
+    if (search === 'old') { oldStarted = true; await pending }
+    await route.fulfill({ json: { success: true, data: { ...fixture.users,
+      items: search === 'none' ? [] : fixture.users.items.map((item) => ({ ...item, full_name: search })),
+      pagination: { current_page: 1, per_page: 20, total: search === 'none' ? 0 : 1, last_page: 1 } } } })
+    if (search === 'old') oldFinished = true
+  })
+  await page.goto(origin + '/admin/users')
+  await expect(page.getByRole('cell', { name: /Synthetic User/ })).toBeVisible()
+  await page.getByLabel('Search', { exact: true }).fill('o')
+  await page.getByLabel('Search', { exact: true }).fill('ol')
+  await page.getByLabel('Search', { exact: true }).fill('old')
+  await expect.poll(() => oldStarted).toBe(true)
+  expect(searches).toEqual(['old'])
+  await page.getByLabel('Search', { exact: true }).fill('new')
+  await expect(page.getByRole('cell', { name: /new/ })).toBeVisible()
+  release()
+  await expect.poll(() => oldFinished).toBe(true)
+  await expect(page.getByRole('cell', { name: /old/ })).toHaveCount(0)
+  await page.getByLabel('Search', { exact: true }).fill('none')
+  await expect(page.getByText('No matching accounts.', { exact: true })).toBeVisible()
+  await expect(page.getByText('Showing 0–0 of 0 results', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Previous', exact: true })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Next', exact: true })).toBeDisabled()
+})
+
+for (const administrators of [false, true]) {
+  for (const mobile of [false, true]) {
+    test(`compact ${administrators ? 'administrators' : 'users'} layout at ${mobile ? 'Arabic dark mobile' : 'English desktop'}`, async ({ page }, info) => {
+      await backend(page)
+      await page.setViewportSize(mobile ? { width: 390, height: 844 } : { width: 1440, height: 960 })
+      if (mobile) await page.addInitScript(() => { localStorage.setItem('taqaddomi.language', 'ar'); localStorage.setItem('taqaddomi.theme', 'dark') })
+      await page.goto(origin + (administrators ? '/admin/administrators' : '/admin/users'))
+      await expect(page.getByRole('table')).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+      expect(await page.getByRole('table').evaluate((table) => table.getBoundingClientRect().top < innerHeight)).toBe(true)
+      expect(await page.locator('[data-slot="table-container"]').evaluate((container) => container.scrollWidth <= container.clientWidth)).toBe(true)
+      await page.screenshot({ path: info.outputPath('table.png'), fullPage: true, animations: 'disabled' })
+      await page.getByRole('button', { name: mobile ? 'مرشحات متقدمة' : 'Advanced filters', exact: true }).click()
+      await expect(page.getByRole('dialog')).toBeVisible()
+      expect(await page.getByRole('dialog').evaluate((panel) => panel.scrollWidth <= panel.clientWidth)).toBe(true)
+      await page.screenshot({ path: info.outputPath('advanced-filters.png'), fullPage: true, animations: 'disabled' })
+    })
+  }
+}

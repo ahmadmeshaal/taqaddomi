@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router'
 import { Users } from 'lucide-react'
 import { useAdminAuth } from '../auth/context'
 import type { AdminPage } from '../api/adminApi'
-import { DataTable, EmptyState, PageHeader, Pagination, StatCard, StatusBadge } from '@/components/shared/admin-components'
+import { DataTable, EmptyState, PageHeader, StatCard, StatusBadge } from '@/components/shared/admin-components'
+import { DataTablePagination } from '@/components/shared/data-table-controls'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { usePreferences } from '@/providers/preferences-context'
@@ -38,9 +39,9 @@ export default function AccountsPage({ administrators = false }: { administrator
         && (action !== 'ban' ? status === 'active' : admin?.role === 'super_admin' && ['active', 'suspended'].includes(status ?? '')))
         .map((action) => userAction(account, action, language))
     return <div className="flex flex-wrap gap-2">
-      <Button size="sm" variant="outline" nativeButton={false} render={<Link to={frontend + '/' + account.id} />}>{m.view}</Button>
+      <Button size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1" variant="outline" nativeButton={false} render={<Link to={frontend + '/' + account.id} />}>{m.view}</Button>
       {actions.filter((action) => action.title !== m.edit && action.title !== m.resend).map((action) =>
-        <Button size="sm" variant="outline" key={action.path} onClick={() => setOperation(action)}>{action.title}</Button>)}
+        <Button size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1" variant="outline" key={action.path} onClick={() => setOperation(action)}>{action.title}</Button>)}
     </div>
   }
   return <>
@@ -54,19 +55,23 @@ export default function AccountsPage({ administrators = false }: { administrator
         [administrators ? 'pending_enrollment' : 'effective_permanent_restrictions', administrators ? m.pending_enrollment : m.bans]].map(([key, label]) =>
         <StatCard key={key} label={label} value={labelValue(data[key], language)} detail="" icon={<Users size={17} />} />)}
     </div>}</Result>
-    <AccountFilters administrators={administrators} apply={(params) => { setPage(1); setFilters(params) }} />
-    <Card className="gap-4 p-4"><Result query={list}>{(data) => <>
-      <DataTable caption={title} columns={[{ id: 'name', label: m.name }, { id: 'status', label: m.status },
+    <Card className="gap-3 p-4">
+      <AccountFilters administrators={administrators} params={filters} apply={(params) => {
+        if (JSON.stringify(params) !== JSON.stringify(filters)) { setPage(1); setFilters(params) }
+      }} />
+      <Result query={list}>{(data) => <>
+      <DataTable caption={title} className="table-fixed sm:table-auto [&_th]:whitespace-normal [&_td]:whitespace-normal [&_td]:break-words" columns={[{ id: 'name', label: m.name }, { id: 'status', label: administrators ? m.enrollment : m.status },
         { id: 'detail', label: administrators ? m.role : m.visibility }, { id: 'actions', label: m.actions }]}
         rows={data.items.map((account) => ({ id: account.id, cells: {
-          name: <div className="max-w-56 whitespace-normal"><strong>{account.full_name}</strong><p className="text-xs text-muted-foreground"><bdi>@{account.username}</bdi> · #{account.id}</p></div>,
+          name: <div className="max-w-56 whitespace-normal"><strong>{account.full_name}</strong><p className="break-all text-xs text-muted-foreground"><bdi>@{account.username}</bdi> · #{account.id}</p></div>,
           status: <div className="flex flex-wrap gap-2"><StatusBadge tone={statusTone(administrators ? account.enrollment_status : account.account_status)}>{labelValue(administrators ? account.enrollment_status : account.account_status, language)}</StatusBadge>
-            {administrators && <StatusBadge tone={account.is_active ? 'success' : 'error'}>{account.is_active ? m.active : m.inactive}</StatusBadge>}</div>,
+            {administrators && account.enrollment_status !== (account.is_active ? 'active' : 'inactive') && <StatusBadge tone={account.is_active ? 'success' : 'error'}>{account.is_active ? m.active : m.inactive}</StatusBadge>}</div>,
           detail: labelValue(administrators ? account.role : account.account_visibility, language),
           actions: rowActions(account),
         } }))} empty={<EmptyState title={m.empty} description="" icon={<Users />} />} />
-      <Pagination page={data.pagination.current_page} lastPage={data.pagination.last_page} onPage={setPage}
-        previous={m.previous} next={m.next} label={title} summary={m.page + ' ' + data.pagination.current_page + ' · ' + data.pagination.total} />
+      <DataTablePagination page={data.pagination.current_page} lastPage={data.pagination.last_page} total={data.pagination.total}
+        perPage={data.pagination.per_page} sizes={[10, 20, 50, 100]} language={language} labels={m} onPage={setPage}
+        onSize={(per_page) => { setPage(1); setFilters({ ...filters, per_page }) }} />
     </>}</Result></Card>
     {operation && <MutationDialog spec={operation} close={() => setOperation(null)} success={(data) => {
       setMessage(m.done)

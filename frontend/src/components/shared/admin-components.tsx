@@ -64,11 +64,12 @@ export function ConfirmationDialog({ open, onOpenChange, title, description, can
   </Dialog>
 }
 
-export function DataTable({ caption, columns, rows, empty }: {
+export function DataTable({ caption, columns, rows, empty, className }: {
+  className?: string;
   caption: string; columns: readonly { id: string; label: string }[];
   rows: readonly { id: string | number; cells: Record<string, ReactNode> }[]; empty: ReactNode
 }) {
-  return <Table>
+  return <Table className={className}>
     <TableCaption className="sr-only">{caption}</TableCaption>
     <TableHeader><TableRow>{columns.map((column) => <TableHead key={column.id} scope="col" className="text-start">{column.label}</TableHead>)}</TableRow></TableHeader>
     <TableBody>{rows.length ? rows.map((row) => <TableRow key={row.id}>

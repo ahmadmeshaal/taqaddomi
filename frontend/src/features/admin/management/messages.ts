@@ -1,4 +1,7 @@
 const en = {
+  advanced: 'Advanced filters', advancedHelp: 'Refine account results. Changes apply when submitted.',
+  accountFilters: 'Account filters', registration: 'Registration dates', removeFilter: 'Remove filter', clearFilters: 'Clear filters',
+  range: 'Showing', of: 'of', results: 'results', pagination: 'Table pagination',
   users: 'Users', administrators: 'Administrators', search: 'Search', apply: 'Apply filters', reset: 'Reset',
   status: 'Stored status', effective: 'Effective account status', role: 'Role', visibility: 'Visibility', verified: 'Email verified',
   age: 'Age group', creator: 'Active creator', plan: 'Plan', from: 'Registered from', to: 'Registered to',
@@ -45,6 +48,9 @@ const en = {
   pending: 'Pending', report: 'Report reference', revocation: 'Restoration reason', actor: 'Issuing administrator',
 }
 const ar: typeof en = {
+  advanced: 'مرشحات متقدمة', advancedHelp: 'حدّد نتائج الحسابات. تُطبّق التغييرات عند الإرسال.',
+  accountFilters: 'مرشحات الحساب', registration: 'تواريخ التسجيل', removeFilter: 'إزالة المرشح', clearFilters: 'مسح المرشحات',
+  range: 'عرض', of: 'من', results: 'نتيجة', pagination: 'صفحات الجدول',
   users: 'المستخدمون', administrators: 'المشرفون', search: 'بحث', apply: 'تطبيق المرشحات', reset: 'إعادة ضبط',
   status: 'الحالة المخزّنة', effective: 'حالة الحساب الفعلية', role: 'الدور', visibility: 'الظهور', verified: 'البريد موثق',
   age: 'الفئة العمرية', creator: 'مبدع نشط', plan: 'الخطة', from: 'التسجيل من', to: 'التسجيل إلى',

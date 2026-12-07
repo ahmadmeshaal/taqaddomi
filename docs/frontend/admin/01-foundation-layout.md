@@ -20,6 +20,8 @@ Theme and language controls use the provider in `src/providers`. Only `taqaddomi
 
 Shared components cover page headings, breadcrumbs, statistics, status badges, loading, empty and error states, confirmation, tables, pagination and accessible field errors. The dashboard shows unavailable metrics and pending activity and review states. Other preview sections identify their implementation status.
 
+Management lists follow the [F04.1 shared table/filter convention](04.1-table-filter-ux.md): compact integrated toolbar, staged advanced-filter sheet, removable applied chips, combined sorting and a footer with page size/range/navigation. New management lists must reuse these shared controls instead of expanded filter grids.
+
 ## Authentication and API integration
 
 `/admin/login` and `/admin/2fa` are entry screens for F02. All protected `/admin` paths redirect to sign-in until session integration is available. The development preview is compiled out of production and makes zero admin API calls. F02 connects login, TOTP, session and permission checks. F03 connects dashboard metrics and charts.
