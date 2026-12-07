@@ -1,5 +1,15 @@
 # D01 — Realistic demo scenarios
 
+## D01.1 authorized replacement checkpoint — 2026-12-07
+
+The owner explicitly authorized private backup and replacement of only `taqaddomi_demo`. The connection was reverified as `127.0.0.1:3306/taqaddomi_demo`, MariaDB 10.4.32. A consistent dump was saved privately at `backend/storage/app/private/demo-backups/20261207-d01-1/taqaddomi_demo.sql` (1,314,436 bytes, SHA-256 `51a2ff079a641cc435d5c32d7e0edca4f40278427ced4107ada00092866d9611`). Restore verification on a separate temporary MariaDB process at port 13317 matched all 57 original table row counts and content checksums. The private verification manifest is beside the dump. The temporary process was shut down; the XAMPP process was not restarted or stopped. Existing private media was retained.
+
+Only the authorized demo schema was dropped/recreated. Private `.env.demo` and separate `storage/demo` resources were prepared with a new random application key and new demo-only database account credentials. The account `taqaddomi_demo_user@127.0.0.1` was created, but MariaDB rejected its schema privilege grant with **Aria error 176: Read page with wrong checksum**. There are currently zero tables in the replaced demo schema. **Migrations, administrator enrollment and Standard generation have not run.** No root/development account was substituted for the demo application, and no system-table repair or XAMPP restart was attempted. The normal development `.env` hash is unchanged.
+
+The MariaDB owner must resolve the privilege-table/storage-engine error before a schema-scoped grant and migrations can proceed. Do not bypass this blocker with global privileges or development credentials. After repair, grant only `taqaddomi_demo.*` to the already-created demo account; do not reset its generated password. Reverify the guarded target, apply existing migrations, then run the trusted bootstrap commands below locally. Pause for confirmation of successful password/TOTP enrollment before Standard generation. No credentials or recovery codes should be sent to the agent.
+
+The prepared environment resolves `APP_ENV=demo`, database `taqaddomi_demo`, private media/cache under `backend/storage/demo`, database-backed sessions on the demo connection, queue `taqaddomi_demo` on that same connection and array mail. On Windows use the **relative** `APP_CONFIG_CACHE=storage/demo/framework/cache/config.php` path below: the framework prefixes drive-letter absolute cache paths with the project path. Explicit storage/cache variables prevent accidental reuse of development runtime files. No authenticated APIs/screenshots are available at this checkpoint. No isolated regression tests were repeated.
+
 ## D01.1 persistent setup checkpoint — 2026-12-07
 
 Read-only inspection verified MariaDB 10.4.32 at `127.0.0.1:3306`, explicitly selecting `taqaddomi_demo` and confirming `SELECT DATABASE()`. The schema already contains the legacy dataset below. There is no `.env.demo`, no Super Admin, and 63 legacy migrations are recorded (latest: `2026_12_04_000050_create_account_appeals_table`). No migrations, generation, account bootstrap, environment writes or external delivery were executed in D01.1. The normal development `.env`, database and administrator credentials were untouched; the XAMPP process was not stopped or changed.
@@ -54,7 +64,8 @@ Do this only when `.env.demo` does not already exist. Edit the private `.env.dem
 Open a new terminal in `C:\Users\Orange\Projects\taqaddomi\backend` for the following commands. Set a **demo-specific cache path in this new shell** so existing development config caches cannot override the selected environment:
 
 ```powershell
-$env:APP_CONFIG_CACHE = 'C:\Users\Orange\Projects\taqaddomi\backend\storage\framework\cache\demo-config.php'
+$env:APP_CONFIG_CACHE = 'storage/demo/framework/cache/config.php'
+$env:LARAVEL_STORAGE_PATH = 'C:\Users\Orange\Projects\taqaddomi\backend\storage\demo'
 rtk proxy php artisan demo:generate --env=demo --confirm-database=taqaddomi_demo --check-target
 rtk proxy php artisan key:generate --env=demo
 rtk proxy php artisan migrate --env=demo --force
