@@ -361,4 +361,6 @@ F02 starts from verified F01 commit `67f5621c7075e6d769f910399fc8dce7e2495b99`. 
 
 ## Historical branch notes
 
+Local F02 setup repair on 2026-12-07 started the development servers and applied the three existing authentication migrations for admin auth versions, session metadata and invitations. Verified live CSRF 200, unauthenticated session 401, and real Edge login-form rendering. The previous missing-column login-screen blocker is resolved. Other pending feature migrations and complete authenticated browser verification remain outstanding.
+
 Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 is recorded on `feature/11-admin-authorization`. Prompt 12 is recorded on `feature/12-dashboard-overview`. Prompt 13 is recorded on `feature/13-users-management`.
