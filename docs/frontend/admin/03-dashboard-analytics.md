@@ -53,14 +53,14 @@ Charts use localized legends, responsive containers, theme tokens and accessible
 
 ## Development database prerequisite
 
-The three authentication migrations were applied during the F02 setup repair. F03 inspected status without modifying the development schema. These existing feature migrations remain pending and may block dashboard sections that reference assignment fields. Apply them only after explicit authorization for the intended development database.
+Resolved during F05: the user applied all eight previously outstanding feature migrations. Read-only migration status on 2026-12-07 reported no pending migrations. F05 made no database changes. The command below records the earlier deployment prerequisite for another database that has not received these migrations; it is not a current local blocker.
 
 ```powershell
 Set-Location C:\Users\Orange\Projects\taqaddomi\backend
 rtk proxy php artisan migrate --path=database/migrations/2026_12_05_130000_add_user_moderation_security.php --path=database/migrations/2026_12_05_160000_create_content_moderation_requests.php --path=database/migrations/2026_12_06_180000_add_report_workflow_assignment.php --path=database/migrations/2026_12_06_190000_add_account_appeal_assignment.php --path=database/migrations/2026_12_06_200000_add_creator_application_review_assignment.php --path=database/migrations/2026_12_06_210000_add_marketplace_review_integrity.php --path=database/migrations/2026_12_06_220000_add_subscription_terms_snapshot.php --path=database/migrations/2026_12_06_240000_create_admin_broadcasts.php
 ```
 
-Complete live authenticated verification requires a provisioned administrator and the approved schema. Real administrator credentials were preserved.
+The current local schema prerequisite is satisfied. Authenticated live dashboard verification remains separate from the mocked browser checks. Real administrator credentials were preserved.
 
 ## Verification
 

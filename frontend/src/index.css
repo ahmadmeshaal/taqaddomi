@@ -272,6 +272,13 @@ body { margin: 0; font-family: var(--app-font); background: var(--background); }
 .dashboard-select { min-height: 2.25rem; max-width: 100%; border: 1px solid var(--input); border-radius: .5rem; padding: .4rem .75rem; background: var(--card); color: var(--foreground); font-size: .85rem; }
 
 @media (width < 40rem) {
+  .taxonomy-table { table-layout: fixed; }
+  .taxonomy-table th { font-size: .75rem; overflow-wrap: anywhere; }
+  .taxonomy-table th:nth-child(1) { width: 38%; }
+  .taxonomy-table th:nth-child(2) { width: 22%; }
+  .taxonomy-table th:nth-child(3) { width: 15%; }
+  .taxonomy-table th:nth-child(4) { width: 25%; }
+  .taxonomy-table [data-slot="badge"] { max-width: 100%; white-space: normal; padding-inline: .25rem; font-size: .6875rem; }
   .account-table { table-layout: fixed; }
   .account-table th { font-size: .75rem; overflow-wrap: anywhere; }
   .account-table th:nth-child(1) { width: 29%; }

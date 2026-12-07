@@ -12,6 +12,7 @@ import { SecurityPage } from './SecurityPage'
 const DashboardPage = lazy(() => import('../dashboard/DashboardPage'))
 const AccountsPage = lazy(() => import('../management/AccountsPage'))
 const AccountDetailPage = lazy(() => import('../management/AccountDetailPage'))
+const TaxonomyPage = lazy(() => import('../taxonomy/TaxonomyPage'))
 
 export function ProtectedAdmin() {
   const auth = useAdminAuth()
@@ -38,6 +39,7 @@ export function ProtectedAdmin() {
         <Suspense fallback={<LoadingState label={m.loading} />}>{accountRoute[2]
           ? <AccountDetailPage key={key} id={accountRoute[2]} administrators={accountRoute[1] === 'administrators'} />
           : <AccountsPage key={key} administrators={accountRoute[1] === 'administrators'} />}</Suspense>
+      : key === 'categories' || key === 'tags' ? <Suspense fallback={<LoadingState label={m.loading} />}><TaxonomyPage key={key} kind={key} /></Suspense>
       : key === 'dashboard' || key === 'analytics' ?
         <Suspense fallback={<LoadingState label={m.loading} />}><DashboardPage key={key} detailed={key === 'analytics'} /></Suspense> : <>
         <PageHeader title={t(section!.id)} description={section!.id === 'dashboard' ? t('dashboardIntro') : t('pendingPage')} />

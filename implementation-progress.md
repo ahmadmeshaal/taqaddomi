@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F04.2-modern-filter-components`
-**Base Branch:** `feature/F04.1-admin-table-ux`
+**Current Branch:** `feature/F05-admin-categories-tags`
+**Base Branch:** `feature/F04.2-modern-filter-components`
 
 ---
 
@@ -357,6 +357,7 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 | F04 | Tested | Users and Super Admin administrator management, confirmed moderation, invitations, sessions and secret-safe public enrollment; 25 API connections. |
 | F04.1 | Tested | Shared compact table toolbar, advanced-filter sheet, applied chips, sorting and responsive pagination footer on Users and Administrators. |
 | F04.2 | Tested | Shared faceted status, contextual Add Filter, editable chips, accessible registration calendar, separate sort controls and styled footer Select. |
+| F05 | Tested | Categories/tags list/statistics/detail/create/edit/lifecycle, fourteen API connections, restricted icon picker and stable slugs using F04.2 controls. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
@@ -384,8 +385,14 @@ Verified clean base and remote ancestry at `555210daa64b3af745764b22c99bcf7848d0
 
 Production build/TypeScript and focused lint passed. **22 affected Edge browser tests passed**, covering filter parameters, chip editing/removal, calendar leap-day/keyboard/one-sided ranges, permission-aware categories, single status selection, sorting, page size, search cancellation and existing account workflows. Both pages were inspected/captured at desktop/mobile widths in English/light/LTR and Arabic/dark/RTL, including all requested open-menu/chip/footer states. No backend tests/full regression or development data changes were performed. Existing live integration limitations and main-chunk size advisory remain. F05 has not started.
 
+## Frontend F05 — Categories and tags management
+
+Verified clean F04.2 checkpoint and remote ancestry at `b6cd0e16f16b8558f37a6f8e91db0e2bcb573b14`. Implemented `/admin/categories` and `/admin/tags` with fourteen existing API connections, permission-aware dialogs, safe details/counts, immutable slug editing, lifecycle confirmation, bounded seeded-icon picker and F04.2 search/status/chips/sort/footer controls. The backend retains normalization, slug uniqueness, audit and relationships. Both administrative roles use existing view/manage grants; these endpoints require CSRF but no fresh proof. No backend implementation or permission catalog changed.
+
+Production build/TypeScript and focused lint passed. **15 focused Edge browser cases passed**, using synthetic fixtures derived from actual Laravel contracts, including validation/conflicts/duplicate prevention, permission/CSRF/session handling and inspected desktop/mobile Arabic/dark captures. Browser mutations are mocked; no live mutations, backend tests or full regression were executed. No new migration/dependency or development-data/credential change was made. **Read-only migration status confirms no pending migrations**; the user's application of the eight feature migrations resolves earlier schema-blocker notes. Live integration and the existing bundle-size advisory remain limitations. See the [F05 guide](docs/frontend/admin/05-categories-tags-management.md). F06 has not started.
+
 ## Historical branch notes
 
-Local F02 setup repair on 2026-12-07 started the development servers and applied the three existing authentication migrations for admin auth versions, session metadata and invitations. Verified live CSRF 200, unauthenticated session 401, and real Edge login-form rendering. The previous missing-column login-screen blocker is resolved. Other pending feature migrations and complete authenticated browser verification remain outstanding.
+Local F02 setup repair on 2026-12-07 started the development servers and applied the three existing authentication migrations for admin auth versions, session metadata and invitations. Verified live CSRF 200, unauthenticated session 401, and real Edge login-form rendering. The previous missing-column login-screen blocker is resolved. At that checkpoint, feature migrations and complete authenticated browser verification remained outstanding; F05's later status check supersedes the historical migration note.
 
 Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 is recorded on `feature/11-admin-authorization`. Prompt 12 is recorded on `feature/12-dashboard-overview`. Prompt 13 is recorded on `feature/13-users-management`.
