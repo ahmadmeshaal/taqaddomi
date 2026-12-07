@@ -54,6 +54,6 @@ export const sections = navigation.flatMap((group) => group.items)
 
 export function visibleNavigation(grants: ReadonlySet<string>) {
   return navigation.map((group) => ({
-    ...group, items: group.items.filter((item) => item.id === 'ai' ? ['ai.analytics.view', 'ai.usage.view', 'ai.settings.manage'].some((permission) => grants.has(permission)) : item.permissions.every((permission) => grants.has(permission))),
+    ...group, items: group.items.filter((item) => item.id === 'security-events' ? ['security_events.view', 'security.settings.manage'].some((permission) => grants.has(permission)) : item.id === 'ai' ? ['ai.analytics.view', 'ai.usage.view', 'ai.settings.manage'].some((permission) => grants.has(permission)) : item.permissions.every((permission) => grants.has(permission))),
   })).filter((group) => group.items.length > 0)
 }

@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F09-admin-subscriptions-ai`
-**Base Branch:** `feature/F08-admin-creators-marketplace`
+**Current Branch:** `feature/F10-admin-system-operations`
+**Base Branch:** `feature/F09-admin-subscriptions-ai`
 
 ---
 
@@ -426,6 +426,14 @@ All writes obtain fresh single-use proof and idempotency keys. AI updates freeze
 **32 distinct F09 Edge browser cases passed across focused runs plus one directly affected existing user-list/detail case. Actual isolated SQLite: 34 passed, 677 assertions, zero failed/skipped**, covering PlansSubscriptionsTest and AiManagementTest. Build/TypeScript, focused lint, documentation/Postman JSON and whitespace checks passed; eight final desktop/light and Arabic/mobile/dark captures were inspected. The initial chart locator matched visible/accessible captions; a named-figure assertion passed on recheck. Browser mutations use synthetic contract fixtures; authenticated live integration remains unverified. Full backend/MariaDB contention regression was deferred for unchanged services. Existing chunk-size advisory, future AI execution/accounting/provider verification and real billing limits remain. F05's no-pending-migrations checkpoint is retained. See the [F09 guide](docs/frontend/admin/09-subscriptions-ai-management.md). F10 has not started.
 
 ## Historical branch notes
+
+## Frontend F10 — Notifications, audit, security and system operations
+
+Continues verified clean local/remote F09 `445da7d31933fb821e6a17b46c8403a1f9f378f9`. Connected all 25 existing API paths through metadata lists/details, broadcast composition/server preview/create/cancel, read-only reminders/audit/security policies, security overview, settings registry/groups/history and status/capabilities. Only reporting timezone is editable with frozen expected revision and fresh proof; broadcast writes retain confirmation/proofs and creation idempotency. Safe projections omit private payloads, network identifiers and secrets. Independent security-policy permissions and Super Admin boundaries are preserved. No backend, dependency, migration or development-data changes.
+
+Final affected checks: **19 mocked Edge browser cases passed, zero failed/skipped**, production build/TypeScript, focused lint and whitespace passed. Initial locator/case/label failures were corrected in the final run. Twelve desktop/light and Arabic/mobile/dark captures exist; representative screens across six modules were inspected. Existing backend contract verification was reused; full backend/MariaDB regression was not rerun. Authenticated live delivery/integration and external runtime verification remain unverified; existing bundle-size advisory remains. See the [F10 guide](docs/frontend/admin/10-system-operations-management.md).
+
+**Next approved phase is D01 — Realistic Demo Data & Scenario Seeding, before F11 and F12. Neither has started.**
 
 Local F02 setup repair on 2026-12-07 started the development servers and applied the three existing authentication migrations for admin auth versions, session metadata and invitations. Verified live CSRF 200, unauthenticated session 401, and real Edge login-form rendering. The previous missing-column login-screen blocker is resolved. At that checkpoint, feature migrations and complete authenticated browser verification remained outstanding; F05's later status check supersedes the historical migration note.
 
