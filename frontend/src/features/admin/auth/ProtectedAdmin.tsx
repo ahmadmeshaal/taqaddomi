@@ -13,10 +13,12 @@ const DashboardPage = lazy(() => import('../dashboard/DashboardPage'))
 const AccountsPage = lazy(() => import('../management/AccountsPage'))
 const AccountDetailPage = lazy(() => import('../management/AccountDetailPage'))
 const TaxonomyPage = lazy(() => import('../taxonomy/TaxonomyPage'))
+const ContentPage = lazy(() => import('../content/ContentPage'))
+const ContentDetail = lazy(() => import('../content/ContentDetail'))
 
 export function ProtectedAdmin() {
   const auth = useAdminAuth()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const { t, language } = usePreferences()
   const m = authMessages(language)
   if (auth.state === 'pending') return <Navigate to="/admin/2fa" replace />
@@ -24,7 +26,8 @@ export function ProtectedAdmin() {
   if (pathname === '/admin' || pathname === '/admin/') return <Navigate to="/admin/dashboard" replace />
   const key = pathname.slice('/admin/'.length)
   const accountRoute = /^(users|administrators)(?:\/([1-9][0-9]{0,17}))?$/.exec(key)
-  const section = sections.find((item) => item.id === (accountRoute?.[1] ?? key))
+  const contentRoute = /^(trackers|entries|posts|comments)(?:\/([1-9][0-9]*))?$/.exec(key)
+  const section = sections.find((item) => item.id === (accountRoute?.[1] ?? contentRoute?.[1] ?? key))
   const security = key === 'account-security'
   const allowed = security
     ? auth.permissions.has('auth.sessions.view') || auth.permissions.has('auth.2fa.status')
@@ -39,6 +42,9 @@ export function ProtectedAdmin() {
         <Suspense fallback={<LoadingState label={m.loading} />}>{accountRoute[2]
           ? <AccountDetailPage key={key} id={accountRoute[2]} administrators={accountRoute[1] === 'administrators'} />
           : <AccountsPage key={key} administrators={accountRoute[1] === 'administrators'} />}</Suspense>
+      : contentRoute ? <Suspense fallback={<LoadingState label={m.loading} />}>{contentRoute[2]
+        ? <ContentDetail key={pathname + search} kind={contentRoute[1] as 'trackers' | 'entries' | 'posts' | 'comments'} id={contentRoute[2]} />
+        : <ContentPage key={key} kind={contentRoute[1] as 'trackers' | 'entries' | 'posts' | 'comments'} />}</Suspense>
       : key === 'categories' || key === 'tags' ? <Suspense fallback={<LoadingState label={m.loading} />}><TaxonomyPage key={key} kind={key} /></Suspense>
       : key === 'dashboard' || key === 'analytics' ?
         <Suspense fallback={<LoadingState label={m.loading} />}><DashboardPage key={key} detailed={key === 'analytics'} /></Suspense> : <>
