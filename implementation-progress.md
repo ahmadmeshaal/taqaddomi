@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F10-admin-system-operations`
-**Base Branch:** `feature/F09-admin-subscriptions-ai`
+**Current Branch:** `feature/D01-realistic-demo-data`
+**Base Branch:** `feature/F10-admin-system-operations`
 
 ---
 
@@ -426,6 +426,14 @@ All writes obtain fresh single-use proof and idempotency keys. AI updates freeze
 **32 distinct F09 Edge browser cases passed across focused runs plus one directly affected existing user-list/detail case. Actual isolated SQLite: 34 passed, 677 assertions, zero failed/skipped**, covering PlansSubscriptionsTest and AiManagementTest. Build/TypeScript, focused lint, documentation/Postman JSON and whitespace checks passed; eight final desktop/light and Arabic/mobile/dark captures were inspected. The initial chart locator matched visible/accessible captions; a named-figure assertion passed on recheck. Browser mutations use synthetic contract fixtures; authenticated live integration remains unverified. Full backend/MariaDB contention regression was deferred for unchanged services. Existing chunk-size advisory, future AI execution/accounting/provider verification and real billing limits remain. F05's no-pending-migrations checkpoint is retained. See the [F09 guide](docs/frontend/admin/09-subscriptions-ai-management.md). F10 has not started.
 
 ## Historical branch notes
+
+## D01 — Realistic demo data and scenarios
+
+Verified clean F10 local/remote checkpoint `4c50534110bc259f13a4ed2b9204bbe77328b228`. Extended existing modular seeders with Small/Standard/Large (50/500/2,000 users), bilingual personas and related learning/social narratives, six-month registration/activity dates, current report/appeal assignments and issuer authority, private message participant reports, exact content restrictions, frozen subscription terms, edition checksums, and terminal historical broadcasts/receipts/settings history. Added guarded `demo:generate` with explicit demo environment/actual database validation, check-target mode, seed/profile/reference controls, duplicate refusal, no-reset behavior and actual count summary. The private environment template and trusted bootstrap workflow preserve development configuration/accounts; side effects are blocked during generation. No production domain logic, schema, dependency or frontend changes.
+
+Actual Small test totals include 50 users, one preserved Super Admin plus three reviewers, 120 trackers, 1,800 entries, 400 posts, 1,200 comments, 2,500 reactions, 800 follows, 500 messages, 45 demo purchases, eight subscriptions, 300 synthetic AI logs, 800 notifications, three historical broadcasts and 36 receipts. Detailed totals and exact setup commands are in [the D01 guide](docs/demo/01-realistic-demo-data.md). Standard/Large counts are configured but those datasets were not generated: the standing demo database has no newly established isolated environment/bootstrap for this delivery and was not overwritten.
+
+Targeted MariaDB 10.4.32/PHP 8.4: final four-case new/directly-affected selection passed, 375 assertions; expanded Small/API case passed, 159 assertions. SQLite/PHP 8.5.11: three new cases passed, 150 assertions; expanded Small/API case passed, 159 assertions. Earlier four additional unchanged factory/core cases passed. Verification covers deterministic generation, duplicate/target guards, relational/privacy/commerce/media/broadcast invariants and actual authenticated Laravel dashboard/module statistics responses over seeded records. Fixture path/model-normalization/notification-identity issues and isolated-server startup failure were resolved and rechecked. Pint/whitespace passed. No full regression, live provider/delivery, standing-demo frontend login or Standard/Large execution is claimed. The dedicated MariaDB process on port 13316 was shut down; XAMPP development data and credentials were untouched. F11 has not started.
 
 ## Frontend F10 — Notifications, audit, security and system operations
 
