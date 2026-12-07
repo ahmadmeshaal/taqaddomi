@@ -98,7 +98,7 @@ export function AdminLayout({
                   <NavLink
                     key={id}
                     end
-                    to={`${base}/${id === 'appeals' && base === '/admin' ? 'account-appeals' : id}`}
+                    to={`${base}/${base === '/admin' ? ({ appeals: 'account-appeals', 'marketplace-products': 'marketplace/products', purchases: 'marketplace/purchases' } as Record<string, string>)[id] ?? id : id}`}
                     title={t(id)}
                     aria-label={t(id)}
                     onClick={() => setDrawer(false)}

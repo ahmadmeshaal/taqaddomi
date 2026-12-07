@@ -17,6 +17,8 @@ const ContentPage = lazy(() => import('../content/ContentPage'))
 const ContentDetail = lazy(() => import('../content/ContentDetail'))
 const ReviewPage = lazy(() => import('../review/ReviewPage'))
 const ReviewDetail = lazy(() => import('../review/ReviewDetail'))
+const EconomyPage = lazy(() => import('../economy/EconomyPage'))
+const EconomyDetail = lazy(() => import('../economy/EconomyDetail'))
 
 export function ProtectedAdmin() {
   const auth = useAdminAuth()
@@ -32,12 +34,17 @@ export function ProtectedAdmin() {
   const reviewRoute = /^(reports|moderation-actions|account-appeals|appeals)(?:\/([1-9][0-9]{0,17}))?$/.exec(key)
   const reviewKind = reviewRoute?.[1] === 'account-appeals' ? 'appeals' : reviewRoute?.[1]
   if (reviewRoute?.[1] === 'appeals') return <Navigate to={'/admin/account-appeals' + (reviewRoute[2] ? '/' + reviewRoute[2] : '')} replace />
-  const section = sections.find((item) => item.id === (accountRoute?.[1] ?? contentRoute?.[1] ?? reviewKind ?? key))
+  const economyRoute = /^(creator-applications|creators|books|marketplace\/products|marketplace\/versions|marketplace\/purchases|product-review)(?:\/([1-9][0-9]{0,17}))?$/.exec(key)
+  const economyKinds: Record<string, 'applications' | 'creators' | 'books' | 'products' | 'versions' | 'purchases'> = { 'creator-applications': 'applications', creators: 'creators', books: 'books', 'marketplace/products': 'products', 'marketplace/versions': 'versions', 'marketplace/purchases': 'purchases', 'product-review': 'versions' }
+  const economySection = economyRoute ? ({ 'marketplace/products': 'marketplace-products', 'marketplace/versions': 'product-review', 'marketplace/purchases': 'purchases' } as Record<string, string>)[economyRoute[1]] ?? economyRoute[1] : undefined
+  if (key === 'marketplace-products' || key === 'purchases') return <Navigate to={'/admin/marketplace/' + (key === 'purchases' ? 'purchases' : 'products')} replace />
+  const section = sections.find((item) => item.id === (accountRoute?.[1] ?? contentRoute?.[1] ?? reviewKind ?? economySection ?? key))
   const security = key === 'account-security'
+  const economyPermission = economyRoute ? (['creator-applications', 'creators'].includes(economyRoute[1]) ? 'creators.view' : economyRoute[1] === 'books' ? 'books.view' : economyRoute[1] === 'marketplace/purchases' ? 'marketplace.purchases.view' : 'marketplace.products.view') : undefined
   const allowed = security
     ? auth.permissions.has('auth.sessions.view') || auth.permissions.has('auth.2fa.status')
-    : section?.permissions.every((permission) => auth.permissions.has(permission))
-      && (section.id !== 'administrators' || auth.admin.role === 'super_admin')
+    : (economyPermission ? auth.permissions.has(economyPermission) : section?.permissions.every((permission) => auth.permissions.has(permission)))
+      && ((section?.id !== 'administrators' && !economyRoute) || auth.admin.role === 'super_admin')
 
   return <AdminLayout base="/admin" current={section?.id ?? 'account'} grants={auth.permissions}
     identity={{ name: auth.admin.full_name, role: auth.admin.role === 'super_admin' ? m.superRole : m.adminRole }}
@@ -53,6 +60,9 @@ export function ProtectedAdmin() {
       : reviewRoute ? <Suspense fallback={<LoadingState label={m.loading} />}>{reviewRoute[2]
         ? <ReviewDetail key={pathname} kind={reviewKind as 'reports' | 'appeals' | 'moderation-actions'} id={reviewRoute[2]} />
         : <ReviewPage key={reviewKind} kind={reviewKind as 'reports' | 'appeals' | 'moderation-actions'} />}</Suspense>
+      : economyRoute ? <Suspense fallback={<LoadingState label={m.loading} />}>{economyRoute[2]
+        ? <EconomyDetail key={pathname + search} kind={economyKinds[economyRoute[1]]} id={economyRoute[2]} />
+        : <EconomyPage key={economyRoute[1]} kind={economyKinds[economyRoute[1]]} />}</Suspense>
       : key === 'categories' || key === 'tags' ? <Suspense fallback={<LoadingState label={m.loading} />}><TaxonomyPage key={key} kind={key} /></Suspense>
       : key === 'dashboard' || key === 'analytics' ?
         <Suspense fallback={<LoadingState label={m.loading} />}><DashboardPage key={key} detailed={key === 'analytics'} /></Suspense> : <>
