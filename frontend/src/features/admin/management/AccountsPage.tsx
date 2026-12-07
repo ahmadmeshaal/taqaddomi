@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { Users } from 'lucide-react'
+import { Ban, CheckCircle2, CircleAlert, Eye, Pause, Users } from 'lucide-react'
 import { useAdminAuth } from '../auth/context'
 import type { AdminPage } from '../api/adminApi'
 import { DataTable, EmptyState, PageHeader, StatCard, StatusBadge } from '@/components/shared/admin-components'
@@ -38,10 +38,16 @@ export default function AccountsPage({ administrators = false }: { administrator
       : (['warn', 'suspend', 'ban'] as const).filter((action) => permissions.has('users.' + action)
         && (action !== 'ban' ? status === 'active' : admin?.role === 'super_admin' && ['active', 'suspended'].includes(status ?? '')))
         .map((action) => userAction(account, action, language))
-    return <div className="flex flex-wrap gap-2">
-      <Button size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1" variant="outline" nativeButton={false} render={<Link to={frontend + '/' + account.id} />}>{m.view}</Button>
-      {actions.filter((action) => action.title !== m.edit && action.title !== m.resend).map((action) =>
-        <Button size="sm" className="h-auto min-h-7 max-w-full whitespace-normal py-1" variant="outline" key={action.path} onClick={() => setOperation(action)}>{action.title}</Button>)}
+    return <div className="flex flex-wrap gap-1 sm:gap-2">
+      <Button size="sm" title={m.view} className="h-auto min-h-7 max-w-full whitespace-normal py-1 max-sm:size-7 max-sm:p-0" variant="outline" nativeButton={false} render={<Link to={frontend + '/' + account.id} />}>
+        <Eye className="sm:hidden" aria-hidden="true" /><span className="sr-only sm:not-sr-only">{m.view}</span>
+      </Button>
+      {actions.filter((action) => action.title !== m.edit && action.title !== m.resend).map((action) => {
+        const Icon = action.path.endsWith('/reactivate') ? CheckCircle2 : action.path.endsWith('/suspend') ? Pause : action.path.endsWith('/warn') ? CircleAlert : Ban
+        return <Button size="sm" title={action.title} className="h-auto min-h-7 max-w-full whitespace-normal py-1 max-sm:size-7 max-sm:p-0" variant="outline" key={action.path} onClick={() => setOperation(action)}>
+          <Icon className="sm:hidden" aria-hidden="true" /><span className="sr-only sm:not-sr-only">{action.title}</span>
+        </Button>
+      })}
     </div>
   }
   return <>
@@ -60,7 +66,7 @@ export default function AccountsPage({ administrators = false }: { administrator
         if (JSON.stringify(params) !== JSON.stringify(filters)) { setPage(1); setFilters(params) }
       }} />
       <Result query={list}>{(data) => <>
-      <DataTable caption={title} className="table-fixed sm:table-auto [&_th]:whitespace-normal [&_td]:whitespace-normal [&_td]:break-words" columns={[{ id: 'name', label: m.name }, { id: 'status', label: administrators ? m.enrollment : m.status },
+      <DataTable caption={title} className="account-table [&_th]:whitespace-normal [&_td]:whitespace-normal [&_td]:break-words" columns={[{ id: 'name', label: m.name }, { id: 'status', label: administrators ? m.enrollment : m.status },
         { id: 'detail', label: administrators ? m.role : m.visibility }, { id: 'actions', label: m.actions }]}
         rows={data.items.map((account) => ({ id: account.id, cells: {
           name: <div className="max-w-56 whitespace-normal"><strong>{account.full_name}</strong><p className="break-all text-xs text-muted-foreground"><bdi>@{account.username}</bdi> · #{account.id}</p></div>,

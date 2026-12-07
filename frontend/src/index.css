@@ -270,6 +270,17 @@ body { margin: 0; font-family: var(--app-font); background: var(--background); }
 .status-warning { background: var(--warning-surface); color: var(--warning-text); }
 .status-error { background: var(--error-surface); color: var(--error-text); }
 .dashboard-select { min-height: 2.25rem; max-width: 100%; border: 1px solid var(--input); border-radius: .5rem; padding: .4rem .75rem; background: var(--card); color: var(--foreground); font-size: .85rem; }
+
+@media (width < 40rem) {
+  .account-table { table-layout: fixed; }
+  .account-table th { font-size: .75rem; overflow-wrap: anywhere; }
+  .account-table th:nth-child(1) { width: 29%; }
+  .account-table th:nth-child(2) { width: 27%; }
+  .account-table th:nth-child(3) { width: 20%; }
+  .account-table th:nth-child(4) { width: 24%; }
+  .account-table td:nth-child(3) { font-size: .75rem; }
+  .account-table [data-slot="badge"] { max-width: 100%; white-space: normal; overflow-wrap: anywhere; padding-inline: .25rem; font-size: .6875rem; }
+}
 .chart-state { display: grid; place-items: center; min-height: 8rem; font-size: .85rem; color: var(--muted-foreground); }
 [data-slot="button"].underline-offset-4 { color: var(--success-text); }
 [data-slot="dropdown-menu-radio-item"] { padding-inline: .4rem 2rem; }

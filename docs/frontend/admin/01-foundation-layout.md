@@ -20,7 +20,7 @@ Theme and language controls use the provider in `src/providers`. Only `taqaddomi
 
 Shared components cover page headings, breadcrumbs, statistics, status badges, loading, empty and error states, confirmation, tables, pagination and accessible field errors. The dashboard shows unavailable metrics and pending activity and review states. Other preview sections identify their implementation status.
 
-Management lists follow the [F04.1 shared table/filter convention](04.1-table-filter-ux.md): compact integrated toolbar, staged advanced-filter sheet, removable applied chips, combined sorting and a footer with page size/range/navigation. New management lists must reuse these shared controls instead of expanded filter grids.
+Management lists follow the [F04.2 shared table/filter convention](04.2-modern-filters.md): faceted quick filters, contextual Add Filter popovers, editable chips, a compact Sort menu, a calendar for registration ranges and a footer with styled page size/range/navigation. New management lists must reuse these shared controls instead of native selects or expanded filter forms.
 
 ## Authentication and API integration
 

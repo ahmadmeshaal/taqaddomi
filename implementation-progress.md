@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F04.1-admin-table-ux`
-**Base Branch:** `feature/F04-admin-users-administrators`
+**Current Branch:** `feature/F04.2-modern-filter-components`
+**Base Branch:** `feature/F04.1-admin-table-ux`
 
 ---
 
@@ -356,6 +356,7 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 | F03 | Tested | Twelve dashboard API connections, WAPM overview, permission-authorized detailed analytics, period filters and cancellable in-memory queries. |
 | F04 | Tested | Users and Super Admin administrator management, confirmed moderation, invitations, sessions and secret-safe public enrollment; 25 API connections. |
 | F04.1 | Tested | Shared compact table toolbar, advanced-filter sheet, applied chips, sorting and responsive pagination footer on Users and Administrators. |
+| F04.2 | Tested | Shared faceted status, contextual Add Filter, editable chips, accessible registration calendar, separate sort controls and styled footer Select. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
@@ -376,6 +377,12 @@ Verified clean F03 checkpoint and remote ancestry at `7f280c654b1a246843cbb55543
 Verified clean F04 base `d7d424bca384ccd75fc4646b025d186dff1bb50a` and remote ancestry. Users and Administrators use reusable table controls with 350ms debounced search, quick status, staged grouped advanced filters, applied counts/removable chips, combined server sorting and footer page-size/range/navigation. All existing supported parameters, permission gates and mutations are preserved. Management rows/actions wrap on mobile. The convention is recorded in AGENTS.md and the [table UX guide](docs/frontend/admin/04.1-table-filter-ux.md).
 
 Focused production build/TypeScript and affected-file lint passed. **16 focused Edge browser cases passed**, including seven new filter/pagination/search/layout cases and the existing account security workflows. Desktop/light and mobile/Arabic/dark renders for both pages were inspected and captured. Vite retains its existing chunk-size advisory. No backend tests, full backend regression, database changes or migrations were performed. Existing live integration/deployment limitations remain unchanged. F05 has not started.
+
+## Frontend F04.2 — Modern shared filters
+
+Verified clean base and remote ancestry at `555210daa64b3af745764b22c99bcf7848d0923f`. Users and Administrators replace native list selects and the advanced-filter sheet with faceted status, contextual Add Filter/value popovers, editable chips, staged date-range calendar, compact field/direction sorting and a styled shadcn/Base UI footer Select. All existing single-value server parameters, permission gates and account security workflows remain unchanged. No dependency or migration added. AGENTS.md and the [current shared design convention](docs/frontend/admin/04.2-modern-filters.md) require this pattern for future management lists.
+
+Production build/TypeScript and focused lint passed. **22 affected Edge browser tests passed**, covering filter parameters, chip editing/removal, calendar leap-day/keyboard/one-sided ranges, permission-aware categories, single status selection, sorting, page size, search cancellation and existing account workflows. Both pages were inspected/captured at desktop/mobile widths in English/light/LTR and Arabic/dark/RTL, including all requested open-menu/chip/footer states. No backend tests/full regression or development data changes were performed. Existing live integration limitations and main-chunk size advisory remain. F05 has not started.
 
 ## Historical branch notes
 
