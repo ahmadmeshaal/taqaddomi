@@ -20,6 +20,8 @@ const ReviewDetail = lazy(() => import('../review/ReviewDetail'))
 const EconomyPage = lazy(() => import('../economy/EconomyPage'))
 const EconomyDetail = lazy(() => import('../economy/EconomyDetail'))
 const BillingPage = lazy(() => import('../billing/BillingPage'))
+const OperationsPage = lazy(() => import('../operations/OperationsPage'))
+const SettingsPage = lazy(() => import('../operations/SettingsPage'))
 const BillingDetail = lazy(() => import('../billing/BillingDetail'))
 const AiPage = lazy(() => import('../billing/AiPage'))
 const UsageDetail = lazy(() => import('../billing/AiPage').then((module) => ({ default: module.UsageDetail })))
@@ -41,16 +43,17 @@ export function ProtectedAdmin() {
   const economyRoute = /^(creator-applications|creators|books|marketplace\/products|marketplace\/versions|marketplace\/purchases|product-review)(?:\/([1-9][0-9]{0,17}))?$/.exec(key)
   const billingRoute = /^(plans|subscriptions)(?:\/([1-9][0-9]{0,17}))?$/.exec(key)
   const aiRoute = /^ai(?:\/usage\/([1-9][0-9]{0,17}))?$/.exec(key)
+  const operationsRoute = /^(notifications|broadcasts|reminders|audit-logs|security-events)(?:\/([A-Za-z0-9-]+))?$/.exec(key)
   const economyKinds: Record<string, 'applications' | 'creators' | 'books' | 'products' | 'versions' | 'purchases'> = { 'creator-applications': 'applications', creators: 'creators', books: 'books', 'marketplace/products': 'products', 'marketplace/versions': 'versions', 'marketplace/purchases': 'purchases', 'product-review': 'versions' }
   const economySection = economyRoute ? ({ 'marketplace/products': 'marketplace-products', 'marketplace/versions': 'product-review', 'marketplace/purchases': 'purchases' } as Record<string, string>)[economyRoute[1]] ?? economyRoute[1] : undefined
   if (key === 'marketplace-products' || key === 'purchases') return <Navigate to={'/admin/marketplace/' + (key === 'purchases' ? 'purchases' : 'products')} replace />
-  const section = sections.find((item) => item.id === (accountRoute?.[1] ?? contentRoute?.[1] ?? reviewKind ?? economySection ?? billingRoute?.[1] ?? (aiRoute ? 'ai' : key)))
+  const section = sections.find((item) => item.id === (accountRoute?.[1] ?? contentRoute?.[1] ?? reviewKind ?? economySection ?? billingRoute?.[1] ?? operationsRoute?.[1] ?? (aiRoute ? 'ai' : key)))
   const security = key === 'account-security'
   const economyPermission = economyRoute ? (['creator-applications', 'creators'].includes(economyRoute[1]) ? 'creators.view' : economyRoute[1] === 'books' ? 'books.view' : economyRoute[1] === 'marketplace/purchases' ? 'marketplace.purchases.view' : 'marketplace.products.view') : undefined
   const allowed = security
     ? auth.permissions.has('auth.sessions.view') || auth.permissions.has('auth.2fa.status')
-    : (aiRoute ? (aiRoute[1] ? auth.permissions.has('ai.usage.view') : ['ai.analytics.view', 'ai.usage.view', 'ai.settings.manage'].some((permission) => auth.permissions.has(permission))) : economyPermission ? auth.permissions.has(economyPermission) : section?.permissions.every((permission) => auth.permissions.has(permission)))
-      && ((section?.id !== 'administrators' && !economyRoute && !billingRoute && !aiRoute) || auth.admin.role === 'super_admin')
+    : (section?.id === 'security-events' && !operationsRoute?.[2] ? ['security_events.view', 'security.settings.manage'].some((permission) => auth.permissions.has(permission)) : aiRoute ? (aiRoute[1] ? auth.permissions.has('ai.usage.view') : ['ai.analytics.view', 'ai.usage.view', 'ai.settings.manage'].some((permission) => auth.permissions.has(permission))) : economyPermission ? auth.permissions.has(economyPermission) : section?.permissions.every((permission) => auth.permissions.has(permission)))
+      && ((section?.id !== 'administrators' && !economyRoute && !billingRoute && !aiRoute && !operationsRoute && key !== 'settings') || auth.admin.role === 'super_admin')
 
   return <AdminLayout base="/admin" current={section?.id ?? 'account'} grants={auth.permissions}
     identity={{ name: auth.admin.full_name, role: auth.admin.role === 'super_admin' ? m.superRole : m.adminRole }}
@@ -72,6 +75,8 @@ export function ProtectedAdmin() {
       : billingRoute ? <Suspense fallback={<LoadingState label={m.loading} />}>{billingRoute[2]
         ? <BillingDetail key={pathname} kind={billingRoute[1] as 'plans' | 'subscriptions'} id={billingRoute[2]} />
         : <BillingPage key={billingRoute[1]} kind={billingRoute[1] as 'plans' | 'subscriptions'} />}</Suspense>
+      : key === 'settings' ? <Suspense fallback={<LoadingState label={m.loading} />}><SettingsPage /></Suspense>
+      : operationsRoute ? <Suspense fallback={<LoadingState label={m.loading} />}><OperationsPage key={pathname} kind={operationsRoute[1] as 'notifications' | 'broadcasts' | 'reminders' | 'audit-logs' | 'security-events'} id={operationsRoute[2]} /></Suspense>
       : aiRoute ? <Suspense fallback={<LoadingState label={m.loading} />}>{aiRoute[1] ? <UsageDetail key={pathname} id={aiRoute[1]} /> : <AiPage />}</Suspense>
       : key === 'categories' || key === 'tags' ? <Suspense fallback={<LoadingState label={m.loading} />}><TaxonomyPage key={key} kind={key} /></Suspense>
       : key === 'dashboard' || key === 'analytics' ?
