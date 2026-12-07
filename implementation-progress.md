@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F05-admin-categories-tags`
-**Base Branch:** `feature/F04.2-modern-filter-components`
+**Current Branch:** `feature/F06-admin-progress-content`
+**Base Branch:** `feature/F05-admin-categories-tags`
 
 ---
 
@@ -358,6 +358,7 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 | F04.1 | Tested | Shared compact table toolbar, advanced-filter sheet, applied chips, sorting and responsive pagination footer on Users and Administrators. |
 | F04.2 | Tested | Shared faceted status, contextual Add Filter, editable chips, accessible registration calendar, separate sort controls and styled footer Select. |
 | F05 | Tested | Categories/tags list/statistics/detail/create/edit/lifecycle, fourteen API connections, restricted icon picker and stable slugs using F04.2 controls. |
+| F06 | Tested | Trackers/entries/posts/comments lists and authorized detail tabs, thirty-two API connections, exact report inspection and guarded restriction/restoration using F04.2 controls. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
@@ -390,6 +391,12 @@ Production build/TypeScript and focused lint passed. **22 affected Edge browser 
 Verified clean F04.2 checkpoint and remote ancestry at `b6cd0e16f16b8558f37a6f8e91db0e2bcb573b14`. Implemented `/admin/categories` and `/admin/tags` with fourteen existing API connections, permission-aware dialogs, safe details/counts, immutable slug editing, lifecycle confirmation, bounded seeded-icon picker and F04.2 search/status/chips/sort/footer controls. The backend retains normalization, slug uniqueness, audit and relationships. Both administrative roles use existing view/manage grants; these endpoints require CSRF but no fresh proof. No backend implementation or permission catalog changed.
 
 Production build/TypeScript and focused lint passed. **15 focused Edge browser cases passed**, using synthetic fixtures derived from actual Laravel contracts, including validation/conflicts/duplicate prevention, permission/CSRF/session handling and inspected desktop/mobile Arabic/dark captures. Browser mutations are mocked; no live mutations, backend tests or full regression were executed. No new migration/dependency or development-data/credential change was made. **Read-only migration status confirms no pending migrations**; the user's application of the eight feature migrations resolves earlier schema-blocker notes. Live integration and the existing bundle-size advisory remain limitations. See the [F05 guide](docs/frontend/admin/05-categories-tags-management.md). F06 has not started.
+
+## Frontend F06 — Progress and social content management
+
+Verified clean F05 checkpoint and remote ancestry at `4b60ce7d090e088c26e15ab33e0bbc6bc5016511`. Implemented four list/detail modules with 32 existing API connections, supported numeric/filter/date/sort/pagination controls, safe histories/media/reactions and exact-action restriction/restoration. Inspected evidence stays in cancellable component state; only allowlisted list metadata is cached. Current exact-report assignment, minor/private/source/parent boundaries, tombstones and issuer/proof rules remain server-authorized. No backend implementation, permission catalog, dependency or migration changed. Shared confirmation errors now remain inside the modal's accessible tree.
+
+**32 distinct F06 Edge browser cases passed plus one directly affected existing account validation case. Actual isolated SQLite: 21 passed, 330 assertions, zero failed/skipped**, covering existing tracking/social APIs and privacy. Production build/TypeScript, focused lint, documentation/Postman and whitespace checks passed. Captured and inspected all four modules on desktop/light and Arabic/mobile/dark. Full regression and MariaDB concurrency reruns were not performed; browser mutations use mocked contract fixtures rather than live operations. No development data/credentials were modified. F05's no-pending-migrations status is retained. Existing bundle-size advisory and future protected delivery/feed/report UI limitations remain. See the [F06 guide](docs/frontend/admin/06-progress-content-management.md). F07 has not started.
 
 ## Historical branch notes
 

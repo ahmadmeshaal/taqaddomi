@@ -14,7 +14,7 @@ import { managementError } from './data'
 export type MutationField = { key: string; label: ManagementMessage; type?: 'email' | 'number' | 'text'; required?: boolean;
   min?: number; max?: number; options?: readonly number[]; initial?: string }
 export type MutationSpec = { title: string; target: string; path: string; method?: 'post' | 'patch' | 'delete';
-  proof?: boolean; idempotent?: boolean; fields?: MutationField[]; body?: Record<string, unknown>; restriction?: boolean }
+  proof?: boolean; idempotent?: boolean; fields?: MutationField[]; body?: Record<string, unknown>; restriction?: boolean; formatError?: (error: unknown) => string }
 
 export function MutationDialog({ spec, close, success }: {
   spec: MutationSpec; close: () => void; success: (response: Record<string, unknown>) => void
@@ -51,16 +51,17 @@ export function MutationDialog({ spec, close, success }: {
     } finally { inFlight.current = false; setBusy(false) }
   }
   if (stage === 'proof') return <ReauthenticationDialog operation={{ label: spec.title + ' · ' + spec.target,
-    execute, formatError: (failure) => managementError(failure, language) }} close={close} />
+    execute, formatError: (failure) => spec.formatError?.(failure) ?? managementError(failure, language) }} close={close} />
   if (stage === 'confirm') return <>
     <ConfirmationDialog open title={spec.title} description={m.selected + ': ' + spec.target + '. ' + (values.reason ?? '') + ' ' + (spec.restriction ? m.restrictionHelp : m.confirmHelp)}
       cancel={m.cancel} confirm={m.confirm} busy={busy} onOpenChange={(open) => { if (!open && !busy) close() }}
       onConfirm={async () => {
         if (spec.proof) { setStage('proof'); return }
         setError('')
-        try { await execute() } catch (failure) { setError(managementError(failure, language)) }
-      }} />
-    {error && <div role="alert" className="fixed inset-x-4 bottom-4 z-[60] rounded-lg border bg-card p-4 text-sm text-destructive">{error}</div>}
+        try { await execute() } catch (failure) { setError(spec.formatError?.(failure) ?? managementError(failure, language)) }
+      }}>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    </ConfirmationDialog>
   </>
   return <Dialog open onOpenChange={(open) => { if (!open && !busy) close() }}>
     <DialogContent showCloseButton={false}>

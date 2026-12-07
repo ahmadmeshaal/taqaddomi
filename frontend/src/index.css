@@ -272,6 +272,9 @@ body { margin: 0; font-family: var(--app-font); background: var(--background); }
 .dashboard-select { min-height: 2.25rem; max-width: 100%; border: 1px solid var(--input); border-radius: .5rem; padding: .4rem .75rem; background: var(--card); color: var(--foreground); font-size: .85rem; }
 
 @media (width < 40rem) {
+  .content-table { table-layout: fixed; }
+  .content-table th { font-size: .75rem; overflow-wrap: anywhere; }
+  .content-table [data-slot="badge"] { max-width: 100%; white-space: normal; padding-inline: .25rem; font-size: .6875rem; }
   .taxonomy-table { table-layout: fixed; }
   .taxonomy-table th { font-size: .75rem; overflow-wrap: anywhere; }
   .taxonomy-table th:nth-child(1) { width: 38%; }
