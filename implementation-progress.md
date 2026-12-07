@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F07-admin-moderation-appeals`
-**Base Branch:** `feature/F06-admin-progress-content`
+**Current Branch:** `feature/F08-admin-creators-marketplace`
+**Base Branch:** `feature/F07-admin-moderation-appeals`
 
 ---
 
@@ -360,6 +360,7 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 | F05 | Tested | Categories/tags list/statistics/detail/create/edit/lifecycle, fourteen API connections, restricted icon picker and stable slugs using F04.2 controls. |
 | F06 | Tested | Trackers/entries/posts/comments lists and authorized detail tabs, thirty-two API connections, exact report inspection and guarded restriction/restoration using F04.2 controls. |
 | F07 | Tested | Reports/review queues/exact evidence, centralized exact-action reversals and account appeals/decisions, thirty-one existing API connections using F04.2 controls. |
+| F08 | Tested | Creator applications/profiles, books, product-scoped editions/review and demo purchases; thirty-seven existing API connections with exact chapter authorization and decimal-safe display. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
@@ -406,6 +407,14 @@ Verified clean F06 checkpoint and remote ancestry at `c9aff1f09e9bedff895148a749
 Inspection stays in cancellable component state with explicit field projections and no shared evidence cache/browser persistence. Reassignment/closure/mutations/session or permission changes and focus/visible 30-second revalidation discard inspected evidence; no realtime push is claimed. Alternate reversal report context is checked against the exact target/current reviewer. Permanent approvals, bans, reopen and higher-authority reversals obtain fresh proof per attempt. Receipt keys, CSRF and duplicate-submit guards remain intact; approval/reversal never claims to remove unrelated restrictions or recreate sessions.
 
 **37 distinct F07 Edge browser cases passed across focused runs, plus one directly affected existing account suspension/proof case. Actual isolated SQLite: 30 passed, 570 assertions, zero failed/skipped**, covering existing report and appeal APIs/security. Production build/TypeScript and focused lint passed. Initial test-helper issues and an entry permission pluralization defect were corrected and specifically rechecked; sandboxed Windows runner teardown required normal test-process permissions. Desktop/light and Arabic/mobile/dark captures cover all three modules. Full regression and MariaDB concurrency checks were not repeated; browser transport is mocked from current contracts, and live authenticated mutations remain unverified. No development data/credentials were changed; the no-pending-migrations checkpoint remains valid. Existing chunk-size advisory and metadata-only message/commercial evidence limitations remain. See the [F07 guide](docs/frontend/admin/07-moderation-appeals-management.md). F08 has not started.
+
+## Frontend F08 — Creators, books and marketplace
+
+Verified clean F07 checkpoint and remote ancestry at `9eb4b00f7e3811260b918eaa2cc152d6c17114b0`. Implemented all six management sections with 37 existing API connections, F04.2 filters/chips/sort/footer controls, safe details/history/statistics/activity, application ownership/decisions, creator lifecycle, book/product exact restriction restoration, immutable edition review and demo purchase revocation. Creator application status stays pending during assignment. Profile status/account eligibility/commercial eligibility, generation/export/moderation and publication/version/candidate states remain distinct. Product versions are listed only through authorized product scope; known-ID navigation does not invent a global queue API.
+
+Private experience/snapshots and explicitly requested exact-version chapter text stay in cancellable component state with field allowlists, no browser/shared evidence cache and existing focus/visible 30-second revalidation. Product DTOs omit linked-book IDs and creator DTOs omit underlying account-status strings; neither is fabricated. Known book/version contexts are checked by Laravel. Sensitive restore/revoke obtains fresh single-use proof per attempt; exact actions, idempotency, CSRF and duplicate prevention remain intact. Purchase-time prices and backend currency/demo groups retain decimal strings without floating aggregation. No backend, permission catalog, dependency, migration, development-data or credential changes were made.
+
+**40 distinct F08 Edge browser cases passed across focused runs. Actual isolated SQLite: 26 passed, 521 assertions, zero failed/skipped**, exercising existing CreatorManagementTest and MarketplaceManagementTest contracts/security. Helper navigation/timing/text assumptions were corrected and rechecked; a TypeScript authorization-narrowing error was fixed. Production build/TypeScript, focused lint, documentation/Postman JSON and whitespace checks passed. All six sections were inspected/captured on desktop/light and Arabic/mobile/dark. Browser mutations are mocked, live authenticated integration remains unverified, and full backend/MariaDB concurrency regression was deferred for unchanged services. The existing bundle advisory, explicit known-book-ID navigation, next-revalidation external ownership detection and future secure PDF/media/payment integrations remain limitations. F05's no-pending-migrations checkpoint remains valid. See the [F08 guide](docs/frontend/admin/08-creators-marketplace-management.md). F09 has not started.
 
 ## Historical branch notes
 

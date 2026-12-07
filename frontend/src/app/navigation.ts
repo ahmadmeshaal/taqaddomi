@@ -28,7 +28,7 @@ export const navigation: readonly NavigationGroup[] = [
     { id: 'appeals', icon: Scale, permissions: ['appeals.view', 'moderation.actions.view'] },
   ] },
   { id: 'economy', items: [
-    { id: 'creator-applications', icon: ClipboardList, permissions: ['creators.applications.review', 'creators.view'] },
+    { id: 'creator-applications', icon: ClipboardList, permissions: ['creators.view'] },
     { id: 'creators', icon: Palette, permissions: ['creators.view'] },
     { id: 'books', icon: BookOpen, permissions: ['books.view'] },
     { id: 'marketplace-products', icon: Store, permissions: ['marketplace.products.view'] },
