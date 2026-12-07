@@ -2,6 +2,8 @@
 
 ## Screens and access
 
+F04.1 replaces the expanded list filters with the [shared compact toolbar, advanced sheet, chips and pagination footer](04.1-table-filter-ux.md). All filter parameters and security behavior below are preserved.
+
 F04 extends the existing cookie-authenticated shell, bilingual themes and shared components. No dependency, runtime backend change or migration is added.
 
 - `http://localhost:5173/admin/users`: statistics, server search, supported account filters, sorting and pagination; permission-aware moderation actions.
