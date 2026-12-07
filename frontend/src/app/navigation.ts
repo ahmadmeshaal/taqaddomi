@@ -8,7 +8,7 @@ type NavigationGroup = { id: MessageKey; items: readonly NavigationItem[] }
 export const navigation: readonly NavigationGroup[] = [
   { id: 'overview', items: [
     { id: 'dashboard', icon: LayoutDashboard, permissions: ['dashboard.view'] },
-    { id: 'analytics', icon: ChartNoAxesCombined, permissions: ['dashboard.analytics.view'] },
+    { id: 'analytics', icon: ChartNoAxesCombined, permissions: ['dashboard.view', 'dashboard.analytics.view'] },
   ] },
   { id: 'accounts', items: [
     { id: 'users', icon: Users, permissions: ['users.view'] },

@@ -1,13 +1,15 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import { sections } from '@/app/navigation'
 import { AdminLayout } from '@/layouts/AdminLayout'
-import { EmptyState, PageHeader } from '@/components/shared/admin-components'
+import { EmptyState, PageHeader, LoadingState } from '@/components/shared/admin-components'
 import { Card } from '@/components/ui/card'
 import { LockKeyhole, LayoutGrid } from 'lucide-react'
 import { useAdminAuth } from './context'
 import { usePreferences } from '@/providers/preferences-context'
 import { authMessages } from './messages'
 import { SecurityPage } from './SecurityPage'
+const DashboardPage = lazy(() => import('../dashboard/DashboardPage'))
 
 export function ProtectedAdmin() {
   const auth = useAdminAuth()
@@ -28,7 +30,8 @@ export function ProtectedAdmin() {
     identity={{ name: auth.admin.full_name, role: auth.admin.role === 'super_admin' ? m.superRole : m.adminRole }}
     onLogout={auth.logout}>
     {!allowed ? <EmptyState title={m.denied} description={m.deniedHelp} icon={<LockKeyhole />} />
-      : security ? <SecurityPage /> : <>
+      : security ? <SecurityPage /> : key === 'dashboard' || key === 'analytics' ?
+        <Suspense fallback={<LoadingState label={m.loading} />}><DashboardPage key={key} detailed={key === 'analytics'} /></Suspense> : <>
         <PageHeader title={t(section!.id)} description={section!.id === 'dashboard' ? t('dashboardIntro') : t('pendingPage')} />
         <Card className="dashboard-panel"><EmptyState title={m.pending} description={section!.id === 'dashboard' ? t('summaryDetail') : t('pendingPage')} icon={<LayoutGrid />} /></Card>
       </>}

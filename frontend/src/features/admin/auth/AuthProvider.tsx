@@ -5,20 +5,25 @@ import { adminLogin, getAdmin, verifyTwoFactor } from '../api/auth.Api'
 import { AuthContext } from './context'
 import type { AuthState } from './context'
 import type { Admin } from '../types/auth'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: {
+    retry: false, refetchOnWindowFocus: false, staleTime: 60_000, gcTime: 300_000,
+  } } }))
   const [state, setState] = useState<AuthState>('initializing')
   const [admin, setAdmin] = useState<Admin | null>(null)
   const [permissions, setPermissions] = useState<ReadonlySet<string>>(new Set())
   const [expiresAt, setExpiresAt] = useState<number | null>(null)
   const generation = useRef(0)
   const reset = useCallback((next: AuthState) => {
+    queryClient.clear()
     generation.current++
     setAdmin(null)
     setPermissions(new Set())
     setExpiresAt(null)
     setState(next)
-  }, [])
+  }, [queryClient])
   const restore = useCallback(async () => {
     reset('initializing')
     const current = generation.current
@@ -54,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('focus', check)
   }, [state, restore])
 
-  return <AuthContext.Provider value={{ state, admin, permissions, restore,
+  return <QueryClientProvider client={queryClient}><AuthContext.Provider value={{ state, admin, permissions, restore,
     login: async (email, password) => {
       const result = await adminLogin({ email, password })
       if (result.data?.two_factor_required !== true || result.data?.authenticated !== false) throw new Error('Two-factor verification required')
@@ -77,5 +82,5 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearAdminCsrf()
       reset('unauthenticated')
     },
-  }}>{children}</AuthContext.Provider>
+  }}>{children}</AuthContext.Provider></QueryClientProvider>
 }
