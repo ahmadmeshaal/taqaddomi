@@ -1,5 +1,26 @@
 # D01 — Realistic demo scenarios
 
+## D01.1 persistent setup checkpoint — 2026-12-07
+
+Read-only inspection verified MariaDB 10.4.32 at `127.0.0.1:3306`, explicitly selecting `taqaddomi_demo` and confirming `SELECT DATABASE()`. The schema already contains the legacy dataset below. There is no `.env.demo`, no Super Admin, and 63 legacy migrations are recorded (latest: `2026_12_04_000050_create_account_appeals_table`). No migrations, generation, account bootstrap, environment writes or external delivery were executed in D01.1. The normal development `.env`, database and administrator credentials were untouched; the XAMPP process was not stopped or changed.
+
+| Existing entity | Actual records |
+|---|---:|
+| Users / ordinary administrators / Super Admins | 100 / 3 / 0 |
+| Creator profiles / applications | 12 / 25 |
+| Categories / tags | 12 / 30 |
+| Trackers / entries | 200 / 2,000 |
+| Posts / comments / reactions | 300 / 800 / 1,500 |
+| User follows / conversations / messages | 350 / 60 / 500 |
+| Reports / moderation actions / appeals | 60 / 30 / 15 |
+| Books / products / versions / purchases | 20 / 25 / 40 / 100 |
+| Subscriptions / AI usage logs | 40 / 500 |
+| Notifications / reminders | 400 / 120 |
+
+These are **existing legacy counts, not new Standard generation results**. Generation duration is not applicable; all Standard generation scenarios were skipped because existing data triggers the duplicate/partial-dataset guard. Live authenticated APIs and frontend/screenshots remain blocked by the absent demo environment and trusted login. No tests were repeated.
+
+**Explicit replacement authorization is required before proceeding.** Proposed scope: create a private backup of this schema, preserve its existing private media, replace only `taqaddomi_demo`, apply existing migrations with verified demo configuration, then pause for owner-run trusted password/TOTP bootstrap before generating Standard. Do not execute this plan until the owner explicitly authorizes destructive replacement. Development and other schemas are excluded. The exact non-destructive setup/bootstrap/start commands below remain the continuation procedure after that boundary is resolved.
+
 Base: verified clean local/remote F10 `4c50534110bc259f13a4ed2b9204bbe77328b228`. Branch: `feature/D01-realistic-demo-data`. Extends existing factories and modular demo seeders; no frontend data, API contracts, business rules or migrations change.
 
 ## Safe setup

@@ -427,6 +427,10 @@ All writes obtain fresh single-use proof and idempotency keys. AI updates freeze
 
 ## Historical branch notes
 
+## D01.1 — Persistent demo setup awaiting replacement authorization
+
+At verified D01 `4a52435ab6232420cbcb0613f78dee0cee6adaa7`, read-only metadata/count queries confirmed the existing `taqaddomi_demo` on local MariaDB 10.4.32 port 3306. It contains 100 users, three ordinary admins and no Super Admin, 200 trackers, 2,000 entries, 300 posts, 100 purchases and 63 legacy migrations. Complete existing counts and continuation instructions are recorded in the [demo guide](docs/demo/01-realistic-demo-data.md). No `.env.demo` exists. No records, migrations, credentials, configuration or server processes were changed; no Standard/Large generation, live authenticated/browser verification or test reruns occurred. Existing demo data cannot be appended by the guarded generator. Per the explicit D01.1 instruction, destructive replacement requires separate owner authorization; proposed backup/replace scope is only `taqaddomi_demo`. F11 remains unstarted.
+
 ## D01 — Realistic demo data and scenarios
 
 Verified clean F10 local/remote checkpoint `4c50534110bc259f13a4ed2b9204bbe77328b228`. Extended existing modular seeders with Small/Standard/Large (50/500/2,000 users), bilingual personas and related learning/social narratives, six-month registration/activity dates, current report/appeal assignments and issuer authority, private message participant reports, exact content restrictions, frozen subscription terms, edition checksums, and terminal historical broadcasts/receipts/settings history. Added guarded `demo:generate` with explicit demo environment/actual database validation, check-target mode, seed/profile/reference controls, duplicate refusal, no-reset behavior and actual count summary. The private environment template and trusted bootstrap workflow preserve development configuration/accounts; side effects are blocked during generation. No production domain logic, schema, dependency or frontend changes.
