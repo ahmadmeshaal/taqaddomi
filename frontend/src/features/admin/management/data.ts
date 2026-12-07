@@ -22,11 +22,12 @@ export function statusTone(status: string | undefined): 'neutral' | 'success' | 
   return 'neutral'
 }
 
-export function useManagementQuery<T>(path: string, params: Params = {}, enabled = true) {
+export function useManagementQuery<T>(path: string, params: Params = {}, enabled = true, fresh = false) {
   const { admin, permissions, state } = useAdminAuth()
   return useQuery({
     queryKey: ['management', admin?.id, [...permissions].sort().join('|'), path, params],
     enabled: enabled && state === 'authenticated',
+    refetchOnMount: fresh ? 'always' : undefined,
     queryFn: async ({ signal }) => (await api.get<{ success: boolean; data: T }>(path, { params, signal })).data.data,
   })
 }

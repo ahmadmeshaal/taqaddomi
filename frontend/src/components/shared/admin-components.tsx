@@ -49,13 +49,14 @@ export function ErrorState({ message, retryLabel, retry }: { message: string; re
   </div>
 }
 
-export function ConfirmationDialog({ open, onOpenChange, title, description, cancel, confirm, onConfirm, busy = false }: {
+export function ConfirmationDialog({ open, onOpenChange, title, description, cancel, confirm, onConfirm, busy = false, children }: {
   open: boolean; onOpenChange: (open: boolean) => void; title: string; description: string; cancel: string;
-  confirm: string; onConfirm: () => void; busy?: boolean
+  confirm: string; onConfirm: () => void; busy?: boolean; children?: ReactNode
 }) {
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent showCloseButton={false}>
       <DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription>
+      {children}
       <DialogFooter>
         <DialogClose render={<Button variant="outline" disabled={busy} />}>{cancel}</DialogClose>
         <Button disabled={busy} onClick={onConfirm}>{confirm}</Button>

@@ -12,7 +12,7 @@ F04 extends the existing cookie-authenticated shell, bilingual themes and shared
 - `http://localhost:5173/admin/administrators/{id}`: profile, enrollment/security aggregates, authorized activity history and session inspection/revocation.
 - `http://localhost:5173/admin/enrollment`: public invitation validation, password setup, manual authenticator enrollment, confirmation and one-time recovery-code disclosure.
 
-Replace `{id}` with a real authorized account ID. Start services using the [foundation guide](01-foundation-layout.md). The [F03 development migration prerequisite](03-dashboard-analytics.md#development-database-prerequisite) still applies: eight existing migrations await authorized deployment. F04 did not change the development schema or real administrator credentials. Live authenticated mutation verification remains outstanding.
+Replace `{id}` with a real authorized account ID. Start services using the [foundation guide](01-foundation-layout.md). F05 verified that the user applied all eight previously outstanding feature migrations: current read-only status reports no pending migrations. The [F03 prerequisite](03-dashboard-analytics.md#development-database-prerequisite) is resolved locally. F04/F05 did not modify real administrator credentials. Live authenticated mutation verification remains outstanding.
 
 ## Connected API contracts
 
