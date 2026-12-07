@@ -9,6 +9,9 @@
 .env
 .env.backup
 .env.production
+.env.demo
+!.env.demo.example
+/storage/d01-mariadb/
 .phpactor.json
 .phpunit.result.cache
 Homestead.json

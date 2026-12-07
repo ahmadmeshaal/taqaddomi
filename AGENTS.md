@@ -111,6 +111,8 @@ Run MariaDB-specific tests whenever new behavior depends on database locks, tran
 
 ## 6. Database safety
 
+- D01 demo generation uses `demo:generate` only with uncached `APP_ENV=demo`, explicit `taqaddomi_demo` confirmation and a dedicated demo DB account. Never reset an existing demo database or reuse development credentials. Keep `.env.demo` private; use the documented trusted Super Admin bootstrap and never enqueue historical broadcasts. See `docs/demo/01-realistic-demo-data.md`.
+
 - MySQL/MariaDB remains the normal application database.
 - Never perform destructive testing against development or production databases.
 - Verify the effective testing database before executing destructive test setup.

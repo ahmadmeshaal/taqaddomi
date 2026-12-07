@@ -1,5 +1,7 @@
 # Factories, core defaults and the dashboard dataset
 
+> Historical Prompt 08 record. D01 supersedes demo profiles, environment guards and setup commands: follow [Realistic demo data](../demo/01-realistic-demo-data.md). The legacy standing dataset must not be reset automatically; the new command refuses existing users. Counts below describe the earlier run, not the D01 profiles.
+
 The standard dataset is available in the separate local MariaDB schema `taqaddomi_demo`. The existing `taqaddomi` connection remains the default. The standard run used seed 1708 and reference time 2026-12-05 12:00 UTC. The small run used a separate disposable database.
 
 ## Running core or demo data

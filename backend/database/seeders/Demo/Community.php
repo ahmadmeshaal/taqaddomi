@@ -52,11 +52,12 @@ final class Community
         for ($i = 0; $i < $d->count('posts'); $i++) {
             $entry = $entries->get($i);
             $author = $entry?->tracker->user_id ?? $users[$i % $count]->id;
+            $topic = $entry?->tracker->title ?? Persona::topic(($author - $d->users->first()->id) % 8)[1];
             $status = match ($i % 12) {
                 10 => 'unpublished', 11 => 'removed', default => 'published'
             };
             $post = Post::factory()->create(['user_id' => $author, 'entry_id' => $entry?->id, 'status' => $status,
-                'content' => $i % 2 ? 'جربت اليوم طريقة جديدة للمراجعة.' : 'Finished a practice exercise and shared my notes.',
+                'content' => $i % 2 ? 'خطوة جديدة في «'.$topic.'»: جربت أسلوباً أبسط وسأراجع النتيجة في الجلسة القادمة.' : 'Working on '.$topic.'. Session '.($i + 1).': a small improvement, one challenge and a question for the next practice.',
                 'published_at' => $status !== 'unpublished' ? $d->ago(16) : null] + $d->stamp(16));
             if (! $entry && $i % 3 === 0) {
                 $post->attachments()->forceCreate(['post_id' => $post->id, 'media_asset_id' => $i % 2 ? $d->images[$author] : null,
@@ -71,7 +72,7 @@ final class Community
             $post = $d->posts[$i % $d->posts->count()];
             $parent = $i % 3 ? null : ($roots[$post->id] ?? null);
             $comment = Comment::factory()->create(['user_id' => $users[$i % $count]->id, 'post_id' => $post->id,
-                'parent_id' => $parent, 'content' => $i % 2 ? 'ملاحظة مفيدة، شكراً.' : 'Which exercise would you try next?',
+                'parent_id' => $parent, 'content' => $i % 2 ? 'أعجبتني فكرة الخطوة الصغيرة. هل ساعدك تدوين الملاحظات على الاستمرار؟' : 'On your practice update #'.($i + 1).': which part was hardest, and would a shorter exercise help next time?',
                 'deleted_at' => $i % 19 === 0 ? $d->ago(5) : null] + $d->stamp($parent ? 9 : 11));
             if (! $parent && ! $comment->deleted_at) {
                 $roots[$post->id] = $comment->id;

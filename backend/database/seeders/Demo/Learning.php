@@ -17,17 +17,19 @@ final class Learning
     public function populate(Dataset $d): void
     {
         $d->trackers = collect();
-        $categories = Category::active()->whereIn('slug', ['programming', 'reading'])->orderBy('slug')->get();
+        $categories = Category::active()->get()->keyBy('slug');
         $tags = Tag::active()->whereIn('slug', ['laravel', 'reading'])->orderBy('slug')->get();
         for ($i = 0; $i < $d->count('trackers'); $i++) {
             $owner = $d->publicUsers[$i % $d->publicUsers->count()];
+            $topic = Persona::topic(($owner->id - $d->users->first()->id) % 8);
             $habit = $i % 5 >= 3;
             $finished = $i % 20 >= 16;
             $archived = $i % 10 === 9;
-            $age = 80 - $i % 16;
-            $tracker = Tracker::factory()->create(['user_id' => $owner->id, 'category_id' => $i % 9 ? $categories->get($i % 2)?->id : null,
+            $age = min(150 - $i % 60, (int) $owner->created_at->diffInDays($d->reference) - 5);
+            $tracker = Tracker::factory()->create(['user_id' => $owner->id, 'category_id' => ($categories->get($topic[0]) ?? $categories->get('reading'))?->id,
                 'cover_media_id' => $d->images[$owner->id], 'type' => $habit ? 'habit' : 'journey',
-                'title' => ['Learning Laravel', 'رحلتي في القراءة', 'Building a portfolio', 'Daily coding practice', 'Read every day'][$i % 5],
+                'title' => $habit ? ($i % 2 ? $topic[4] : $topic[3]) : $topic[$i % 2 ? 2 : 1],
+                'description' => $topic[3].'. '.$topic[4].'. A fictional practice journal with rest days and review sessions.',
                 'start_date' => $d->ago($age), 'timezone' => $i % 2 ? 'Asia/Amman' : 'UTC',
                 'visibility' => $i % 4 ? 'shared' : 'private', 'status' => $finished ? 'completed' : 'active',
                 'completed_at' => $finished ? $d->ago(6) : null, 'completed_on' => $finished ? $d->ago(6) : null,
@@ -74,7 +76,7 @@ final class Learning
         for ($i = 0; $i < $d->count('entries'); $i++) {
             $t = $pool[$i % $pool->count()];
             $round = intdiv($i, $pool->count());
-            $days = $i % 5 === 0 ? 21 + $round % 35 : ($i + $round) % 56;
+            $days = $i % 5 === 0 ? 21 + $round % 100 : ($i + $round) % 135;
             if ($t->id === $pool->first()->id) {
                 $days = $round % 12;
             }
@@ -84,14 +86,21 @@ final class Learning
             if ($t->archived_at || $t->completed_at) {
                 $days = max(8, $days);
             }
-            $days = min(62, $days);
+            $days = min((int) $t->created_at->diffInDays($d->reference) - 2, $days);
+            if ($t->id === $pool->first()->id && $days >= 75 && $days <= 78) {
+                $days = 74;
+            }
             $logged = $d->ago($days);
             $backdated = $i % 7 === 0;
             $rows[] = ['tracker_id' => $t->id, 'activity_date' => $logged->subDays($backdated ? 1 : 0)->toDateString(),
                 'original_local_date' => $logged->toDateString(), 'activity_timezone' => $t->timezone,
                 'streak_eligible' => ! $backdated, 'visibility' => $t->visibility === 'shared' && $i % 6 ? 'shared' : 'private',
                 'duration_minutes' => $i % 4 ? 15 + $i % 60 : null, 'title' => $i % 3 ? null : 'Practice notes',
-                'content' => $i % 2 ? 'راجعت ملاحظاتي وطبقت مثالاً جديداً.' : 'Practised the next exercise and compared the result.'] + $d->stamp($days);
+                'content' => ($i % 2 ? 'راجعت خطوة اليوم في «'.$t->title.'» وحددت تجربة الغد.' : 'Session '.($round + 1).' for '.$t->title.': compared the result, noted a challenge and planned the next exercise.')] + $d->stamp($days);
+            if (count($rows) >= 500) {
+                $d->insert('entries', $rows);
+                $rows = [];
+            }
         }
         $d->insert('entries', $rows);
         foreach (Entry::with('tracker')->orderBy('id')->limit(12)->get() as $i => $entry) {
@@ -123,6 +132,7 @@ final class Learning
                     'generated_at' => $status === 'completed' ? $d->ago($days) : null, 'error_code' => $status === 'failed' ? 'demo_timeout' : null] + $d->stamp($days));
             }
             AiUsageLog::factory()->create(['user_id' => $t->user_id, 'feature_type' => $type, 'status' => $status,
+                'request_id' => fake()->uuid(), 'provider' => 'synthetic', 'error_code' => $status === 'failed' ? 'timeout' : null,
                 'model' => 'fixture-only', 'input_tokens' => $status === 'completed' ? 125 : null,
                 'output_tokens' => $status === 'completed' ? 42 : null, 'duration_ms' => $status === 'completed' ? 240 + $i : null,
                 'estimated_cost' => $i % 5 === 0 ? '0.001235' : null, 'cost_currency' => $i % 5 === 0 ? 'USD' : null] + $d->stamp($days));

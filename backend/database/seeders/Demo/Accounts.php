@@ -17,7 +17,7 @@ final class Accounts
         $d->admins = collect();
         $n = $d->count('users');
         $super = Admin::superAdmins()->active()->whereHas('twoFactor', fn ($q) => $q->whereNotNull('confirmed_at'))->exists();
-        $categories = Category::active()->whereIn('slug', ['programming', 'reading'])->pluck('id');
+        $categories = Category::active()->pluck('id', 'slug');
         for ($i = 0; $i < $n; $i++) {
             $percent = 100 * $i / $n;
             $minor = $percent >= 65 && $percent < 75;
@@ -25,14 +25,16 @@ final class Accounts
             $status = match (true) {
                 $percent >= 97 => 'pending_deletion',
                 $percent >= 93 => 'deactivated',
-                $percent >= 90 && $super => 'banned',
-                $percent >= 82 && $percent < 90 => 'suspended',
+                $percent >= 92 && $percent < 93 && $super => 'banned',
+                $percent >= 82 && $percent < 86 => 'suspended',
                 default => 'active',
             };
-            $age = $i === $n - 1 ? 0 : ($percent >= 75 ? 2 + $i % 40 : 90 + $i % 70);
+            $age = $i === $n - 1 ? 0 : ($percent >= 75 ? 2 + $i % 40 : 90 + $i % 90);
             $joined = $d->ago($age);
             $public = $percent < 60 && $verified && ! $minor;
             $user = User::factory()->create([
+                'full_name' => ['ليان', 'Omar', 'سلمى', 'Rami', 'نور', 'Maya', 'كريم', 'Dana'][$i % 8].' '.['Haddad', 'Mansour', 'النجار', 'عابد'][$i % 4].' '.($i + 1),
+                'bio' => ['أتعلم البرمجة وأوثق مشاريعي الصغيرة.', 'University student balancing study and daily reading.', 'أطور لياقتي بخطوات ثابتة.', 'An artist building a daily drawing habit.', 'أقلل استخدام الهاتف وأحسن نومي.', 'Learning English through short daily exercises.', 'أبني معرض أعمالي المهنية.', 'Creating practical guides from my learning notes.'][$i % 8],
                 'username' => sprintf('demo_%04d', $i + 1), 'email' => sprintf('learner%04d@example.test', $i + 1),
                 'date_of_birth' => $d->reference->subYears($minor ? 16 : 22 + $i % 17),
                 'email_verified_at' => $verified ? $joined : null, 'account_status' => $status,
@@ -50,7 +52,7 @@ final class Accounts
                 UserIdentity::forceCreate(['user_id' => $user->id, 'provider' => 'google',
                     'provider_user_id' => 'fictional-google-'.$i, 'provider_email' => $user->email] + $d->stamp($age));
             }
-            $user->interests()->attach($categories->all(), $d->stamp($age));
+            $user->interests()->attach([$categories[Persona::topic($i)[0]], $categories['habits']], $d->stamp($age));
             $d->users->push($user);
         }
         $d->publicUsers = $d->users->where('account_visibility', 'public')->values();
