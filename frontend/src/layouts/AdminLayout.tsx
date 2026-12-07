@@ -98,7 +98,7 @@ export function AdminLayout({
                   <NavLink
                     key={id}
                     end
-                    to={`${base}/${id}`}
+                    to={`${base}/${id === 'appeals' && base === '/admin' ? 'account-appeals' : id}`}
                     title={t(id)}
                     aria-label={t(id)}
                     onClick={() => setDrawer(false)}

@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F06-admin-progress-content`
-**Base Branch:** `feature/F05-admin-categories-tags`
+**Current Branch:** `feature/F07-admin-moderation-appeals`
+**Base Branch:** `feature/F06-admin-progress-content`
 
 ---
 
@@ -359,6 +359,7 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 | F04.2 | Tested | Shared faceted status, contextual Add Filter, editable chips, accessible registration calendar, separate sort controls and styled footer Select. |
 | F05 | Tested | Categories/tags list/statistics/detail/create/edit/lifecycle, fourteen API connections, restricted icon picker and stable slugs using F04.2 controls. |
 | F06 | Tested | Trackers/entries/posts/comments lists and authorized detail tabs, thirty-two API connections, exact report inspection and guarded restriction/restoration using F04.2 controls. |
+| F07 | Tested | Reports/review queues/exact evidence, centralized exact-action reversals and account appeals/decisions, thirty-one existing API connections using F04.2 controls. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
@@ -397,6 +398,14 @@ Production build/TypeScript and focused lint passed. **15 focused Edge browser c
 Verified clean F05 checkpoint and remote ancestry at `4b60ce7d090e088c26e15ab33e0bbc6bc5016511`. Implemented four list/detail modules with 32 existing API connections, supported numeric/filter/date/sort/pagination controls, safe histories/media/reactions and exact-action restriction/restoration. Inspected evidence stays in cancellable component state; only allowlisted list metadata is cached. Current exact-report assignment, minor/private/source/parent boundaries, tombstones and issuer/proof rules remain server-authorized. No backend implementation, permission catalog, dependency or migration changed. Shared confirmation errors now remain inside the modal's accessible tree.
 
 **32 distinct F06 Edge browser cases passed plus one directly affected existing account validation case. Actual isolated SQLite: 21 passed, 330 assertions, zero failed/skipped**, covering existing tracking/social APIs and privacy. Production build/TypeScript, focused lint, documentation/Postman and whitespace checks passed. Captured and inspected all four modules on desktop/light and Arabic/mobile/dark. Full regression and MariaDB concurrency reruns were not performed; browser mutations use mocked contract fixtures rather than live operations. No development data/credentials were modified. F05's no-pending-migrations status is retained. Existing bundle-size advisory and future protected delivery/feed/report UI limitations remain. See the [F06 guide](docs/frontend/admin/06-progress-content-management.md). F07 has not started.
+
+## Frontend F07 — Reports, moderation actions and account appeals
+
+Verified clean F06 checkpoint and remote ancestry at `c9aff1f09e9bedff895148a74929e9a25c62b73f`. Implemented list/detail workspaces for reports, moderation actions and account appeals with all 31 existing endpoints, modern shared filters/footers, authorized queue views, explicit exact-target evidence, linked action/history panels, assignment/priority and confirmed lifecycle/domain actions. The canonical appeal route is `/admin/account-appeals`; existing `/admin/appeals` links redirect. Report/action ordering remains fixed by the backend; appeal queue sorting reflects its ascending default. No backend implementation, permission catalog, dependency or migration changes were made.
+
+Inspection stays in cancellable component state with explicit field projections and no shared evidence cache/browser persistence. Reassignment/closure/mutations/session or permission changes and focus/visible 30-second revalidation discard inspected evidence; no realtime push is claimed. Alternate reversal report context is checked against the exact target/current reviewer. Permanent approvals, bans, reopen and higher-authority reversals obtain fresh proof per attempt. Receipt keys, CSRF and duplicate-submit guards remain intact; approval/reversal never claims to remove unrelated restrictions or recreate sessions.
+
+**37 distinct F07 Edge browser cases passed across focused runs, plus one directly affected existing account suspension/proof case. Actual isolated SQLite: 30 passed, 570 assertions, zero failed/skipped**, covering existing report and appeal APIs/security. Production build/TypeScript and focused lint passed. Initial test-helper issues and an entry permission pluralization defect were corrected and specifically rechecked; sandboxed Windows runner teardown required normal test-process permissions. Desktop/light and Arabic/mobile/dark captures cover all three modules. Full regression and MariaDB concurrency checks were not repeated; browser transport is mocked from current contracts, and live authenticated mutations remain unverified. No development data/credentials were changed; the no-pending-migrations checkpoint remains valid. Existing chunk-size advisory and metadata-only message/commercial evidence limitations remain. See the [F07 guide](docs/frontend/admin/07-moderation-appeals-management.md). F08 has not started.
 
 ## Historical branch notes
 

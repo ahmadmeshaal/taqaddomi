@@ -15,6 +15,8 @@ const AccountDetailPage = lazy(() => import('../management/AccountDetailPage'))
 const TaxonomyPage = lazy(() => import('../taxonomy/TaxonomyPage'))
 const ContentPage = lazy(() => import('../content/ContentPage'))
 const ContentDetail = lazy(() => import('../content/ContentDetail'))
+const ReviewPage = lazy(() => import('../review/ReviewPage'))
+const ReviewDetail = lazy(() => import('../review/ReviewDetail'))
 
 export function ProtectedAdmin() {
   const auth = useAdminAuth()
@@ -27,7 +29,10 @@ export function ProtectedAdmin() {
   const key = pathname.slice('/admin/'.length)
   const accountRoute = /^(users|administrators)(?:\/([1-9][0-9]{0,17}))?$/.exec(key)
   const contentRoute = /^(trackers|entries|posts|comments)(?:\/([1-9][0-9]*))?$/.exec(key)
-  const section = sections.find((item) => item.id === (accountRoute?.[1] ?? contentRoute?.[1] ?? key))
+  const reviewRoute = /^(reports|moderation-actions|account-appeals|appeals)(?:\/([1-9][0-9]{0,17}))?$/.exec(key)
+  const reviewKind = reviewRoute?.[1] === 'account-appeals' ? 'appeals' : reviewRoute?.[1]
+  if (reviewRoute?.[1] === 'appeals') return <Navigate to={'/admin/account-appeals' + (reviewRoute[2] ? '/' + reviewRoute[2] : '')} replace />
+  const section = sections.find((item) => item.id === (accountRoute?.[1] ?? contentRoute?.[1] ?? reviewKind ?? key))
   const security = key === 'account-security'
   const allowed = security
     ? auth.permissions.has('auth.sessions.view') || auth.permissions.has('auth.2fa.status')
@@ -45,6 +50,9 @@ export function ProtectedAdmin() {
       : contentRoute ? <Suspense fallback={<LoadingState label={m.loading} />}>{contentRoute[2]
         ? <ContentDetail key={pathname + search} kind={contentRoute[1] as 'trackers' | 'entries' | 'posts' | 'comments'} id={contentRoute[2]} />
         : <ContentPage key={key} kind={contentRoute[1] as 'trackers' | 'entries' | 'posts' | 'comments'} />}</Suspense>
+      : reviewRoute ? <Suspense fallback={<LoadingState label={m.loading} />}>{reviewRoute[2]
+        ? <ReviewDetail key={pathname} kind={reviewKind as 'reports' | 'appeals' | 'moderation-actions'} id={reviewRoute[2]} />
+        : <ReviewPage key={reviewKind} kind={reviewKind as 'reports' | 'appeals' | 'moderation-actions'} />}</Suspense>
       : key === 'categories' || key === 'tags' ? <Suspense fallback={<LoadingState label={m.loading} />}><TaxonomyPage key={key} kind={key} /></Suspense>
       : key === 'dashboard' || key === 'analytics' ?
         <Suspense fallback={<LoadingState label={m.loading} />}><DashboardPage key={key} detailed={key === 'analytics'} /></Suspense> : <>
