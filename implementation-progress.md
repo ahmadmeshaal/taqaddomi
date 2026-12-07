@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-07
-**Current Branch:** `feature/F08-admin-creators-marketplace`
-**Base Branch:** `feature/F07-admin-moderation-appeals`
+**Current Branch:** `feature/F09-admin-subscriptions-ai`
+**Base Branch:** `feature/F08-admin-creators-marketplace`
 
 ---
 
@@ -361,6 +361,7 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 | F06 | Tested | Trackers/entries/posts/comments lists and authorized detail tabs, thirty-two API connections, exact report inspection and guarded restriction/restoration using F04.2 controls. |
 | F07 | Tested | Reports/review queues/exact evidence, centralized exact-action reversals and account appeals/decisions, thirty-one existing API connections using F04.2 controls. |
 | F08 | Tested | Creator applications/profiles, books, product-scoped editions/review and demo purchases; thirty-seven existing API connections with exact chapter authorization and decimal-safe display. |
+| F09 | Tested | Plans/frozen demo subscriptions/user entitlement resolution and safe AI analytics/configuration/quota observations; twenty-seven existing API connections. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
@@ -415,6 +416,14 @@ Verified clean F07 checkpoint and remote ancestry at `9eb4b00f7e3811260b918eaa2c
 Private experience/snapshots and explicitly requested exact-version chapter text stay in cancellable component state with field allowlists, no browser/shared evidence cache and existing focus/visible 30-second revalidation. Product DTOs omit linked-book IDs and creator DTOs omit underlying account-status strings; neither is fabricated. Known book/version contexts are checked by Laravel. Sensitive restore/revoke obtains fresh single-use proof per attempt; exact actions, idempotency, CSRF and duplicate prevention remain intact. Purchase-time prices and backend currency/demo groups retain decimal strings without floating aggregation. No backend, permission catalog, dependency, migration, development-data or credential changes were made.
 
 **40 distinct F08 Edge browser cases passed across focused runs. Actual isolated SQLite: 26 passed, 521 assertions, zero failed/skipped**, exercising existing CreatorManagementTest and MarketplaceManagementTest contracts/security. Helper navigation/timing/text assumptions were corrected and rechecked; a TypeScript authorization-narrowing error was fixed. Production build/TypeScript, focused lint, documentation/Postman JSON and whitespace checks passed. All six sections were inspected/captured on desktop/light and Arabic/mobile/dark. Browser mutations are mocked, live authenticated integration remains unverified, and full backend/MariaDB concurrency regression was deferred for unchanged services. The existing bundle advisory, explicit known-book-ID navigation, next-revalidation external ownership detection and future secure PDF/media/payment integrations remain limitations. F05's no-pending-migrations checkpoint remains valid. See the [F08 guide](docs/frontend/admin/08-creators-marketplace-management.md). F09 has not started.
+
+## Frontend F09 — Plans, subscriptions and AI
+
+Verified clean F08 checkpoint and remote ancestry at `6256f68b9479566e61743a58fe7c23934d3b8929`. Implemented all 27 existing API connections: plan configuration/statistics/lifecycle with exact six-key features and protected Free fallback; demo subscription grant/cancel/extension/history with immutable terms and distinct stored/time/effective states; explicit authorized user-details entitlement resolution; safe AI overview/trends/usage/detail/errors, feature/provider/global controls and exact user quota observations. F04.2 controls, charts, session/CSRF and confirmation/proof components are reused. No backend contract, permission catalog, dependency or migration changed.
+
+All writes obtain fresh single-use proof and idempotency keys. AI updates freeze actual shared expected revisions; conflicts never silently rebase/retry. Models come only from the authorized deployment catalog, nullable settings remain explicit, and execution caps preserve backend bounds. Provider metadata is unverified, Journey to Book stays unavailable and enforceable remaining quota stays unknown. Decimal plan prices and six-place estimated costs are not converted to floating money or combined across currencies/synthetic groups. Safe projections exclude raw prompts/responses, private source content, secrets and internal errors. No development data, credentials or settings were mutated.
+
+**32 distinct F09 Edge browser cases passed across focused runs plus one directly affected existing user-list/detail case. Actual isolated SQLite: 34 passed, 677 assertions, zero failed/skipped**, covering PlansSubscriptionsTest and AiManagementTest. Build/TypeScript, focused lint, documentation/Postman JSON and whitespace checks passed; eight final desktop/light and Arabic/mobile/dark captures were inspected. The initial chart locator matched visible/accessible captions; a named-figure assertion passed on recheck. Browser mutations use synthetic contract fixtures; authenticated live integration remains unverified. Full backend/MariaDB contention regression was deferred for unchanged services. Existing chunk-size advisory, future AI execution/accounting/provider verification and real billing limits remain. F05's no-pending-migrations checkpoint is retained. See the [F09 guide](docs/frontend/admin/09-subscriptions-ai-management.md). F10 has not started.
 
 ## Historical branch notes
 
