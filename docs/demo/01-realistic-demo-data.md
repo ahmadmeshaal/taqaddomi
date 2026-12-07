@@ -1,5 +1,34 @@
 # D01 — Realistic demo scenarios
 
+## D01.1 persistent Standard ready — 2026-12-07
+
+The schema-scoped GRANT succeeded on retry; no server repair or XAMPP restart was performed. The already-empty authorized replacement schema was not dropped again. The original private backup/restore verification below remains intact. All **74 existing migrations applied successfully** through the restricted demo account.
+
+The owner explicitly authorized a secure local identity transfer. Development access used a **read-only SQL transaction**. Name, username, email and the exact password hash were preserved; the existing confirmed TOTP secret was decrypted only in process memory and re-encrypted/round-trip verified under the independent demo application key. No authentication secrets were displayed or written to logs/committed files. Sessions, tokens, reauthentication proofs and historical security records were not copied. The demo has its own auth version, replay counter and ten newly generated recovery hashes; their clear codes were discarded. Development recovery codes do not apply to demo. After ordinary password/TOTP login, regenerate/save demo recovery codes through `/admin/account-security`. The transfer helper was removed.
+
+**Standard generation succeeded in 36.661 seconds**, seed 1708, reference 2026-12-07. All configured targets were met; no Standard stage was skipped and Large was not executed. Actual persistent totals match the Standard column in the table below: 500 users, one Super Admin plus five reviewers, 1,200 trackers, 18,000 entries, 4,000 posts, 12,000 comments, 25,000 reactions, 8,000 user follows, 1,500 tracker follows, 1,000 saved posts, 15 blocks, 300 conversations, 5,000 messages, 60 creator applications, 30 creators, 60 books/180 chapters, 100 products/150 versions, 450 demo purchases, 80 subscriptions, 3,000 synthetic AI logs/300 insights, 150 reports/80 actions/25 appeals, 8,000 notifications, 300 reminders, 500 simulated security events, 400 audits, 12 categories/30 tags and three terminal broadcasts/306 receipts.
+
+Persistent-data verification passed **20 SQL invariants**, all **80 subscription snapshots** and all **600 private media size/checksums**, with foreign keys/unique constraints active. Before live endpoint checks, sessions/tokens/jobs were all empty. There is exactly one Super Admin in each database. Read-only comparisons confirmed unchanged identity/password hash, different TOTP ciphertext and independent recovery hashes. Development `.env` and backup hashes remain unchanged. Existing media was retained; new demo media/cache/logs live under `backend/storage/demo`, now explicitly ignored by Git. The generation log and aggregate verification JSON are private in that directory.
+
+Separate backend/frontend instances were started at ports **8001/5176**. Live health returned 200; CSRF returned 200 without exposing its value; protected identity/users returned 401, preserving mandatory authentication. CORS allowed exactly `http://127.0.0.1:5176`, and the served frontend API client targets the demo backend. Browser HTML for `/admin/login` returned 200. No authenticated API or dashboard screenshot is claimed: the password plaintext was never read and no session was fabricated or reused. Sign in normally with the same email/password/authenticator to complete browser verification. No external services, real purchases, isolated-test reruns or F11 work occurred.
+
+If these instances are no longer running, open a backend terminal and use:
+
+```powershell
+$env:APP_CONFIG_CACHE = 'storage/demo/framework/cache/config.php'
+$env:LARAVEL_STORAGE_PATH = 'C:\Users\Orange\Projects\taqaddomi\backend\storage\demo'
+rtk proxy php artisan serve --env=demo --host=127.0.0.1 --port=8001
+```
+
+In a frontend terminal:
+
+```powershell
+$env:VITE_ADMIN_API_URL = 'http://127.0.0.1:8001/api/v1/admin'
+rtk proxy npm run dev -- --host 127.0.0.1 --port 5176 --strictPort --bypass-lock
+```
+
+Use a separate browser profile at `http://127.0.0.1:5176/admin/login`; dashboard is `/admin/dashboard`. Users, trackers, posts, reports, marketplace products, subscriptions and AI are at `/admin/users`, `/admin/trackers`, `/admin/posts`, `/admin/reports`, `/admin/marketplace/products`, `/admin/subscriptions`, `/admin/ai`. Do not rerun generation or bootstrap; the database is populated and the transferred identity is ready. Ordinary demo login/session activity after this checkpoint is local, independent state, not copied development history.
+
 ## D01.1 authorized replacement checkpoint — 2026-12-07
 
 The owner explicitly authorized private backup and replacement of only `taqaddomi_demo`. The connection was reverified as `127.0.0.1:3306/taqaddomi_demo`, MariaDB 10.4.32. A consistent dump was saved privately at `backend/storage/app/private/demo-backups/20261207-d01-1/taqaddomi_demo.sql` (1,314,436 bytes, SHA-256 `51a2ff079a641cc435d5c32d7e0edca4f40278427ced4107ada00092866d9611`). Restore verification on a separate temporary MariaDB process at port 13317 matched all 57 original table row counts and content checksums. The private verification manifest is beside the dump. The temporary process was shut down; the XAMPP process was not restarted or stopped. Existing private media was retained.
