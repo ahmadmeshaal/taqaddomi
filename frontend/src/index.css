@@ -144,6 +144,9 @@ body {
 
 :root {
   --app-font: 'Inter Variable', sans-serif;
+  --chart-progress: #367619;
+  --chart-secondary: #2468b2;
+  --chart-tertiary: #996116;
   --background: #f5f7f4;
   --foreground: #161e19;
   --card: #fff;
@@ -175,6 +178,9 @@ body {
 html[lang="ar"] { --app-font: 'Tajawal', sans-serif; }
 
 :root.dark {
+  --chart-progress: #8bd957;
+  --chart-secondary: #84baff;
+  --chart-tertiary: #edbd6c;
   --background: #101712;
   --foreground: #f1f6ed;
   --card: #19241c;
@@ -263,6 +269,8 @@ body { margin: 0; font-family: var(--app-font); background: var(--background); }
 .status-success { background: var(--success-surface); color: var(--success-text); }
 .status-warning { background: var(--warning-surface); color: var(--warning-text); }
 .status-error { background: var(--error-surface); color: var(--error-text); }
+.dashboard-select { min-height: 2.25rem; max-width: 100%; border: 1px solid var(--input); border-radius: .5rem; padding: .4rem .75rem; background: var(--card); color: var(--foreground); font-size: .85rem; }
+.chart-state { display: grid; place-items: center; min-height: 8rem; font-size: .85rem; color: var(--muted-foreground); }
 [data-slot="button"].underline-offset-4 { color: var(--success-text); }
 [data-slot="dropdown-menu-radio-item"] { padding-inline: .4rem 2rem; }
 [data-slot="dropdown-menu-radio-item-indicator"] { inset-inline: auto .5rem; }

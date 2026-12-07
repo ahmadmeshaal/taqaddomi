@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
-**Last Updated:** 2026-12-06
-**Current Branch:** `feature/F02-admin-authentication`
-**Base Branch:** `feature/F01-admin-frontend-foundation`
+**Last Updated:** 2026-12-07
+**Current Branch:** `feature/F03-admin-dashboard-analytics`
+**Base Branch:** `feature/F02-admin-authentication`
 
 ---
 
@@ -353,11 +353,15 @@ SQLite targeted verification passed 52 tests with 1,067 assertions and one InnoD
 |---|---|---|
 | F01 | Tested | Responsive admin shell, permission-aware navigation metadata, bilingual themes, shared UI and the cookie/CSRF client foundation. TypeScript/Vite build and four Edge smoke tests passed. |
 | F02 | Implemented | Real cookie API integration for login, TOTP/recovery verification, identity, permissions, logout, sessions and fresh confirmation. Live development schema needs existing migrations before authenticated browser use. |
-| F03 | Pending | Live dashboard metrics and charts. |
+| F03 | Tested | Twelve dashboard API connections, WAPM overview, permission-authorized detailed analytics, period filters and cancellable in-memory queries. |
 
 F01 starts at verified Prompt 26 commit `e8afb16f9334e0fbef9a66c5525cb388607b6869`. The development preview uses pending data states and leaves protected production routes behind the sign-in boundary. See the [frontend foundation guide](docs/frontend/admin/01-foundation-layout.md) for startup and verification.
 
 F02 starts from verified F01 commit `67f5621c7075e6d769f910399fc8dce7e2495b99`. It adds explicit initialization, pending, authenticated, expired and unavailable states with protected route checks and one-time recovery-code disclosure. Ten browser tests passed with synthetic mocked responses. The final helper integration was rechecked with six focused cases. TypeScript/build passed and lint completed with four warnings. Existing Laravel SQLite authentication verification passed 23 tests with 270 assertions. Live CSRF verification encountered a missing `admin_sessions.revoked_at` column in the normal development schema, which was preserved. See the [authentication guide](docs/frontend/admin/02-authentication-security.md). Full backend regression was deferred. F03 has not started.
+
+F03 retains F02 implementation `36f771c2551e04b17a6b18ebdc6b8b544e19f8ba` and verified setup repair `7997d161818ac5b74a39965349b09674a6eb1d88`. The frontend renders live endpoint values with zero/unknown distinctions, safe activity/attention links, bilingual charts and accessible tables. Query caches clear on authentication reset and logout. **Edge browser verification passed 17 cases**, including seven new dashboard cases using responses captured from real isolated Laravel fixtures. **Targeted Laravel SQLite verification passed 10 tests with 462 assertions**, including the new twelve-endpoint response contract test. TypeScript/Vite build, affected PHP Pint and whitespace checks passed. Lint completed with the four existing advisories. Full backend regression was deferred.
+
+F03 inspected development migration status and applied no migrations. Eight existing feature migrations remain pending. Complete live authenticated dashboard verification awaits authorized schema deployment and a provisioned administrator. Exact safe migration commands, response limitations and startup instructions are in the [dashboard integration guide](docs/frontend/admin/03-dashboard-analytics.md). F04 has not started.
 
 ## Historical branch notes
 
