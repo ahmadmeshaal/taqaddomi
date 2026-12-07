@@ -6,15 +6,16 @@ import { ConfirmationDialog, FormField } from '@/components/shared/admin-compone
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 import { usePreferences } from '@/providers/preferences-context'
 import { managementMessages } from './messages'
 import type { ManagementMessage } from './messages'
 import { managementError } from './data'
 
-export type MutationField = { key: string; label: ManagementMessage; type?: 'email' | 'number' | 'text'; required?: boolean;
+export type MutationField = { key: string; label: ManagementMessage; labelText?: string; type?: 'email' | 'number' | 'text'; required?: boolean;
   min?: number; max?: number; options?: readonly number[]; initial?: string }
 export type MutationSpec = { title: string; target: string; path: string; method?: 'post' | 'patch' | 'delete';
-  proof?: boolean; idempotent?: boolean; fields?: MutationField[]; body?: Record<string, unknown>; restriction?: boolean; formatError?: (error: unknown) => string }
+  proof?: boolean; idempotent?: boolean; fields?: MutationField[]; body?: Record<string, unknown>; restriction?: boolean; formatError?: (error: unknown) => string; authorize?: () => Promise<void> }
 
 export function MutationDialog({ spec, close, success }: {
   spec: MutationSpec; close: () => void; success: (response: Record<string, unknown>) => void
@@ -39,6 +40,7 @@ export function MutationDialog({ spec, close, success }: {
     setBusy(true)
     try {
       await getCsrfToken()
+      await spec.authorize?.()
       const response = await api.request({ method: spec.method ?? 'post', url: spec.path, data: payload,
         headers: spec.idempotent ? { 'Idempotency-Key': receipt } : undefined })
       // The mutation is already committed. Refetch failures must not cause it to be replayed.
@@ -53,7 +55,7 @@ export function MutationDialog({ spec, close, success }: {
   if (stage === 'proof') return <ReauthenticationDialog operation={{ label: spec.title + ' · ' + spec.target,
     execute, formatError: (failure) => spec.formatError?.(failure) ?? managementError(failure, language) }} close={close} />
   if (stage === 'confirm') return <>
-    <ConfirmationDialog open title={spec.title} description={m.selected + ': ' + spec.target + '. ' + (values.reason ?? '') + ' ' + (spec.restriction ? m.restrictionHelp : m.confirmHelp)}
+    <ConfirmationDialog open title={spec.title} description={m.selected + ': ' + spec.target + '. ' + (values.reason ?? values.resolution ?? values.resolution_notes ?? '') + ' ' + (spec.restriction ? m.restrictionHelp : m.confirmHelp)}
       cancel={m.cancel} confirm={m.confirm} busy={busy} onOpenChange={(open) => { if (!open && !busy) close() }}
       onConfirm={async () => {
         if (spec.proof) { setStage('proof'); return }
@@ -67,10 +69,9 @@ export function MutationDialog({ spec, close, success }: {
     <DialogContent showCloseButton={false}>
       <DialogTitle>{spec.title}</DialogTitle><DialogDescription>{m.selected}: {spec.target}</DialogDescription>
       <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); setStage('confirm') }}>
-        {(spec.fields ?? []).map((field) => <FormField id={'mutation-' + field.key} key={field.key} label={m[field.label]}>{(props) =>
-          field.options ? <select {...props} className="dashboard-select" value={values[field.key]} onChange={(event) => setValues({ ...values, [field.key]: event.target.value })}>
-            {field.options.map((option) => <option key={option} value={option}>{option}</option>)}
-          </select> : <Input {...props} type={field.type ?? 'text'} required={field.required !== false}
+        {(spec.fields ?? []).map((field) => <FormField id={'mutation-' + field.key} key={field.key} label={field.labelText ?? m[field.label]}>{(props) =>
+          field.options ? <Select {...props} label={field.labelText ?? m[field.label]} value={values[field.key]} onValueChange={(value) => setValues({ ...values, [field.key]: value })}
+            options={field.options.map((option) => ({ value: String(option), label: String(option) }))} /> : <Input {...props} type={field.type ?? 'text'} required={field.required !== false}
             min={field.type === 'number' ? field.min : undefined} max={field.type === 'number' ? field.max : undefined}
             minLength={field.type !== 'number' ? field.min : undefined} maxLength={field.type !== 'number' ? field.max : undefined}
             value={values[field.key]} onChange={(event) => setValues({ ...values, [field.key]: event.target.value })} />
