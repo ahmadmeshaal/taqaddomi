@@ -15,6 +15,7 @@ import type { Account, Detail, ModerationAction } from './data'
 import { managementMessages } from './messages'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
+import { UserSubscription } from '../billing/components'
 
 function UserHistory({ account, act }: { account: Account; act: (operation: MutationSpec) => void }) {
   const { admin, permissions } = useAdminAuth()
@@ -132,6 +133,7 @@ export default function AccountDetailPage({ id, administrators = false }: { id: 
         </Card>}
         {data.creator_summary && <Card className="p-5"><Fields values={[[m.creator, data.creator_summary.status]]} /></Card>}
         {data.subscription_summary && <Card className="p-5"><Fields values={[[m.plan, data.subscription_summary.effective_records], [m.premium, data.subscription_summary.premium_eligible]]} /></Card>}
+        {!administrators && admin?.role === 'super_admin' && permissions.has('users.view') && permissions.has('subscriptions.view') && <UserSubscription key={id} id={id} />}
         {!administrators && <Card className="gap-4 p-5"><h2 className="font-semibold">{m.activity}</h2><Result query={activity}>{(summary) => <>
           <Fields values={activityFields.filter((key) => Object.hasOwn(summary, key)).map((key) => [m[key], summary[key]])} />
           {(summary.period_activity as { available?: boolean } | undefined)?.available === false && <p className="text-sm text-muted-foreground">{m.agePrivacy}</p>}
