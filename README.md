@@ -1,4 +1,3 @@
-::: {align="center"}
 # Taqaddomi
 
 ### Your goals. Your journey. Your progress.
