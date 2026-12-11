@@ -47,6 +47,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->afterResolving(RateLimiter::class, function (RateLimiter $limiter): void {
+            $limiter->for('user-auth-read', fn (Request $request) => Limit::perMinute(60)->by((string) $request->ip()));
+            $limiter->for('user-register', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
+            $limiter->for('user-login', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
             $key = fn (Request $request): string => (string) ($request->user('admin')?->id ?? $request->ip());
             $limiter->for('admin-api', fn (Request $request) => Limit::perMinute(120)->by($key($request)));
             $limiter->for('admin-dashboard', fn (Request $request) => Limit::perMinute(60)->by($key($request)));

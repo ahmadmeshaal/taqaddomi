@@ -200,6 +200,22 @@
       "key": "ai_revision",
       "value": "0",
       "type": "string"
+    },
+    {
+      "key": "user_auth_base_url",
+      "value": "http://localhost:8000/api/v1/user/auth"
+    },
+    {
+      "key": "user_csrf_token",
+      "value": ""
+    },
+    {
+      "key": "user_identity",
+      "value": ""
+    },
+    {
+      "key": "user_password",
+      "value": ""
     }
   ],
   "item": [
@@ -11663,6 +11679,121 @@
           }
         }
       ]
+    },
+    {
+      "name": "User Authentication U01.1",
+      "description": "Use an isolated user environment and cookie jar. Do not store real passwords in the collection. Registration mutates data: run only against an authorized target. Fetch user CSRF before each mutation; never reuse Admin CSRF.",
+      "item": [
+        {
+          "name": "Get User CSRF (separate from Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/csrf-token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"user_csrf_token\", pm.response.json().data.csrf_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Example User\",\n  \"username\": \"example.user\",\n  \"email\": \"example@example.test\",\n  \"date_of_birth\": \"2000-01-01\",\n  \"password\": \"{{user_password}}\",\n  \"password_confirmation\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity\": \"{{user_identity}}\",\n  \"password\": \"{{user_password}}\",\n  \"remember\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "User Identity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/me"
+          }
+        },
+        {
+          "name": "Logout User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/logout"
+          }
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
     }
   ],
   "auth": {
