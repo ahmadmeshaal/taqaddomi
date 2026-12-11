@@ -8,6 +8,8 @@
 
 ## Summary
 
+R01 checkpoint: moved the uncached administrative inspection request lifecycle into `features/admin/api/useInspection.ts`, retaining the content export for compatibility. Added coding conventions and a scoped architecture review. The user authorized starting before F11 completion; existing F11 and account-access middleware changes remain outside this checkpoint. Frontend build/TypeScript and focused lint passed. The existing mocked Edge test for all operations read sections passed; full backend regression was not run because backend behavior was unchanged. Further architecture review and backend controller simplification remain tracked in the architecture guide.
+
 This document tracks the implementation status of all prompts for the Taqaddomi platform backend.
 
 Persistent development instructions are in [AGENTS.md](AGENTS.md); see the [development workflow](docs/development-workflow.md) for verification selection. Prompts 24–26 use targeted verification, 27 integration verification, 28 Postman validation, 29 essential coverage gaps, 30 OpenAPI validation, and 31 full SQLite/MariaDB regression. Mandatory security/database checks and task-specific requirements still apply.

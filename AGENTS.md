@@ -174,3 +174,12 @@ Avoid long file-by-file explanations unless necessary.
 - Do not silently ignore failed tests; report blockers accurately.
 - Prioritize correctness and security over satisfying endpoint counts.
 - Task-specific requirements may require additional verification beyond this default strategy.
+
+## 11. Code structure and readability
+
+- Prefer explicit control flow, descriptive domain names and focused functions over compact expressions.
+- Keep frontend feature state local; put reusable transport hooks in the administrative API folder and visual components in shared components. Do not add generic frameworks for one caller.
+- Keep controllers focused on HTTP concerns. Preserve transactional workflows, locks, policies, idempotency and privacy projections even when they add complexity.
+- Introduce interfaces or patterns only for a demonstrated need; do not add repository layers over Eloquent by default.
+- Preserve behavior when moving code; use existing affected tests and explain non-obvious security decisions rather than obvious syntax.
+- Follow [code structure and conventions](docs/architecture/code-structure-and-conventions.md) for future Admin and User Platform work.
