@@ -216,6 +216,18 @@
     {
       "key": "user_password",
       "value": ""
+    },
+    {
+      "key": "user_verification_token",
+      "value": ""
+    },
+    {
+      "key": "user_reset_token",
+      "value": ""
+    },
+    {
+      "key": "user_current_password",
+      "value": ""
     }
   ],
   "item": [
@@ -11794,6 +11806,179 @@
       "auth": {
         "type": "noauth"
       }
+    },
+    {
+      "name": "User Verification and Recovery U01.2",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "Use isolated accounts, local-capture mail and private local token variables only. Get user CSRF before mutations.",
+      "item": [
+        {
+          "name": "verification-status",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/verification-status",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verification-resend",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/verification-resend",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verify-email",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/verify-email",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{user_id}}\",\n  \"token\": \"{{user_verification_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "forgot-password",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/forgot-password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_identity}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "reset-password/validate",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/reset-password/validate",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_identity}}\",\n  \"token\": \"{{user_reset_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "reset-password",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/reset-password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_identity}}\",\n  \"token\": \"{{user_reset_token}}\",\n  \"password\": \"{{user_password}}\",\n  \"password_confirmation\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "change-password",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/change-password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{user_current_password}}\",\n  \"password\": \"{{user_password}}\",\n  \"password_confirmation\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "auth": {

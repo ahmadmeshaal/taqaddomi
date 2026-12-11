@@ -24,3 +24,5 @@ Artisan::command('admin:prune-invitations', function () {
 })->purpose('Prune at most 500 administrator invitation credentials older than 90 days');
 
 Schedule::command('admin:prune-invitations')->daily()->withoutOverlapping();
+
+Schedule::command('users:remind-verification')->everyMinute()->withoutOverlapping();

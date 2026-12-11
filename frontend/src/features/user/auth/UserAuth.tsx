@@ -1,22 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import axios from 'axios'
 import { usePreferences } from '@/providers/preferences-context'
 import './user-auth.css'
 import '@fontsource-variable/plus-jakarta-sans'
+import { userApi as api, userMutation as mutate } from './user-api'
+import { validNewPassword, passwordRequirements } from './password-policy'
+import { RecoveryPage, VerificationBanner } from './UserRecovery'
 
 type User = { id: number; full_name: string; username: string; email: string; email_verified: boolean }
-const api = axios.create({ baseURL: '/api/v1/user/auth', withCredentials: true, headers: { Accept: 'application/json' } })
-async function mutate(path: string, body = {}) {
-  const csrf = await api.get('/csrf-token')
-  return api.post(path, body, { headers: { 'X-CSRF-TOKEN': csrf.data.data.csrf_token } })
-}
 const en = {
   login: 'Welcome back', register: 'Create an account', intro: 'Start building daily habits that stick.',
   full_name: 'Full name', username: 'Username', email: 'Email address', identity: 'Email or username', date_of_birth: 'Date of birth',
   password: 'Password', password_confirmation: 'Confirm password', remember: 'Remember me', submitLogin: 'Log in', submitRegister: 'Create account',
   switchLogin: 'Already have an account? Log in', switchRegister: 'New here? Create an account', busy: 'Please wait…',
-  policy: '8–128 characters, with an uppercase letter, lowercase letter, number and special character. Known compromised passwords are rejected.',
+  policy: passwordRequirements.en,
   age: 'You must be at least 13. New accounts are private.', error: 'Please check your details and try again.',
   unavailable: 'Sign-in service is temporarily unavailable. Please try again.', logout: 'Log out', retry: 'Try again',
   validation: 'Check the required fields, password requirements and confirmation.', private: 'Your account is ready. User features will be added in later checkpoints.',
@@ -26,12 +24,14 @@ const ar: typeof en = {
   email: 'البريد الإلكتروني', identity: 'البريد الإلكتروني أو اسم المستخدم', date_of_birth: 'تاريخ الميلاد', password: 'كلمة المرور',
   password_confirmation: 'تأكيد كلمة المرور', remember: 'تذكرني', submitLogin: 'تسجيل الدخول', submitRegister: 'إنشاء حساب',
   switchLogin: 'لديك حساب؟ سجل الدخول', switchRegister: 'مستخدم جديد؟ أنشئ حسابًا', busy: 'يرجى الانتظار…',
-  policy: 'من 8 إلى 128 حرفًا، مع حرف كبير وصغير ورقم ورمز خاص. تُرفض كلمات المرور المعروفة بالتسريب.',
+  policy: passwordRequirements.ar,
   age: 'يجب ألا يقل عمرك عن 13 عامًا. الحسابات الجديدة خاصة.', error: 'تحقق من بياناتك وحاول مجددًا.',
   unavailable: 'الخدمة غير متاحة مؤقتًا. يرجى المحاولة مجددًا.', logout: 'تسجيل الخروج', retry: 'إعادة المحاولة',
   validation: 'راجع الحقول المطلوبة وشروط كلمة المرور وتأكيدها.', private: 'حسابك جاهز. ستضاف ميزات المستخدم في مراحل لاحقة.',
 }
 export function UserAuth() {
+  const { pathname } = useLocation()
+  const publicRecovery = ['/forgot-password', '/reset-password', '/verify-email'].includes(pathname)
   const { language, setLanguage, theme, setTheme } = usePreferences(), m = language === 'ar' ? ar : en
   const [user, setUser] = useState<User | null>(null), [loading, setLoading] = useState(true), [unavailable, setUnavailable] = useState(false)
   const [revision, setRevision] = useState(0)
@@ -47,7 +47,11 @@ export function UserAuth() {
       <button onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')}>{language === 'ar' ? 'English' : 'العربية'}</button>
       <button onClick={() => setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'system' : 'light')}>{theme === 'light' ? '☀' : theme === 'dark' ? '☾' : '◐'}<span className="sr-only">{theme}</span></button>
     </nav></header>
-    <main className="user-auth-main">{loading ? <p role="status">{m.busy}</p> : unavailable ? <div role="alert"><p>{m.unavailable}</p><button onClick={() => { setLoading(true); setUnavailable(false); setRevision(v => v + 1) }}>{m.retry}</button></div> : <Routes>
+    <main className="user-auth-main">{loading ? <p role="status">{m.busy}</p> : unavailable && !publicRecovery ? <div role="alert"><p>{m.unavailable}</p><button onClick={() => { setLoading(true); setUnavailable(false); setRevision(v => v + 1) }}>{m.retry}</button></div> : <Routes>
+      <Route path="forgot-password" element={<RecoveryPage mode="forgot" />} />
+      <Route path="reset-password" element={<RecoveryPage mode="reset" resetComplete={email => { if (user?.email.toLowerCase() === email.toLowerCase()) setUser(null); setUnavailable(false) }} />} />
+      <Route path="verify-email" element={<RecoveryPage mode="verify" />} />
+      <Route path="change-password" element={user ? <RecoveryPage mode="change" /> : <Navigate to="/login" replace />} />
       <Route path="login" element={user ? <Navigate to="/app" replace /> : <AuthForm key="login" register={false} saved={setUser} />} />
       <Route path="register" element={user ? <Navigate to="/app" replace /> : <AuthForm key="register" register saved={setUser} />} />
       <Route path="app" element={user ? <UserHome user={user} loggedOut={() => setUser(null)} /> : <Navigate to="/login" replace />} />
@@ -65,8 +69,8 @@ function AuthForm({ register, saved }: { register: boolean; saved: (user: User) 
     <form onSubmit={async event => {
       event.preventDefault(); if (busy) return
       const form = new FormData(event.currentTarget), data = Object.fromEntries(form.entries())
-      const password = String(data.password), length = [...password].length
-      if (register && (length < 8 || length > 128 || !/\p{Lu}/u.test(password) || !/\p{Ll}/u.test(password) || !/\p{N}/u.test(password) || !/[\p{S}\p{P}]/u.test(password) || password !== data.password_confirmation)) { setError(m.validation); return }
+      const password = String(data.password)
+      if (register && !validNewPassword(password, String(data.password_confirmation))) { setError(m.validation); return }
       setBusy(true); setError(''); setFields({})
       try { const result = await mutate(register ? '/register' : '/login', { ...data, remember: form.has('remember') }); saved(result.data.data) }
       catch (failure) { if (axios.isAxiosError(failure)) { setFields(failure.response?.data.errors ?? {}); setError(failure.response?.status === 503 ? m.unavailable : m.error) } else setError(m.unavailable) }
@@ -85,9 +89,10 @@ function AuthForm({ register, saved }: { register: boolean; saved: (user: User) 
       {register ? <><p id="user-password-policy" className="user-password-policy">{m.policy}</p><p>{m.age}</p></> : <label className="user-remember"><input type="checkbox" name="remember" disabled={busy} />{m.remember}</label>}
       <button className="user-tactile-primary" disabled={busy} type="submit">{busy ? m.busy : register ? m.submitRegister : m.submitLogin}</button>
     </form><p className="user-auth-switch"><Link to={register ? '/login' : '/register'}>{register ? m.switchLogin : m.switchRegister}</Link></p>
+    {!register && <p className="user-auth-switch"><Link to="/forgot-password">{language === 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot password?'}</Link></p>}
   </section>
 }
 function UserHome({ user, loggedOut }: { user: User; loggedOut: () => void }) {
   const { language } = usePreferences(), m = language === 'ar' ? ar : en, [busy, setBusy] = useState(false), [error, setError] = useState('')
-  return <section className="user-auth-card"><h1>{user.full_name}</h1><p>{m.private}</p>{error && <p role="alert">{error}</p>}<button className="user-tactile-primary" disabled={busy} onClick={async () => { setBusy(true); try { await mutate('/logout'); loggedOut() } catch { setError(m.unavailable) } finally { setBusy(false) } }}>{m.logout}</button></section>
+  return <section className="user-auth-card"><h1>{user.full_name}</h1><VerificationBanner /><p>{m.private}</p><p className="user-auth-switch"><Link to="/change-password">{language === 'ar' ? 'تغيير كلمة المرور' : 'Change password'}</Link></p>{error && <p role="alert">{error}</p>}<button className="user-tactile-primary" disabled={busy} onClick={async () => { setBusy(true); try { await mutate('/logout'); loggedOut() } catch { setError(m.unavailable) } finally { setBusy(false) } }}>{m.logout}</button></section>
 }

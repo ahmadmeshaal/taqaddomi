@@ -5,10 +5,16 @@ namespace App\Services\Account;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 class UserPassword
 {
+    public static function rules(): array
+    {
+        return ['bail', 'required', 'string', 'max:128', 'confirmed', 'regex:/[\p{S}\p{P}]/u', Password::min(8)->mixedCase()->numbers()->symbols()];
+    }
+
     public function hash(string $password): string
     {
         return Hash::driver('argon2id')->make($password);
