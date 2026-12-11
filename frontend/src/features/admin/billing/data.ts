@@ -23,6 +23,4 @@ export function validTerms(value: unknown, planId?: unknown): value is Record<st
     && row.billing_period === billingPeriods[slug] && typeof row.name === 'string' && row.name.trim().length > 0 && typeof row.price === 'string'
     && /^\d{1,9}\.\d{3}$/.test(row.price) && row.currency === 'JOD' && limitsValid(row.feature_limits) && (slug !== 'free' || /^0+\.000$/.test(row.price))
 }
-export function amount(value: unknown, currency: unknown, unavailable: string, scale = 3) {
-  return typeof value === 'string' && new RegExp('^\\d+\\.\\d{' + scale + '}$').test(value) && typeof currency === 'string' && /^[A-Z]{3}$/.test(currency) ? currency + ' ' + value : unavailable
-}
+export { amount } from '@/lib/format-money'

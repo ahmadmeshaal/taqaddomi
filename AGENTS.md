@@ -177,6 +177,8 @@ Avoid long file-by-file explanations unless necessary.
 
 ## 11. Code structure and readability
 
+- Keep reusable formatting independent of feature modules; retain decimal money strings and their API precision rather than converting them to floating-point numbers.
+
 - Prefer explicit control flow, descriptive domain names and focused functions over compact expressions.
 - Keep frontend feature state local; put reusable transport hooks in the administrative API folder and visual components in shared components. Do not add generic frameworks for one caller.
 - Keep controllers focused on HTTP concerns. Preserve transactional workflows, locks, policies, idempotency and privacy projections even when they add complexity.

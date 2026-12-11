@@ -8,6 +8,8 @@
 
 ## Summary
 
+R01.1 checkpoint: extracted taxonomy reads into `TaxonomyQueries` and consolidated decimal-string money formatting across billing and marketplace. Taxonomy SQLite verification passed (5 tests, 82 assertions), frontend build/TypeScript and focused lint passed, and 8 formatter boundary assertions passed. Module boundary review is recorded in the architecture guide; exhaustive dead-code/cycle and line-level model/job/event review remains incomplete. F11 and unrelated middleware changes remain excluded. No full regression or development/demo data changes.
+
 R01 checkpoint: moved the uncached administrative inspection request lifecycle into `features/admin/api/useInspection.ts`, retaining the content export for compatibility. Added coding conventions and a scoped architecture review. The user authorized starting before F11 completion; existing F11 and account-access middleware changes remain outside this checkpoint. Frontend build/TypeScript and focused lint passed. The existing mocked Edge test for all operations read sections passed; full backend regression was not run because backend behavior was unchanged. Further architecture review and backend controller simplification remain tracked in the architecture guide.
 
 This document tracks the implementation status of all prompts for the Taqaddomi platform backend.
