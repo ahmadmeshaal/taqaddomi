@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\User;
 
+use App\Services\Account\UserPassword;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends FormRequest
 {
@@ -27,7 +27,7 @@ class RegisterRequest extends FormRequest
                 Rule::unique('username_registry', 'username')->where(fn ($query) => $query->where(fn ($q) => $q->whereNull('reserved_until')->orWhere('reserved_until', '>', now())))],
             'email' => ['required', 'email:rfc', 'max:254', 'unique:users,email'],
             'date_of_birth' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now()->subYears(13)->toDateString()],
-            'password' => ['bail', 'required', 'string', 'max:128', 'confirmed', 'regex:/[\p{S}\p{P}]/u', Password::min(8)->mixedCase()->numbers()->symbols()],
+            'password' => UserPassword::rules(),
         ];
     }
 }

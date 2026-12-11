@@ -48,6 +48,13 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->afterResolving(RateLimiter::class, function (RateLimiter $limiter): void {
             $limiter->for('user-auth-read', fn (Request $request) => Limit::perMinute(60)->by((string) $request->ip()));
+            $limiter->for('user-email-actions', function (Request $request) {
+                $email = $request->input('email');
+                $identity = $request->user('web')?->id ?? (is_string($email) ? strtolower(trim($email)) : 'invalid');
+                $key = hash('sha256', $request->path().'|'.(string) $identity);
+
+                return [Limit::perMinute(1)->by('minute:'.$key), Limit::perHour(5)->by('hour:'.$key), Limit::perDay(10)->by('day:'.$key), Limit::perHour(30)->by('ip:'.$request->ip())];
+            });
             $limiter->for('user-register', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
             $limiter->for('user-login', fn (Request $request) => Limit::perMinute(5)->by((string) $request->ip()));
             $key = fn (Request $request): string => (string) ($request->user('admin')?->id ?? $request->ip());

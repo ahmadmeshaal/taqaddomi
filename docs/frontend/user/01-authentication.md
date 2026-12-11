@@ -46,3 +46,47 @@ Screenshots from mocked Edge browser tests: [login desktop](01-screenshots/login
 - Build retains the existing large-chunk warning; dependency installation reports one low-severity audit finding. No unrelated dependency upgrades were applied.
 
 No email verification delivery, recovery, Google sign-in, user feature dashboard or automatic legacy password migration is included. Full live-browser authentication against development/demo accounts was intentionally not performed. F11 and the unrelated middleware edit remain uncommitted and excluded from this feature.
+
+## U01.2 — Verification and recovery
+
+This section supersedes the U01.1 exclusion of verification/recovery. Google sign-in and a functional user dashboard remain outside scope.
+
+| Method | Path below `/api/v1/user/auth` | Access / behavior |
+| --- | --- | --- |
+| GET | `/verification-status` | Active authenticated user; verified flag and resend countdown |
+| POST | `/verification-resend` | Active authenticated user; initial/resend mail submission; never returns token |
+| POST | `/verify-email` | Public, CSRF protected; id and token from link; invalid/expired/used → 422 |
+| POST | `/forgot-password` | Public, CSRF protected; email; generic 202 whether account exists or mail is unavailable |
+| POST | `/reset-password/validate` | Public, CSRF protected; email/token; valid boolean |
+| POST | `/reset-password` | Public, CSRF protected; email/token/password/confirmation; consumes token, revokes user credentials |
+| POST | `/change-password` | Active authenticated user; current_password plus new password/confirmation; rotates current session |
+
+Registration now attempts the initial verification notification and returns a separate `verification_submitted` boolean. Account creation succeeds even when mail submission is unavailable; the authenticated notice offers retry. Submission is not evidence of external delivery.
+
+Verification uses a random 64-character token, a SHA-256 digest in the existing users fields, an explicit email-verification purpose and 24-hour expiry. Confirmation locks the user and clears the digest/purpose/expiry on success. Resend replaces the old link. Verification never makes an account public automatically. `RequireVerifiedUser` is reusable after `auth:web` and `user.access` on future publishing/messaging mutations. It deliberately does not restrict identity, logout, recovery or every authenticated route; there are no user publishing/messaging endpoints yet to retrofit.
+
+Password recovery uses Laravel's existing database token repository and its configured 60-minute expiry and 60-second creation throttle. Tokens are hashed at rest. Reset locks the user and token record, replaces the password using the U01.1 Argon2id service, increments credential generation, deletes regular-user sessions and bearer tokens, clears Remember Me and consumes the reset token. It never authenticates the requester. If the requester was signed into that account, its current web session is invalidated too.
+
+Authenticated changes validate the current password under the user-row lock, reuse the same new-password rules and breach check, revoke other sessions/Remember Me/reset tokens, then rotate/re-establish only the current session with the new generation. The guard is refreshed before logout so a stale in-memory Remember Me token cannot be rotated back into the database. Admin credentials/sessions are never targeted.
+
+Both email request flows enforce separate recipient/actor-and-purpose windows: one per 60 seconds, five per hour and ten per rolling day, plus an IP bound. Unknown recovery accounts consume the same rate limits and receive the same body/status. Public messages explicitly avoid claiming mail delivery. These are response-level enumeration protections; SMTP/provider timing is not guaranteed to be constant.
+
+### Notifications, scheduling and deployment
+
+`UserAuthLink` is a standard synchronous Laravel mail notification. Links use the configured trusted frontend origin and carry token parameters in the URL fragment, keeping them out of HTTP access logs. React removes the fragment from browser history after reading it and submits tokens only in CSRF-protected POST bodies. Never enable request-body logging on these endpoints or notification-object dumps. Do not enable tracking/analytics on auth link pages.
+
+Migration `2026_12_12_000001_add_user_verification_reminder_timestamps` adds nullable initial-submission and 24-hour/7-day reminder timestamps. Apply it before serving U01.2. It has only been applied to isolated test databases during verification, not the development/demo database. No existing migrations were edited.
+
+`users:remind-verification` runs every minute with scheduler overlap protection. Only active, unverified users with a successfully submitted initial message qualify. Due markers are written after successful submission; failures are retried and aggregate counts are printed without recipient/token details. Existing unverified accounts with no initial submission marker are not retrospectively mailed. The cooldown can defer the second due reminder until the next run. As with ordinary SMTP, a crash after acceptance but before commit can produce a retry/duplicate; no exactly-once external-delivery guarantee is made.
+
+Set `USER_FRONTEND_URL` to the actual SPA origin (HTTPS in production). Configure `MAIL_MAILER=smtp`, mail host/port, from-address, credentials and scheme using deployment secrets; SMTP timeout is bounded by `MAIL_TIMEOUT` (default 10 seconds). Run normal Laravel scheduler infrastructure, e.g. `php artisan schedule:work` locally or the standard once-per-minute `schedule:run` deployment cron. No queue worker is needed for these synchronous notifications. Do not run the reminder command against real accounts as an automated check.
+
+For safe local testing, use `MAIL_MAILER=array` with isolated tests and `Notification::fake()`; this does not send or log mail. For manual browser testing, point SMTP at a local capture service such as Mailpit, set its local host/port and the correct frontend URL in a private environment configuration. View links only in the local capture inbox. No existing environment files were modified. The `log` mail transport, unknown transports and production `array` transport are rejected for authentication links; do not use a failover transport that can log token-bearing messages. Mail exceptions are converted to sanitized responses without logging exception/token contents. Authenticated resend returns 503 on failure; public recovery remains generic 202.
+
+### Frontend and verification
+
+`/forgot-password`, `/reset-password`, `/verify-email` and protected `/change-password` extend the same cream/green auth card. `UserRecovery.tsx` provides the reusable forms and verification notice/countdown within `/app`; `user-api.ts` centralizes cookie/CSRF requests and `password-policy.ts` removes duplicate client validation. Public recovery pages remain available even when an old session is restricted. Both languages, directions and light/dark/system preferences are retained. Invalid/expired/reused links share a safe failure state. Verification requires an explicit confirmation click; opening a GET link alone cannot consume it.
+
+Targeted results: final SQLite recovery plus Admin isolation, 13 passed / 95 assertions; affected U01.1 registration and password-policy cases, 2 passed / 31 assertions. Isolated MariaDB on loopback port 33330, PID 24948: 9 passed / 51 assertions, including an independent-connection lock contention test with committed fixtures. Only that temporary instance was stopped. Tests use fake notifications and fake breach responses; no real mail or development/demo account changes. No full regression.
+
+Production build/TypeScript, focused lint and Pint passed. Three Edge browser cases use mocked API responses to cover recovery/reset/verification, authenticated password change/resend countdown, and Arabic dark mobile. Screenshots: [desktop recovery](01-screenshots/forgot-desktop.png), [Arabic dark mobile](01-screenshots/forgot-mobile-ar-dark.png). These are rendered UI checks, not proof of SMTP delivery. Earlier tests exposed and corrected stale fixture-generation handling, shared purpose rate keys, and stale Remember Me guard state.

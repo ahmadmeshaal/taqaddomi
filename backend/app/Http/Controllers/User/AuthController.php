@@ -8,11 +8,13 @@ use App\Http\Requests\User\RegisterRequest;
 use App\Models\Account\User;
 use App\Services\Account\AccountAccess;
 use App\Services\Account\UserPassword;
+use App\Services\Account\UserRecovery;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class AuthController extends Controller
 {
@@ -39,8 +41,17 @@ class AuthController extends Controller
         }
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
+        $submitted = false;
+        try {
+            $submitted = app(UserRecovery::class)->sendVerification($user->id);
+        } catch (HttpException $error) {
+            // Account creation succeeds independently of mail transport availability.
+            if (! in_array($error->getStatusCode(), [429, 503], true)) {
+                throw $error;
+            }
+        }
 
-        return response()->json(['success' => true, 'data' => $this->identity($user)], 201)->header('Cache-Control', 'no-store, private');
+        return response()->json(['success' => true, 'data' => $this->identity($user), 'verification_submitted' => $submitted], 201)->header('Cache-Control', 'no-store, private');
     }
 
     public function login(LoginRequest $request, UserPassword $passwords, AccountAccess $access)
