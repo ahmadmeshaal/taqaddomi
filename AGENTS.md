@@ -177,6 +177,8 @@ Avoid long file-by-file explanations unless necessary.
 
 ## 11. Code structure and readability
 
+- Before deleting apparently unused code, check framework discovery, route/lazy imports, providers, policies, events, jobs, factories and generator configuration. Defer non-critical cleanup when usage cannot be established safely.
+
 - Keep reusable formatting independent of feature modules; retain decimal money strings and their API precision rather than converting them to floating-point numbers.
 
 - Prefer explicit control flow, descriptive domain names and focused functions over compact expressions.
