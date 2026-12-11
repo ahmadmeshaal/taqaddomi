@@ -8,6 +8,8 @@
 
 ## Summary
 
+U01.1 implements session-based regular-user registration/login/me/logout/CSRF, private minimum-age registration, authoritative approved 8–128-character password policy, fail-closed compromised-password checks, user-only Argon2id with legacy bcrypt verification, Remember Me and isolated Admin authentication. Added bilingual reference-based React auth pages, locally packaged Plus Jakarta Sans, targeted tests and docs/frontend/user/01-authentication.md. Targeted SQLite, isolated MariaDB lock, Admin isolation, frontend build/lint and mocked Edge checks passed; no full regression or development/demo account changes. Pre-existing F11/middleware changes remain excluded.
+
 U00 reference preparation: reviewed nine reference pages and captured nine desktop/one mobile screenshots using isolated Edge with external requests blocked. Added USER-DESIGN.md and the user reference/architecture guide with inventory, privacy/security gaps, feature roadmap and capture fidelity limitations. No user features or data mutations implemented; unfinished F11 and unrelated middleware changes remain outside U00.
 
 R01.2 closes the bounded architecture review: frontend static import graph (98 files, no cycles), PHP import components (158 classes/traits/interfaces), model/relationship construction (40 models, 152 relations), jobs/events and route registration (222 routes, no registration issues) reviewed. Removed only the unreferenced legacy frontend API client; retained framework-discovered code and documented non-critical debt, analysis limits and the F11 integration plan. No development/demo data or unrelated F11/middleware changes were included.

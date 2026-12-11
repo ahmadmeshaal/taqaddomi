@@ -18,6 +18,8 @@ Primary buttons retain the tactile darker bottom border and brief pressed transl
 
 Forms use visible labels, field-level validation linked to inputs, clear submit/cancel order, autocomplete and password-manager support. Keep draft content after recoverable failures; prevent duplicate submission. Confirmation dialogs explain consequences and restore focus. Never use prototype localStorage authentication or business records.
 
+User registration follows the approved [authentication policy](docs/frontend/user/01-authentication.md): 8–128 characters, uppercase/lowercase/number/special character, confirmation and compromised-password rejection. The interface must show these requirements; Laravel remains authoritative. User-only Argon2id supports the full length while existing bcrypt accounts remain compatible through the dedicated user verifier. Do not change Admin hashing or silently truncate passwords.
+
 ## Navigation and templates
 
 Reuse public navbar and footer for landing/authentication, and the user app shell for signed-in pages: desktop sidebar, search/header, profile switch area and narrow-screen bottom navigation. Preserve active destinations and Add Entry prominence. Do not reuse the Admin shell. Narrow layouts stack cards and reveal a single messaging pane at a time; maintain safe-area/bottom-nav clearance and keyboard visibility.
