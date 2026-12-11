@@ -177,6 +177,8 @@ Avoid long file-by-file explanations unless necessary.
 
 ## 11. Code structure and readability
 
+- For User Platform work, follow [USER-DESIGN.md](USER-DESIGN.md) and [U00 reference architecture](docs/frontend/user/00-reference-design-and-architecture.md); preserve the reference identity and keep user routes, sessions, layouts and scoped styles separate from Admin.
+
 - Before deleting apparently unused code, check framework discovery, route/lazy imports, providers, policies, events, jobs, factories and generator configuration. Defer non-critical cleanup when usage cannot be established safely.
 
 - Keep reusable formatting independent of feature modules; retain decimal money strings and their API precision rather than converting them to floating-point numbers.
