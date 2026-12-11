@@ -1,0 +1,109 @@
+{
+  "viewport": "1440x1000; mobile 390x844",
+  "blockedOrigins": [
+    "https://fonts.googleapis.com",
+    "https://cdn.tailwindcss.com"
+  ],
+  "results": [
+    {
+      "name": "landing-page",
+      "title": "Taqaddomi (تَقَدُّمي) - Tactile Daily Habit Builder",
+      "headings": [
+        "Don’t just check it off.Show how you got there.",
+        "How it works.",
+        "Daily or Flexible.",
+        "Visual consistency.",
+        "The Community.",
+        "Simple pricing.",
+        "Questions?",
+        "Ready for Day 1?"
+      ]
+    },
+    {
+      "name": "login",
+      "title": "Log In | Taqaddomi",
+      "headings": [
+        "Welcome back"
+      ]
+    },
+    {
+      "name": "create-account",
+      "title": "Create Account | Taqaddomi",
+      "headings": [
+        "\n                Create an account\n              "
+      ]
+    },
+    {
+      "name": "dashboard",
+      "title": "Dashboard | Taqaddomi",
+      "headings": [
+        "Good morning, Kareem ✦",
+        "Weekly rhythm",
+        "Your focus for today"
+      ]
+    },
+    {
+      "name": "my-trackers",
+      "title": "My Trackers | Taqaddomi",
+      "headings": [
+        "My Trackers",
+        "No trackers yet",
+        "No trackers in this filter",
+        "Daily Reading",
+        "Move My Body",
+        "JavaScript Practice",
+        "Evening Reflection",
+        "Water Breaks",
+        "Create Tracker",
+        "Add Entry",
+        "Delete tracker?"
+      ]
+    },
+    {
+      "name": "tracker-details",
+      "title": "Daily Reading | Taqaddomi",
+      "headings": [
+        "Daily Reading",
+        "Tracker information",
+        "Activity Calendar",
+        "Entry history",
+        "Edit Tracker",
+        "Tracker not found"
+      ]
+    },
+    {
+      "name": "community-feed",
+      "title": "Community | Taqaddomi",
+      "headings": [
+        "Grow better, together.",
+        "Community feed",
+        "No updates match your search",
+        "Progress is better when it’s shared.",
+        "Community guidelines"
+      ]
+    },
+    {
+      "name": "messages",
+      "title": "Messages | Taqaddomi",
+      "headings": [
+        "Messages",
+        "Select a conversation",
+        "Couldn't load messages",
+        "New message",
+        ""
+      ]
+    },
+    {
+      "name": "profile",
+      "title": "My Profile | Taqaddomi",
+      "headings": [
+        "My Profile",
+        "Kareem Zaid",
+        "Following & Followers",
+        "Your progress",
+        "Recent activity",
+        "Edit Profile"
+      ]
+    }
+  ]
+}

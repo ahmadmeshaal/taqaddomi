@@ -8,6 +8,8 @@
 
 ## Summary
 
+U00 reference preparation: reviewed nine reference pages and captured nine desktop/one mobile screenshots using isolated Edge with external requests blocked. Added USER-DESIGN.md and the user reference/architecture guide with inventory, privacy/security gaps, feature roadmap and capture fidelity limitations. No user features or data mutations implemented; unfinished F11 and unrelated middleware changes remain outside U00.
+
 R01.2 closes the bounded architecture review: frontend static import graph (98 files, no cycles), PHP import components (158 classes/traits/interfaces), model/relationship construction (40 models, 152 relations), jobs/events and route registration (222 routes, no registration issues) reviewed. Removed only the unreferenced legacy frontend API client; retained framework-discovered code and documented non-critical debt, analysis limits and the F11 integration plan. No development/demo data or unrelated F11/middleware changes were included.
 
 R01.1 checkpoint: extracted taxonomy reads into `TaxonomyQueries` and consolidated decimal-string money formatting across billing and marketplace. Taxonomy SQLite verification passed (5 tests, 82 assertions), frontend build/TypeScript and focused lint passed, and 8 formatter boundary assertions passed. Module boundary review is recorded in the architecture guide; exhaustive dead-code/cycle and line-level model/job/event review remains incomplete. F11 and unrelated middleware changes remain excluded. No full regression or development/demo data changes.
