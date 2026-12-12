@@ -2,6 +2,10 @@
 
 ## Source and boundaries
 
+**Mandatory fidelity rule:** The reference UI is the visual source of truth. Existing reference pages must be replicated as accurately as possible, not redesigned or used merely as inspiration. Inspect and reuse the corresponding original HTML, CSS, shared components and assets before every feature. Only create designs for screens absent from the reference, following its exact visual language. Production APIs, validation and security remain authoritative; prototype authentication must never be copied.
+
+The implemented authentication convention and resolved original/corrected comparisons are documented in [reference visual correction](docs/frontend/user/reference-visual-correction.md). Original white primary-button text, utility configurations, tactile borders, geometry and navigation presentation take precedence over earlier proposed visual improvements below. Necessary additional fields reuse the original field markup. Preserve reference contrast limitations pending explicit approval for changes.
+
 The primary visual authority is `C:/Users/Orange/Projects/repo/-Msterpiece-idea-/Taqaddomi/ui design`, especially `pages`, `styles`, `components` and `public`. Preserve the compositions and warm, encouraging personality. This document governs User Platform work; `DESIGN.md` governs Admin. Scope user tokens to a user layout root so neither stylesheet overrides the other. No user feature is implemented by U00.
 
 ## Palette and typography

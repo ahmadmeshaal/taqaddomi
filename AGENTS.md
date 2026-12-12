@@ -47,6 +47,12 @@ Preserve the existing local RTK requirement: prefix shell commands with `rtk`; u
 
 ## 4. Security rules
 
+### User Platform visual source of truth
+
+- Follow [USER-DESIGN.md](USER-DESIGN.md). The original User Platform reference UI is mandatory visual source of truth: replicate existing reference screens accurately; do not redesign, reinterpret or substitute default component styling.
+- Before each user feature, inspect and reuse its original HTML, CSS, shared components and assets. Convert presentation to React while retaining production APIs and security; never copy prototype authentication or localStorage business data.
+- Only design screens absent from the reference, using its exact visual language. Resolve fonts/icons/styles locally and compare original and implemented pages at identical viewport sizes. Document necessary security/business additions and unavoidable differences.
+
 - Preserve authentication, authorization, CSRF, mandatory administrative TOTP, and session isolation.
 - Reuse the existing permission catalog and enforce resource-level authorization.
 - Preserve minor-account protections and private-content boundaries.

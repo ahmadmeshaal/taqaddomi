@@ -1,0 +1,38 @@
+
+    @layer base {
+      html, body {
+        margin: 0;
+        padding: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      body {
+        overscroll-behavior: none;
+      }
+      main > :first-child {
+        margin-top: 0 !important;
+      }
+      main > :last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
+    .demo-login-note {
+      margin: 0;
+      padding: 9px 11px;
+      border: 1px solid #d7ebc4;
+      border-radius: 12px;
+      background: #f5faef;
+      color: #49633a;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .signup-error {
+      margin: 12px 0 0;
+      color: #b42318;
+      font-size: 12px;
+      font-weight: 700;
+    }
