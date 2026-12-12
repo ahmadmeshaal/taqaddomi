@@ -6,7 +6,7 @@ import { userApi, userMutation } from './user-api'
 
 export function GoogleError() {
   const { language } = usePreferences(), ar = language === 'ar'
-  return <section className="user-auth-card"><h1>{ar ? 'تعذر تسجيل Google' : 'Google sign-in incomplete'}</h1><p className="user-auth-intro">{ar ? 'قد يكون الطلب منتهيًا أو الحساب مرتبطًا بطريقة دخول أخرى. أعد المحاولة، أو ادخل بالطريقة الحالية ثم اربط Google من أمان الحساب.' : 'The request may have expired or the account may use another sign-in method. Try again, or sign in with your existing method and connect Google in account security.'}</p><p className="user-auth-switch"><Link to="/login">{ar ? 'العودة لتسجيل الدخول' : 'Back to login'}</Link></p></section>
+  return <section className="user-auth-card"><h1>{ar ? 'تعذر تسجيل Google' : 'Google sign-in incomplete'}</h1><p className="user-auth-intro">{ar ? 'قد يكون الطلب منتهيًا أو الحساب مرتبطًا بطريقة دخول أخرى. أعد المحاولة، أو ادخل بالطريقة الحالية ثم اربط Google من أمان الحساب.' : 'The request may have expired or the account may use another sign-in method. Try again, or sign in with your existing method and connect Google in account security.'}</p><p className="user-auth-switch"><Link to="/login">{ar ? 'العودة لتسجيل الدخول' : 'Back to login'}</Link> · <Link to="/account/recover">{ar ? 'إعادة التفعيل أو إلغاء الحذف' : 'Reactivate or cancel deletion'}</Link></p></section>
 }
 
 export function GoogleComplete() {
@@ -27,7 +27,7 @@ export function GoogleComplete() {
     {profile && <form onSubmit={async event => {
       event.preventDefault(); if (busy) return
       const data = Object.fromEntries(new FormData(event.currentTarget)); setBusy(true); setError(''); setFields({})
-      try { await userMutation('/google/complete', data); location.assign('/app') }
+      try { await userMutation('/google/complete', data); location.assign('/app/onboarding') }
       catch (failure) {
         setFields(axios.isAxiosError(failure) ? failure.response?.data.errors ?? {} : {})
         setError(ar ? 'راجع بياناتك. إن انتهى الطلب، ابدأ تسجيل Google مجددًا.' : 'Check your details. If the request expired, start Google sign-in again.'); setBusy(false)

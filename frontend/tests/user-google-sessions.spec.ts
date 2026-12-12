@@ -4,6 +4,13 @@ import fs from 'node:fs'
 const identity = { id: 1, full_name: 'Example User', username: 'example.user', email: 'example@gmail.com', email_verified: false }
 const screenshots = '../docs/frontend/user/03-screenshots'
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/user/me/**', route => route.fulfill({ json: { data: route.request().url().endsWith('/settings')
+    ? { locale: 'en', theme: 'light', timezone: 'Asia/Amman', messaging_privacy: 'nobody', notification_preferences: { security: true }, onboarding_state: { completed: false, skipped: false, current_step: 0 } }
+    : { ...identity, interests: [], avatar_url: null, cover_url: null } } }))
+  await page.route('**/api/v1/user/categories', route => route.fulfill({ json: { data: [] } }))
+})
+
 test('Google buttons preserve corrected visuals and fail safely when configuration is unavailable', async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem('taqaddomi.language', 'en'); localStorage.setItem('taqaddomi.theme', 'light') })
   await page.route('**/api/v1/user/auth/**', route => {
@@ -66,7 +73,7 @@ test('Google registration completion validates required fields and uses actual c
   await page.getByLabel('Date of birth').fill('2000-01-01')
   await page.screenshot({ path: `${screenshots}/google-completion-desktop.png`, fullPage: true })
   await page.getByRole('button', { name: 'Create Account', exact: true }).click()
-  await expect(page.getByRole('heading', { name: /Example/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Choose your interests' })).toBeVisible()
   await expect(page.getByText('You can use your account now.', { exact: false })).toBeVisible()
   expect(submissions).toBe(1)
 })

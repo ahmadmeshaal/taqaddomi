@@ -233,6 +233,10 @@
       "key": "user_device_ref",
       "value": "",
       "type": "string"
+    },
+    {
+      "key": "user_profile_base_url",
+      "value": "http://localhost:8000/api/v1/user"
     }
   ],
   "item": [
@@ -12218,6 +12222,602 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "User Onboarding Profile and Settings U03",
+      "item": [
+        {
+          "name": "Own profile",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/me/profile",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Update profile",
+          "request": {
+            "method": "PATCH",
+            "url": "{{user_profile_base_url}}/me/profile",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Example User\",\n  \"bio\": \"My own biography\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Public profile",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/profiles/{{user_username}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Protected avatar",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/profiles/{{user_username}}/images/avatar",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Account settings",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/me/settings",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Save preferences",
+          "request": {
+            "method": "PATCH",
+            "url": "{{user_profile_base_url}}/me/settings",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"locale\": \"en\",\n  \"theme\": \"system\",\n  \"timezone\": \"Asia/Amman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Active interest categories",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/categories",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Save optional onboarding",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/me/onboarding",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"save\",\n  \"current_step\": 1,\n  \"interests\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Complete optional onboarding",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/me/onboarding",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"complete\",\n  \"interests\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Skip onboarding",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/me/onboarding",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"skip\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Update interests after onboarding",
+          "request": {
+            "method": "PATCH",
+            "url": "{{user_profile_base_url}}/me/interests",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"interests\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Remove avatar",
+          "request": {
+            "method": "DELETE",
+            "url": "{{user_profile_base_url}}/me/images/avatar",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Change username with identity proof",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/me/username",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"example.new\",\n  \"current_password\": \"{{user_current_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Deactivate (disposable account only)",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/me/lifecycle",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"deactivate\",\n  \"confirmation\": \"DEACTIVATE\",\n  \"acknowledged\": true,\n  \"current_password\": \"{{user_current_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Request deletion grace period (disposable account only)",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/me/lifecycle",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"delete\",\n  \"confirmation\": \"DELETE\",\n  \"acknowledged\": true,\n  \"current_password\": \"{{user_current_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Prove voluntary-state account ownership",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/lifecycle/prove",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity\": \"{{user_identity}}\",\n  \"password\": \"{{user_current_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Review voluntary-state status",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/lifecycle/status",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Explicit reactivation",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/lifecycle/restore",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmation\": \"REACTIVATE\",\n  \"reviewed_visibility\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Cancel deletion within 30 days",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/lifecycle/restore",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"confirmation\": \"CANCEL DELETION\",\n  \"reviewed_visibility\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Own export history",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/me/exports",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Request free asynchronous export",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/me/exports",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"selection\": [\n    \"account\",\n    \"settings\",\n    \"tracking\",\n    \"community\",\n    \"messages\",\n    \"ai\",\n    \"transactions\",\n    \"media\"\n  ],\n  \"current_password\": \"{{user_current_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Download protected export",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/me/exports/{{user_export_id}}/download",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{user_current_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an isolated disposable regular-user session. Obtain CSRF from User Authentication. Lifecycle examples revoke sessions; permanent purge is intentionally unavailable pending a retention policy. Never run lifecycle actions against development/demo users. Message export includes authored messages only; third-party message-copy export remains pending messaging policy."
+          }
+        },
+        {
+          "name": "Upload protected avatar (select fixture file)",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/me/images/avatar",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Select a disposable JPG/PNG/WebP image. Avatar maximum 5 MB; cover uses /me/images/cover and maximum 10 MB. Both have a 4096px processing bound and safe-memory preflight. Never set Content-Type manually for multipart."
+          }
         }
       ]
     }
