@@ -1,0 +1,2618 @@
+/* Generated from the original reference snapshots by scripts/build-user-reference.cjs. */
+.user-auth-root.reference-login *, .user-auth-root.reference-login ::before, .user-auth-root.reference-login::before, .user-auth-root.reference-login ::after, .user-auth-root.reference-login::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+.user-auth-root.reference-login ::backdrop, .user-auth-root.reference-login::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}/*
+! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
+*//*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+.user-auth-root.reference-login *,
+.user-auth-root.reference-login ::before,
+.user-auth-root.reference-login::before,
+.user-auth-root.reference-login ::after,
+.user-auth-root.reference-login::after {
+  box-sizing: border-box; /* 1 */
+  border-width: 0; /* 2 */
+  border-style: solid; /* 2 */
+  border-color: #e5e7eb; /* 2 */
+}
+
+.user-auth-root.reference-login ::before,
+.user-auth-root.reference-login::before,
+.user-auth-root.reference-login ::after,
+.user-auth-root.reference-login::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+.user-auth-root.reference-login,
+.user-auth-root.reference-login {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+  -moz-tab-size: 4; /* 3 */
+  tab-size: 4; /* 3 */
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"; /* 4 */
+  font-feature-settings: normal; /* 5 */
+  font-variation-settings: normal; /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+.user-auth-root.reference-login {
+  margin: 0; /* 1 */
+  line-height: inherit; /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+.user-auth-root.reference-login hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+.user-auth-root.reference-login abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+.user-auth-root.reference-login h1,
+.user-auth-root.reference-login h2,
+.user-auth-root.reference-login h3,
+.user-auth-root.reference-login h4,
+.user-auth-root.reference-login h5,
+.user-auth-root.reference-login h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+.user-auth-root.reference-login a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+.user-auth-root.reference-login b,
+.user-auth-root.reference-login strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+.user-auth-root.reference-login code,
+.user-auth-root.reference-login kbd,
+.user-auth-root.reference-login samp,
+.user-auth-root.reference-login pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* 1 */
+  font-feature-settings: normal; /* 2 */
+  font-variation-settings: normal; /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+.user-auth-root.reference-login small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+.user-auth-root.reference-login sub,
+.user-auth-root.reference-login sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.user-auth-root.reference-login sub {
+  bottom: -0.25em;
+}
+
+.user-auth-root.reference-login sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+.user-auth-root.reference-login table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+.user-auth-root.reference-login button,
+.user-auth-root.reference-login input,
+.user-auth-root.reference-login optgroup,
+.user-auth-root.reference-login select,
+.user-auth-root.reference-login textarea {
+  font-family: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-size: 100%; /* 1 */
+  font-weight: inherit; /* 1 */
+  line-height: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+.user-auth-root.reference-login button,
+.user-auth-root.reference-login select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+.user-auth-root.reference-login button,
+.user-auth-root.reference-login input:where([type='button']),
+.user-auth-root.reference-login input:where([type='reset']),
+.user-auth-root.reference-login input:where([type='submit']) {
+  -webkit-appearance: button; /* 1 */
+  background-color: transparent; /* 2 */
+  background-image: none; /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+.user-auth-root.reference-login :-moz-focusring, .user-auth-root.reference-login:-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+.user-auth-root.reference-login :-moz-ui-invalid, .user-auth-root.reference-login:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+.user-auth-root.reference-login progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+.user-auth-root.reference-login ::-webkit-inner-spin-button,
+.user-auth-root.reference-login::-webkit-inner-spin-button,
+.user-auth-root.reference-login ::-webkit-outer-spin-button,
+.user-auth-root.reference-login::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+.user-auth-root.reference-login [type='search'], .user-auth-root.reference-login[type='search'] {
+  -webkit-appearance: textfield; /* 1 */
+  outline-offset: -2px; /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+.user-auth-root.reference-login ::-webkit-search-decoration, .user-auth-root.reference-login::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+.user-auth-root.reference-login ::-webkit-file-upload-button, .user-auth-root.reference-login::-webkit-file-upload-button {
+  -webkit-appearance: button; /* 1 */
+  font: inherit; /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+.user-auth-root.reference-login summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+.user-auth-root.reference-login blockquote,
+.user-auth-root.reference-login dl,
+.user-auth-root.reference-login dd,
+.user-auth-root.reference-login h1,
+.user-auth-root.reference-login h2,
+.user-auth-root.reference-login h3,
+.user-auth-root.reference-login h4,
+.user-auth-root.reference-login h5,
+.user-auth-root.reference-login h6,
+.user-auth-root.reference-login hr,
+.user-auth-root.reference-login figure,
+.user-auth-root.reference-login p,
+.user-auth-root.reference-login pre {
+  margin: 0;
+}
+
+.user-auth-root.reference-login fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+.user-auth-root.reference-login legend {
+  padding: 0;
+}
+
+.user-auth-root.reference-login ol,
+.user-auth-root.reference-login ul,
+.user-auth-root.reference-login menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+.user-auth-root.reference-login dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+.user-auth-root.reference-login textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+.user-auth-root.reference-login input::placeholder,
+.user-auth-root.reference-login textarea::placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+.user-auth-root.reference-login button,
+.user-auth-root.reference-login [role="button"],
+.user-auth-root.reference-login[role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+.user-auth-root.reference-login :disabled, .user-auth-root.reference-login:disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+.user-auth-root.reference-login img,
+.user-auth-root.reference-login svg,
+.user-auth-root.reference-login video,
+.user-auth-root.reference-login canvas,
+.user-auth-root.reference-login audio,
+.user-auth-root.reference-login iframe,
+.user-auth-root.reference-login embed,
+.user-auth-root.reference-login object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+.user-auth-root.reference-login img,
+.user-auth-root.reference-login video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+.user-auth-root.reference-login [hidden]:where(:not([hidden="until-found"])), .user-auth-root.reference-login[hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}.user-auth-root.reference-login .sr-only, .user-auth-root.reference-login.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}.user-auth-root.reference-login .pointer-events-none, .user-auth-root.reference-login.pointer-events-none {
+  pointer-events: none;
+}.user-auth-root.reference-login .absolute, .user-auth-root.reference-login.absolute {
+  position: absolute;
+}.user-auth-root.reference-login .relative, .user-auth-root.reference-login.relative {
+  position: relative;
+}.user-auth-root.reference-login .sticky, .user-auth-root.reference-login.sticky {
+  position: sticky;
+}.user-auth-root.reference-login .left-3\.5, .user-auth-root.reference-login.left-3\.5 {
+  left: 0.875rem;
+}.user-auth-root.reference-login .right-3\.5, .user-auth-root.reference-login.right-3\.5 {
+  right: 0.875rem;
+}.user-auth-root.reference-login .top-0, .user-auth-root.reference-login.top-0 {
+  top: 0px;
+}.user-auth-root.reference-login .z-50, .user-auth-root.reference-login.z-50 {
+  z-index: 50;
+}.user-auth-root.reference-login .mx-auto, .user-auth-root.reference-login.mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}.user-auth-root.reference-login .my-5, .user-auth-root.reference-login.my-5 {
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+}.user-auth-root.reference-login .mb-5, .user-auth-root.reference-login.mb-5 {
+  margin-bottom: 1.25rem;
+}.user-auth-root.reference-login .mb-6, .user-auth-root.reference-login.mb-6 {
+  margin-bottom: 1.5rem;
+}.user-auth-root.reference-login .ml-1, .user-auth-root.reference-login.ml-1 {
+  margin-left: 0.25rem;
+}.user-auth-root.reference-login .mt-1\.5, .user-auth-root.reference-login.mt-1\.5 {
+  margin-top: 0.375rem;
+}.user-auth-root.reference-login .mt-6, .user-auth-root.reference-login.mt-6 {
+  margin-top: 1.5rem;
+}.user-auth-root.reference-login .flex, .user-auth-root.reference-login.flex {
+  display: flex;
+}.user-auth-root.reference-login .hidden, .user-auth-root.reference-login.hidden {
+  display: none;
+}.user-auth-root.reference-login .h-10, .user-auth-root.reference-login.h-10 {
+  height: 2.5rem;
+}.user-auth-root.reference-login .h-5, .user-auth-root.reference-login.h-5 {
+  height: 1.25rem;
+}.user-auth-root.reference-login .h-px, .user-auth-root.reference-login.h-px {
+  height: 1px;
+}.user-auth-root.reference-login .min-h-screen, .user-auth-root.reference-login.min-h-screen {
+  min-height: 100vh;
+}.user-auth-root.reference-login .w-10, .user-auth-root.reference-login.w-10 {
+  width: 2.5rem;
+}.user-auth-root.reference-login .w-5, .user-auth-root.reference-login.w-5 {
+  width: 1.25rem;
+}.user-auth-root.reference-login .w-full, .user-auth-root.reference-login.w-full {
+  width: 100%;
+}.user-auth-root.reference-login .max-w-7xl, .user-auth-root.reference-login.max-w-7xl {
+  max-width: 80rem;
+}.user-auth-root.reference-login .max-w-\[1140px\], .user-auth-root.reference-login.max-w-\[1140px\] {
+  max-width: 1140px;
+}.user-auth-root.reference-login .flex-1, .user-auth-root.reference-login.flex-1 {
+  flex: 1 1 0%;
+}.user-auth-root.reference-login .shrink-0, .user-auth-root.reference-login.shrink-0 {
+  flex-shrink: 0;
+}.user-auth-root.reference-login .cursor-pointer, .user-auth-root.reference-login.cursor-pointer {
+  cursor: pointer;
+}.user-auth-root.reference-login .select-none, .user-auth-root.reference-login.select-none {
+  user-select: none;
+}.user-auth-root.reference-login .flex-col, .user-auth-root.reference-login.flex-col {
+  flex-direction: column;
+}.user-auth-root.reference-login .items-center, .user-auth-root.reference-login.items-center {
+  align-items: center;
+}.user-auth-root.reference-login .justify-center, .user-auth-root.reference-login.justify-center {
+  justify-content: center;
+}.user-auth-root.reference-login .justify-between, .user-auth-root.reference-login.justify-between {
+  justify-content: space-between;
+}.user-auth-root.reference-login .gap-1\.5, .user-auth-root.reference-login.gap-1\.5 {
+  gap: 0.375rem;
+}.user-auth-root.reference-login .gap-2, .user-auth-root.reference-login.gap-2 {
+  gap: 0.5rem;
+}.user-auth-root.reference-login .gap-2\.5, .user-auth-root.reference-login.gap-2\.5 {
+  gap: 0.625rem;
+}.user-auth-root.reference-login .gap-3, .user-auth-root.reference-login.gap-3 {
+  gap: 0.75rem;
+}.user-auth-root.reference-login .gap-4, .user-auth-root.reference-login.gap-4 {
+  gap: 1rem;
+}.user-auth-root.reference-login .rounded-2xl, .user-auth-root.reference-login.rounded-2xl {
+  border-radius: 1rem;
+}.user-auth-root.reference-login .rounded-3xl, .user-auth-root.reference-login.rounded-3xl {
+  border-radius: 1.5rem;
+}.user-auth-root.reference-login .rounded-full, .user-auth-root.reference-login.rounded-full {
+  border-radius: 9999px;
+}.user-auth-root.reference-login .rounded-lg, .user-auth-root.reference-login.rounded-lg {
+  border-radius: 2rem;
+}.user-auth-root.reference-login .rounded-xl, .user-auth-root.reference-login.rounded-xl {
+  border-radius: 3rem;
+}.user-auth-root.reference-login .border, .user-auth-root.reference-login.border {
+  border-width: 1px;
+}.user-auth-root.reference-login .border-0, .user-auth-root.reference-login.border-0 {
+  border-width: 0px;
+}.user-auth-root.reference-login .border-2, .user-auth-root.reference-login.border-2 {
+  border-width: 2px;
+}.user-auth-root.reference-login .border-b, .user-auth-root.reference-login.border-b {
+  border-bottom-width: 1px;
+}.user-auth-root.reference-login .border-b-4, .user-auth-root.reference-login.border-b-4 {
+  border-bottom-width: 4px;
+}.user-auth-root.reference-login .border-t, .user-auth-root.reference-login.border-t {
+  border-top-width: 1px;
+}.user-auth-root.reference-login .border-\[\#46a302\], .user-auth-root.reference-login.border-\[\#46a302\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(70 163 2 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-login .border-\[\#ECE6D9\], .user-auth-root.reference-login.border-\[\#ECE6D9\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(236 230 217 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-login .border-\[\#ECE6D9\]\/60, .user-auth-root.reference-login.border-\[\#ECE6D9\]\/60 {
+  border-color: rgb(236 230 217 / 0.6);
+}.user-auth-root.reference-login .border-\[\#ECE6D9\]\/70, .user-auth-root.reference-login.border-\[\#ECE6D9\]\/70 {
+  border-color: rgb(236 230 217 / 0.7);
+}.user-auth-root.reference-login .border-\[\#ded5c2\], .user-auth-root.reference-login.border-\[\#ded5c2\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(222 213 194 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-login .border-\[\#dfd7c4\], .user-auth-root.reference-login.border-\[\#dfd7c4\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(223 215 196 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-login .border-b-\[\#347a01\], .user-auth-root.reference-login.border-b-\[\#347a01\] {
+  --tw-border-opacity: 1;
+  border-bottom-color: rgb(52 122 1 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-login .bg-\[\#58cc02\], .user-auth-root.reference-login.bg-\[\#58cc02\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(88 204 2 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-login .bg-\[\#ECE6D9\], .user-auth-root.reference-login.bg-\[\#ECE6D9\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(236 230 217 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-login .bg-\[\#FAF8F5\], .user-auth-root.reference-login.bg-\[\#FAF8F5\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(250 248 245 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-login .bg-\[\#FAF8F5\]\/90, .user-auth-root.reference-login.bg-\[\#FAF8F5\]\/90 {
+  background-color: rgb(250 248 245 / 0.9);
+}.user-auth-root.reference-login .bg-\[\#FCF9F2\], .user-auth-root.reference-login.bg-\[\#FCF9F2\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(252 249 242 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-login .bg-\[\#ede7d8\], .user-auth-root.reference-login.bg-\[\#ede7d8\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(237 231 216 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-login .bg-white, .user-auth-root.reference-login.bg-white {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-login .p-1, .user-auth-root.reference-login.p-1 {
+  padding: 0.25rem;
+}.user-auth-root.reference-login .px-3, .user-auth-root.reference-login.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}.user-auth-root.reference-login .px-4, .user-auth-root.reference-login.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}.user-auth-root.reference-login .px-5, .user-auth-root.reference-login.px-5 {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}.user-auth-root.reference-login .px-6, .user-auth-root.reference-login.px-6 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}.user-auth-root.reference-login .py-1, .user-auth-root.reference-login.py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}.user-auth-root.reference-login .py-1\.5, .user-auth-root.reference-login.py-1\.5 {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}.user-auth-root.reference-login .py-2, .user-auth-root.reference-login.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}.user-auth-root.reference-login .py-2\.5, .user-auth-root.reference-login.py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}.user-auth-root.reference-login .py-3, .user-auth-root.reference-login.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}.user-auth-root.reference-login .py-3\.5, .user-auth-root.reference-login.py-3\.5 {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}.user-auth-root.reference-login .py-4, .user-auth-root.reference-login.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}.user-auth-root.reference-login .py-5, .user-auth-root.reference-login.py-5 {
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}.user-auth-root.reference-login .py-8, .user-auth-root.reference-login.py-8 {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+}.user-auth-root.reference-login .pl-11, .user-auth-root.reference-login.pl-11 {
+  padding-left: 2.75rem;
+}.user-auth-root.reference-login .pr-11, .user-auth-root.reference-login.pr-11 {
+  padding-right: 2.75rem;
+}.user-auth-root.reference-login .pr-4, .user-auth-root.reference-login.pr-4 {
+  padding-right: 1rem;
+}.user-auth-root.reference-login .pt-1, .user-auth-root.reference-login.pt-1 {
+  padding-top: 0.25rem;
+}.user-auth-root.reference-login .pt-2, .user-auth-root.reference-login.pt-2 {
+  padding-top: 0.5rem;
+}.user-auth-root.reference-login .pt-4, .user-auth-root.reference-login.pt-4 {
+  padding-top: 1rem;
+}.user-auth-root.reference-login .text-center, .user-auth-root.reference-login.text-center {
+  text-align: center;
+}.user-auth-root.reference-login .font-body-md, .user-auth-root.reference-login.font-body-md {
+  font-family: Plus Jakarta Sans;
+}.user-auth-root.reference-login .text-2xl, .user-auth-root.reference-login.text-2xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}.user-auth-root.reference-login .text-\[16px\], .user-auth-root.reference-login.text-\[16px\] {
+  font-size: 16px;
+}.user-auth-root.reference-login .text-\[18px\], .user-auth-root.reference-login.text-\[18px\] {
+  font-size: 18px;
+}.user-auth-root.reference-login .text-\[20px\], .user-auth-root.reference-login.text-\[20px\] {
+  font-size: 20px;
+}.user-auth-root.reference-login .text-base, .user-auth-root.reference-login.text-base {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}.user-auth-root.reference-login .text-body-md, .user-auth-root.reference-login.text-body-md {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}.user-auth-root.reference-login .text-sm, .user-auth-root.reference-login.text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}.user-auth-root.reference-login .text-xl, .user-auth-root.reference-login.text-xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}.user-auth-root.reference-login .text-xs, .user-auth-root.reference-login.text-xs {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}.user-auth-root.reference-login .font-black, .user-auth-root.reference-login.font-black {
+  font-weight: 900;
+}.user-auth-root.reference-login .font-bold, .user-auth-root.reference-login.font-bold {
+  font-weight: 700;
+}.user-auth-root.reference-login .font-extrabold, .user-auth-root.reference-login.font-extrabold {
+  font-weight: 800;
+}.user-auth-root.reference-login .font-medium, .user-auth-root.reference-login.font-medium {
+  font-weight: 500;
+}.user-auth-root.reference-login .font-semibold, .user-auth-root.reference-login.font-semibold {
+  font-weight: 600;
+}.user-auth-root.reference-login .tracking-tight, .user-auth-root.reference-login.tracking-tight {
+  letter-spacing: -0.025em;
+}.user-auth-root.reference-login .text-\[\#22221b\], .user-auth-root.reference-login.text-\[\#22221b\] {
+  --tw-text-opacity: 1;
+  color: rgb(34 34 27 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-\[\#2b2b24\], .user-auth-root.reference-login.text-\[\#2b2b24\] {
+  --tw-text-opacity: 1;
+  color: rgb(43 43 36 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-\[\#525046\], .user-auth-root.reference-login.text-\[\#525046\] {
+  --tw-text-opacity: 1;
+  color: rgb(82 80 70 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-\[\#58cc02\], .user-auth-root.reference-login.text-\[\#58cc02\] {
+  --tw-text-opacity: 1;
+  color: rgb(88 204 2 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-\[\#757264\], .user-auth-root.reference-login.text-\[\#757264\] {
+  --tw-text-opacity: 1;
+  color: rgb(117 114 100 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-on-surface, .user-auth-root.reference-login.text-on-surface {
+  --tw-text-opacity: 1;
+  color: rgb(28 28 24 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-stone-400, .user-auth-root.reference-login.text-stone-400 {
+  --tw-text-opacity: 1;
+  color: rgb(168 162 158 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-stone-500, .user-auth-root.reference-login.text-stone-500 {
+  --tw-text-opacity: 1;
+  color: rgb(120 113 108 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-stone-600, .user-auth-root.reference-login.text-stone-600 {
+  --tw-text-opacity: 1;
+  color: rgb(87 83 78 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-stone-700, .user-auth-root.reference-login.text-stone-700 {
+  --tw-text-opacity: 1;
+  color: rgb(68 64 60 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-stone-800, .user-auth-root.reference-login.text-stone-800 {
+  --tw-text-opacity: 1;
+  color: rgb(41 37 36 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-stone-900, .user-auth-root.reference-login.text-stone-900 {
+  --tw-text-opacity: 1;
+  color: rgb(28 25 23 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .text-transparent, .user-auth-root.reference-login.text-transparent {
+  color: transparent;
+}.user-auth-root.reference-login .text-white, .user-auth-root.reference-login.text-white {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .underline, .user-auth-root.reference-login.underline {
+  text-decoration-line: underline;
+}.user-auth-root.reference-login .underline-offset-4, .user-auth-root.reference-login.underline-offset-4 {
+  text-underline-offset: 4px;
+}.user-auth-root.reference-login .shadow-\[0_4px_24px_rgba\(0\2c 0\2c 0\2c 0\.03\)\], .user-auth-root.reference-login.shadow-\[0_4px_24px_rgba\(0\2c 0\2c 0\2c 0\.03\)\] {
+  --tw-shadow: 0 4px 24px rgba(0,0,0,0.03);
+  --tw-shadow-colored: 0 4px 24px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.user-auth-root.reference-login .shadow-sm, .user-auth-root.reference-login.shadow-sm {
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.user-auth-root.reference-login .backdrop-blur-md, .user-auth-root.reference-login.backdrop-blur-md {
+  --tw-backdrop-blur: blur(12px);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+}.user-auth-root.reference-login .transition-all, .user-auth-root.reference-login.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.user-auth-root.reference-login .transition-colors, .user-auth-root.reference-login.transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.user-auth-root.reference-login .transition-transform, .user-auth-root.reference-login.transition-transform {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.user-auth-root.reference-login .placeholder\:text-stone-400::placeholder, .user-auth-root.reference-login.placeholder\:text-stone-400::placeholder {
+  --tw-text-opacity: 1;
+  color: rgb(168 162 158 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .hover\:bg-\[\#FAF8F5\]:hover, .user-auth-root.reference-login.hover\:bg-\[\#FAF8F5\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(250 248 245 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-login .hover\:bg-\[\#ede7d8\]\/60:hover, .user-auth-root.reference-login.hover\:bg-\[\#ede7d8\]\/60:hover {
+  background-color: rgb(237 231 216 / 0.6);
+}.user-auth-root.reference-login .hover\:text-\[\#22221b\]:hover, .user-auth-root.reference-login.hover\:text-\[\#22221b\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(34 34 27 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .hover\:text-\[\#2b2b24\]:hover, .user-auth-root.reference-login.hover\:text-\[\#2b2b24\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(43 43 36 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .hover\:text-\[\#46a302\]:hover, .user-auth-root.reference-login.hover\:text-\[\#46a302\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(70 163 2 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .hover\:text-stone-700:hover, .user-auth-root.reference-login.hover\:text-stone-700:hover {
+  --tw-text-opacity: 1;
+  color: rgb(68 64 60 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-login .focus\:bg-white:focus, .user-auth-root.reference-login.focus\:bg-white:focus {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-login .focus\:outline-none:focus, .user-auth-root.reference-login.focus\:outline-none:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}.user-auth-root.reference-login .focus\:ring-2:focus, .user-auth-root.reference-login.focus\:ring-2:focus {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}.user-auth-root.reference-login .focus\:ring-\[\#58cc02\]\/20:focus, .user-auth-root.reference-login.focus\:ring-\[\#58cc02\]\/20:focus {
+  --tw-ring-color: rgb(88 204 2 / 0.2);
+}.user-auth-root.reference-login .active\:translate-y-0\.5:active, .user-auth-root.reference-login.active\:translate-y-0\.5:active {
+  --tw-translate-y: 0.125rem;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}.user-auth-root.reference-login .group:hover .group-hover\:scale-105, .user-auth-root.reference-login.group:hover .group-hover\:scale-105 {
+  --tw-scale-x: 1.05;
+  --tw-scale-y: 1.05;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}.user-auth-root.reference-login .peer:checked ~ .peer-checked\:border-\[\#46a302\], .user-auth-root.reference-login.peer:checked ~ .peer-checked\:border-\[\#46a302\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(70 163 2 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-login .peer:checked ~ .peer-checked\:bg-\[\#58cc02\], .user-auth-root.reference-login.peer:checked ~ .peer-checked\:bg-\[\#58cc02\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(88 204 2 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-login .peer:checked ~ .peer-checked\:text-white, .user-auth-root.reference-login.peer:checked ~ .peer-checked\:text-white {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}@media (min-width: 640px) {
+
+  .user-auth-root.reference-login .sm\:inline-block, .user-auth-root.reference-login.sm\:inline-block {
+    display: inline-block;
+  }
+
+  .user-auth-root.reference-login .sm\:flex, .user-auth-root.reference-login.sm\:flex {
+    display: flex;
+  }
+
+  .user-auth-root.reference-login .sm\:px-6, .user-auth-root.reference-login.sm\:px-6 {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .user-auth-root.reference-login .sm\:py-10, .user-auth-root.reference-login.sm\:py-10 {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .user-auth-root.reference-login .sm\:text-3xl, .user-auth-root.reference-login.sm\:text-3xl {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+
+  .user-auth-root.reference-login .sm\:text-base, .user-auth-root.reference-login.sm\:text-base {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .user-auth-root.reference-login .sm\:text-sm, .user-auth-root.reference-login.sm\:text-sm {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}@media (min-width: 768px) {
+
+  .user-auth-root.reference-login .md\:flex, .user-auth-root.reference-login.md\:flex {
+    display: flex;
+  }
+}
+@layer base {
+  .user-auth-root.reference-login,
+  .user-auth-root.reference-login {
+    margin: 0;
+    padding: 0;
+  }
+  .user-auth-root.reference-login {
+    overscroll-behavior: none;
+  }
+  .user-auth-root.reference-login main > :first-child {
+    margin-top: 0 !important;
+  }
+  .user-auth-root.reference-login main > :last-child {
+    margin-bottom: 0 !important;
+  }
+}
+.user-auth-root.reference-login ::-webkit-scrollbar, .user-auth-root.reference-login::-webkit-scrollbar {
+  display: none;
+}
+
+.user-auth-root.reference-login .demo-login-note, .user-auth-root.reference-login.demo-login-note {
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid #d7ebc4;
+  border-radius: 12px;
+  background: #f5faef;
+  color: #49633a;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Shared tactile button styles for every page. */
+.user-auth-root.reference-login button {
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.user-auth-root.reference-login button:active {
+  transform: translateY(3px);
+  border-bottom-color: transparent;
+}
+
+.user-auth-root.reference-login .primary-button,
+.user-auth-root.reference-login.primary-button,
+.user-auth-root.reference-login .tactile-button-green,
+.user-auth-root.reference-login.tactile-button-green,
+.user-auth-root.reference-login .btn-tactile-green,
+.user-auth-root.reference-login.btn-tactile-green {
+  background-color: #58cc02;
+  color: #fff;
+  border: 2px solid #3fa002;
+  border-bottom: 5px solid #368202;
+  box-shadow: 0 4px 12px rgba(88, 204, 2, 0.25);
+  transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.user-auth-root.reference-login .primary-button:hover,
+.user-auth-root.reference-login.primary-button:hover,
+.user-auth-root.reference-login .tactile-button-green:hover,
+.user-auth-root.reference-login.tactile-button-green:hover,
+.user-auth-root.reference-login .btn-tactile-green:hover,
+.user-auth-root.reference-login.btn-tactile-green:hover {
+  background-color: #61de02;
+  transform: translateY(-1px);
+}
+
+.user-auth-root.reference-login .primary-button:active,
+.user-auth-root.reference-login.primary-button:active,
+.user-auth-root.reference-login .tactile-button-green:active,
+.user-auth-root.reference-login.tactile-button-green:active,
+.user-auth-root.reference-login .btn-tactile-green:active,
+.user-auth-root.reference-login.btn-tactile-green:active {
+  transform: translateY(4px);
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 4px rgba(88, 204, 2, 0.15);
+}
+
+.user-auth-root.reference-login .tactile-button-white,
+.user-auth-root.reference-login.tactile-button-white,
+.user-auth-root.reference-login .btn-tactile-white,
+.user-auth-root.reference-login.btn-tactile-white {
+  background-color: #fff;
+  color: #2b2b24;
+  border: 2px solid #e5dfd0;
+  border-bottom: 5px solid #d5cdbd;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+  transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.user-auth-root.reference-login .tactile-button-white:hover,
+.user-auth-root.reference-login.tactile-button-white:hover,
+.user-auth-root.reference-login .btn-tactile-white:hover,
+.user-auth-root.reference-login.btn-tactile-white:hover {
+  background-color: #faf7f0;
+  transform: translateY(-1px);
+}
+
+.user-auth-root.reference-login .tactile-button-white:active,
+.user-auth-root.reference-login.tactile-button-white:active,
+.user-auth-root.reference-login .btn-tactile-white:active,
+.user-auth-root.reference-login.btn-tactile-white:active {
+  transform: translateY(4px);
+  border-bottom-color: transparent;
+}
+
+.user-auth-root.reference-login .btn-tactile-danger, .user-auth-root.reference-login.btn-tactile-danger {
+  background-color: #e34b4b;
+  color: #fff;
+  border: 2px solid #c93838;
+  border-bottom: 5px solid #a92b2b;
+  box-shadow: 0 4px 10px rgba(227, 75, 75, 0.2);
+  transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.user-auth-root.reference-login .btn-tactile-danger:hover, .user-auth-root.reference-login.btn-tactile-danger:hover { background-color: #ed5959; transform: translateY(-1px); }
+.user-auth-root.reference-login .btn-tactile-danger:active, .user-auth-root.reference-login.btn-tactile-danger:active { transform: translateY(4px); border-bottom-color: transparent; }
+
+.user-auth-root.reference-login .tactile-button-orange,
+.user-auth-root.reference-login.tactile-button-orange,
+.user-auth-root.reference-login .btn-tactile-orange,
+.user-auth-root.reference-login.btn-tactile-orange {
+  background-color: #ff9600;
+  color: #fff;
+  border: 2px solid #e07e00;
+  border-bottom: 5px solid #be6300;
+  box-shadow: 0 4px 12px rgba(255, 150, 0, 0.25);
+  transition: all 0.12s ease;
+}
+
+.user-auth-root.reference-login .tactile-button-orange:hover,
+.user-auth-root.reference-login.tactile-button-orange:hover,
+.user-auth-root.reference-login .btn-tactile-orange:hover,
+.user-auth-root.reference-login.btn-tactile-orange:hover {
+  background-color: #ffa41c;
+  transform: translateY(-1px);
+}
+
+.user-auth-root.reference-login .tactile-button-orange:active,
+.user-auth-root.reference-login.tactile-button-orange:active,
+.user-auth-root.reference-login .btn-tactile-orange:active,
+.user-auth-root.reference-login.btn-tactile-orange:active {
+  transform: translateY(4px);
+  border-bottom-color: transparent;
+}
+
+/* Keep the blue browser focus box off form fields on every page. */
+.user-auth-root.reference-login input:focus,
+.user-auth-root.reference-login input:focus-visible,
+.user-auth-root.reference-login textarea:focus,
+.user-auth-root.reference-login textarea:focus-visible,
+.user-auth-root.reference-login select:focus,
+.user-auth-root.reference-login select:focus-visible {
+  outline: none !important;
+}
+
+.user-auth-root.reference-login .password-toggle:active, .user-auth-root.reference-login.password-toggle:active {
+  transform: translateY(2px) scale(0.92);
+}
+
+
+/* Same rounded shape for form fields on every auth page. */
+.user-auth-root.reference-login .auth-input, .user-auth-root.reference-login.auth-input {
+  border-radius: 12px !important;
+}
+
+
+/* Shared sizing and spacing for login and signup cards. */
+.user-auth-root.reference-login .auth-card-wrap, .user-auth-root.reference-login.auth-card-wrap {
+  width: 100%;
+  max-width: 480px !important;
+  margin: 0 auto;
+}
+.user-auth-root.reference-login .auth-card, .user-auth-root.reference-login.auth-card {
+  width: 100%;
+  padding: 24px !important;
+  border-radius: 24px !important;
+}
+.user-auth-root.reference-login .auth-page-signup, .user-auth-root.reference-login.auth-page-signup {
+  min-height: 100vh;
+  padding: 104px 16px 24px;
+}
+.user-auth-root.reference-login .auth-signup-form, .user-auth-root.reference-login.auth-signup-form {
+  gap: 12px !important;
+}
+.user-auth-root.reference-login .auth-signup-form .auth-field input, .user-auth-root.reference-login.auth-signup-form .auth-field input {
+  height: 48px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.user-auth-root.reference-login .auth-card-heading, .user-auth-root.reference-login.auth-card-heading {
+  margin-bottom: 16px !important;
+}
+.user-auth-root.reference-login .auth-divider, .user-auth-root.reference-login.auth-divider {
+  margin-top: 16px !important;
+  margin-bottom: 16px !important;
+}
+@media (max-width: 520px) {
+  .user-auth-root.reference-login .auth-card, .user-auth-root.reference-login.auth-card { padding: 20px !important; }
+  .user-auth-root.reference-login .auth-page-signup, .user-auth-root.reference-login.auth-page-signup { padding-right: 12px; padding-left: 12px; }
+}
+
+
+/* Auth pages use the same sticky navigation spacing as the landing page. */
+.user-auth-root.reference-login .auth-page-signup, .user-auth-root.reference-login.auth-page-signup {
+  min-height: calc(100vh - 72px);
+  padding: 24px 16px !important;
+}
+
+/* Keep the login and signup navbar at the landing page's exact scale. */
+.user-auth-root.reference-login header.sticky.top-0.z-50 > .max-w-7xl {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+.user-auth-root.reference-login header.sticky.top-0.z-50 .w-10.h-10 {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.user-auth-root.reference-login header.sticky.top-0.z-50 .text-xl {
+  font-size: 1.1rem;
+}
+.user-auth-root.reference-login header.sticky.top-0.z-50 nav a {
+  padding: 0.4rem 0.65rem;
+  font-size: 0.75rem;
+}
+.user-auth-root.reference-login header.sticky.top-0.z-50 a.btn-tactile-green {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.72rem;
+}
+
+
+/* Use the landing hero's pill-shaped corners for every shared tactile button. */
+.user-auth-root.reference-login .primary-button,
+.user-auth-root.reference-login.primary-button,
+.user-auth-root.reference-login .tactile-button-green,
+.user-auth-root.reference-login.tactile-button-green,
+.user-auth-root.reference-login .btn-tactile-green,
+.user-auth-root.reference-login.btn-tactile-green,
+.user-auth-root.reference-login .tactile-button-white,
+.user-auth-root.reference-login.tactile-button-white,
+.user-auth-root.reference-login .btn-tactile-white,
+.user-auth-root.reference-login.btn-tactile-white,
+.user-auth-root.reference-login .tactile-button-orange,
+.user-auth-root.reference-login.tactile-button-orange,
+.user-auth-root.reference-login .btn-tactile-orange,
+.user-auth-root.reference-login.btn-tactile-orange {
+  border-radius: 9999px !important;
+}
+
+/* Shared palette fallback also supports public pages that only load Tailwind. */
+.user-auth-root.reference-login {
+  --color-page: #fbf9f1;
+  --color-card: #ffffff;
+  --color-soft: #faf8f0;
+  --color-soft-hover: #f2ede0;
+  --color-border: #e7e2d2;
+  --color-text: #1b1c17;
+  --color-muted: #5f6d56;
+  --color-green-text: #2b6c00;
+}
+
+.dark .user-auth-root.reference-login {
+  color-scheme: dark;
+  --color-page: #151812;
+  --color-card: #20251d;
+  --color-soft: #272d23;
+  --color-soft-hover: #333b2c;
+  --color-border: #3c4535;
+  --color-text: #f1f4eb;
+  --color-muted: #b0baa5;
+  --color-green-text: #a5e875;
+}
+
+.dark .user-auth-root.reference-login { color: var(--color-text) !important; background: var(--color-page) !important; }
+.dark .user-auth-root.reference-login :is(.sidebar, .topbar, .profile, .search, .top-button, .tracker-card, .stat-card,
+  .profile-hero, .profile-stat, .profile-panel, .profile-editor-dialog, .community-post,
+  .community-side-card, .feed-search, .feed-filter, .week-panel, .today-panel, .daily-note,
+  .detail-stat, .details-panel, .details-edit-dialog, .tracker-dialog, .entry-dialog,
+  .confirm-dialog-card, .auth-card, dialog), .dark .user-auth-root.reference-login:is(.sidebar, .topbar, .profile, .search, .top-button, .tracker-card, .stat-card,
+  .profile-hero, .profile-stat, .profile-panel, .profile-editor-dialog, .community-post,
+  .community-side-card, .feed-search, .feed-filter, .week-panel, .today-panel, .daily-note,
+  .detail-stat, .details-panel, .details-edit-dialog, .tracker-dialog, .entry-dialog,
+  .confirm-dialog-card, .auth-card, dialog) {
+  color: var(--color-text);
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+}
+
+.dark .user-auth-root.reference-login :is(input, textarea, select), .dark .user-auth-root.reference-login:is(input, textarea, select) { color: var(--color-text) !important; background-color: var(--color-soft) !important; border-color: var(--color-border) !important; }
+.dark .user-auth-root.reference-login :is(input, textarea, select)::placeholder, .dark .user-auth-root.reference-login:is(input, textarea, select)::placeholder { color: var(--color-muted) !important; }
+.dark .user-auth-root.reference-login .navigation a, .dark .user-auth-root.reference-login.navigation a { color: var(--color-muted); }
+.dark .user-auth-root.reference-login .navigation a:hover, .dark .user-auth-root.reference-login.navigation a:hover, .dark .user-auth-root.reference-login .top-button:hover, .dark .user-auth-root.reference-login.top-button:hover { color: var(--color-text); background: var(--color-soft-hover); }
+.dark .user-auth-root.reference-login .navigation a.selected, .dark .user-auth-root.reference-login.navigation a.selected, .dark .user-auth-root.reference-login .profile.is-current, .dark .user-auth-root.reference-login.profile.is-current, .dark .user-auth-root.reference-login .bottom-nav a.selected, .dark .user-auth-root.reference-login.bottom-nav a.selected { border-color: #456b2e; background: #2c4220; color: #c4f19f; }
+.dark .user-auth-root.reference-login .topbar, .dark .user-auth-root.reference-login.topbar, .dark .user-auth-root.reference-login .bottom-nav, .dark .user-auth-root.reference-login.bottom-nav { background: #1b201bf2; border-color: var(--color-border); }
+.dark .user-auth-root.reference-login .bottom-nav a, .dark .user-auth-root.reference-login.bottom-nav a { color: var(--color-muted); }
+.dark .user-auth-root.reference-login .person-follow-button, .dark .user-auth-root.reference-login.person-follow-button, .dark .user-auth-root.reference-login .social-tab span, .dark .user-auth-root.reference-login.social-tab span { background: var(--color-soft); color: var(--color-text); border-color: var(--color-border); }
+.dark .user-auth-root.reference-login .person-message-button, .dark .user-auth-root.reference-login.person-message-button { background: #2a3b21; border-color: #456b2e; color: #c4f19f; }
+
+/* Tailwind-based landing and account screens. */
+.dark .user-auth-root.reference-login [class~="bg-white"], .dark .user-auth-root.reference-login[class~="bg-white"], .dark .user-auth-root.reference-login [class*="bg-[#FAF8F5]"], .dark .user-auth-root.reference-login[class*="bg-[#FAF8F5]"], .dark .user-auth-root.reference-login [class*="bg-[#FCF9F2]"], .dark .user-auth-root.reference-login[class*="bg-[#FCF9F2]"], .dark .user-auth-root.reference-login [class*="bg-[#F6F3EC]"], .dark .user-auth-root.reference-login[class*="bg-[#F6F3EC]"], .dark .user-auth-root.reference-login [class*="bg-[#f8f5ed]"], .dark .user-auth-root.reference-login[class*="bg-[#f8f5ed]"], .dark .user-auth-root.reference-login [class*="bg-[#f6f2e8]"], .dark .user-auth-root.reference-login[class*="bg-[#f6f2e8]"], .dark .user-auth-root.reference-login [class*="bg-[#f4eee1]"], .dark .user-auth-root.reference-login[class*="bg-[#f4eee1]"], .dark .user-auth-root.reference-login [class*="bg-[#ede6d5]"], .dark .user-auth-root.reference-login[class*="bg-[#ede6d5]"], .dark .user-auth-root.reference-login [class*="bg-[#ede7d8]"], .dark .user-auth-root.reference-login[class*="bg-[#ede7d8]"], .dark .user-auth-root.reference-login [class*="bg-[#fbfaf6]"], .dark .user-auth-root.reference-login[class*="bg-[#fbfaf6]"], .dark .user-auth-root.reference-login [class*="bg-surface-card"], .dark .user-auth-root.reference-login[class*="bg-surface-card"], .dark .user-auth-root.reference-login [class*="bg-surface-canvas"], .dark .user-auth-root.reference-login[class*="bg-surface-canvas"], .dark .user-auth-root.reference-login [class*="bg-surface-container-lowest"], .dark .user-auth-root.reference-login[class*="bg-surface-container-lowest"] { color: var(--color-text) !important; background-color: var(--color-card) !important; }
+.dark .user-auth-root.reference-login [class*="text-on-surface"], .dark .user-auth-root.reference-login[class*="text-on-surface"], .dark .user-auth-root.reference-login [class*="text-stone-800"], .dark .user-auth-root.reference-login[class*="text-stone-800"], .dark .user-auth-root.reference-login [class*="text-stone-700"], .dark .user-auth-root.reference-login[class*="text-stone-700"], .dark .user-auth-root.reference-login [class*="text-stone-500"], .dark .user-auth-root.reference-login[class*="text-stone-500"], .dark .user-auth-root.reference-login [class*="text-stone-400"], .dark .user-auth-root.reference-login[class*="text-stone-400"], .dark .user-auth-root.reference-login [class*="text-gray-800"], .dark .user-auth-root.reference-login[class*="text-gray-800"], .dark .user-auth-root.reference-login [class*="text-gray-500"], .dark .user-auth-root.reference-login[class*="text-gray-500"], .dark .user-auth-root.reference-login [class*="text-[#22221b]"], .dark .user-auth-root.reference-login[class*="text-[#22221b]"], .dark .user-auth-root.reference-login [class*="text-[#2b2b24]"], .dark .user-auth-root.reference-login[class*="text-[#2b2b24]"], .dark .user-auth-root.reference-login [class*="text-[#444238]"], .dark .user-auth-root.reference-login[class*="text-[#444238]"], .dark .user-auth-root.reference-login [class*="text-[#525046]"], .dark .user-auth-root.reference-login[class*="text-[#525046]"], .dark .user-auth-root.reference-login [class*="text-[#615e51]"], .dark .user-auth-root.reference-login[class*="text-[#615e51]"], .dark .user-auth-root.reference-login [class*="text-[#686354]"], .dark .user-auth-root.reference-login[class*="text-[#686354]"], .dark .user-auth-root.reference-login [class*="text-[#686558]"], .dark .user-auth-root.reference-login[class*="text-[#686558]"], .dark .user-auth-root.reference-login [class*="text-[#757264]"], .dark .user-auth-root.reference-login[class*="text-[#757264]"], .dark .user-auth-root.reference-login [class*="text-[#787364]"], .dark .user-auth-root.reference-login[class*="text-[#787364]"], .dark .user-auth-root.reference-login [class*="text-[#8a8676]"], .dark .user-auth-root.reference-login[class*="text-[#8a8676]"], .dark .user-auth-root.reference-login [class*="text-[#b3ac9b]"], .dark .user-auth-root.reference-login[class*="text-[#b3ac9b]"] { color: var(--color-text) !important; }
+.dark .user-auth-root.reference-login [class*="border-[#ECE6D9]"], .dark .user-auth-root.reference-login[class*="border-[#ECE6D9]"], .dark .user-auth-root.reference-login [class*="border-[#ece6d9]"], .dark .user-auth-root.reference-login[class*="border-[#ece6d9]"], .dark .user-auth-root.reference-login [class*="border-[#e7e2d2]"], .dark .user-auth-root.reference-login[class*="border-[#e7e2d2]"] { border-color: var(--color-border) !important; }
+.dark .user-auth-root.reference-login .public-navbar, .dark .user-auth-root.reference-login.public-navbar, .dark .user-auth-root.reference-login [class*="bg-[#FAF8F5]/"], .dark .user-auth-root.reference-login[class*="bg-[#FAF8F5]/"] { color: var(--color-text) !important; background-color: #1b201bf0 !important; }
+.dark .user-auth-root.reference-login .public-navbar a, .dark .user-auth-root.reference-login.public-navbar a { color: inherit; }
+
+.user-auth-root.reference-login .theme-toggle-public, .user-auth-root.reference-login.theme-toggle-public { width: 38px; height: 38px; display: grid; place-items: center; border: 2px solid var(--color-border); border-bottom-width: 4px; border-radius: 14px; background: var(--color-card); color: var(--color-text); cursor: pointer; }
+.dark .user-auth-root.reference-login .theme-toggle-public, .dark .user-auth-root.reference-login.theme-toggle-public { background: var(--color-card); color: var(--color-text); }
+.dark .user-auth-root.reference-login .details-hero, .dark .user-auth-root.reference-login.details-hero { background: linear-gradient(135deg, #28391e, #20251d); }
+.dark .user-auth-root.reference-login .community-welcome, .dark .user-auth-root.reference-login.community-welcome { background: linear-gradient(115deg, #26371d, #20251d 72%); }
+.dark .user-auth-root.reference-login .community-prompt, .dark .user-auth-root.reference-login.community-prompt, .dark .user-auth-root.reference-login .daily-note, .dark .user-auth-root.reference-login.daily-note { background: #332e1d; border-color: #574b2b; }
+.dark .user-auth-root.reference-login .messages-page .conversation-row.is-selected, .dark .user-auth-root.reference-login.messages-page .conversation-row.is-selected { background: #2a3b21; border-color: #456b2e; }
+.dark .user-auth-root.reference-login .messages-page .message-row.is-outgoing .message-bubble, .dark .user-auth-root.reference-login.messages-page .message-row.is-outgoing .message-bubble { background: #2c4220; border-color: #456b2e; }
+.dark .user-auth-root.reference-login .messages-page .shared-card, .dark .user-auth-root.reference-login.messages-page .shared-card { background: var(--color-card); }
+.dark .user-auth-root.reference-login dialog::backdrop { background: #0009; }
+
+@media (max-width: 680px) {
+  .user-auth-root.reference-login .messages-page-body.messages-chat-open .bottom-nav, .user-auth-root.reference-login.messages-page-body.messages-chat-open .bottom-nav { display: none; }
+}
+.user-auth-root.reference-register *, .user-auth-root.reference-register ::before, .user-auth-root.reference-register::before, .user-auth-root.reference-register ::after, .user-auth-root.reference-register::after {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}
+
+.user-auth-root.reference-register ::backdrop, .user-auth-root.reference-register::backdrop {
+  --tw-border-spacing-x: 0;
+  --tw-border-spacing-y: 0;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
+  --tw-rotate: 0;
+  --tw-skew-x: 0;
+  --tw-skew-y: 0;
+  --tw-scale-x: 1;
+  --tw-scale-y: 1;
+  --tw-pan-x:  ;
+  --tw-pan-y:  ;
+  --tw-pinch-zoom:  ;
+  --tw-scroll-snap-strictness: proximity;
+  --tw-gradient-from-position:  ;
+  --tw-gradient-via-position:  ;
+  --tw-gradient-to-position:  ;
+  --tw-ordinal:  ;
+  --tw-slashed-zero:  ;
+  --tw-numeric-figure:  ;
+  --tw-numeric-spacing:  ;
+  --tw-numeric-fraction:  ;
+  --tw-ring-inset:  ;
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: rgb(59 130 246 / 0.5);
+  --tw-ring-offset-shadow: 0 0 #0000;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-shadow: 0 0 #0000;
+  --tw-shadow-colored: 0 0 #0000;
+  --tw-blur:  ;
+  --tw-brightness:  ;
+  --tw-contrast:  ;
+  --tw-grayscale:  ;
+  --tw-hue-rotate:  ;
+  --tw-invert:  ;
+  --tw-saturate:  ;
+  --tw-sepia:  ;
+  --tw-drop-shadow:  ;
+  --tw-backdrop-blur:  ;
+  --tw-backdrop-brightness:  ;
+  --tw-backdrop-contrast:  ;
+  --tw-backdrop-grayscale:  ;
+  --tw-backdrop-hue-rotate:  ;
+  --tw-backdrop-invert:  ;
+  --tw-backdrop-opacity:  ;
+  --tw-backdrop-saturate:  ;
+  --tw-backdrop-sepia:  ;
+  --tw-contain-size:  ;
+  --tw-contain-layout:  ;
+  --tw-contain-paint:  ;
+  --tw-contain-style:  ;
+}/*
+! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com
+*//*
+1. Prevent padding and border from affecting element width. (https://github.com/mozdevs/cssremedy/issues/4)
+2. Allow adding a border to an element by just adding a border-width. (https://github.com/tailwindcss/tailwindcss/pull/116)
+*/
+
+.user-auth-root.reference-register *,
+.user-auth-root.reference-register ::before,
+.user-auth-root.reference-register::before,
+.user-auth-root.reference-register ::after,
+.user-auth-root.reference-register::after {
+  box-sizing: border-box; /* 1 */
+  border-width: 0; /* 2 */
+  border-style: solid; /* 2 */
+  border-color: #e5e7eb; /* 2 */
+}
+
+.user-auth-root.reference-register ::before,
+.user-auth-root.reference-register::before,
+.user-auth-root.reference-register ::after,
+.user-auth-root.reference-register::after {
+  --tw-content: '';
+}
+
+/*
+1. Use a consistent sensible line-height in all browsers.
+2. Prevent adjustments of font size after orientation changes in iOS.
+3. Use a more readable tab size.
+4. Use the user's configured `sans` font-family by default.
+5. Use the user's configured `sans` font-feature-settings by default.
+6. Use the user's configured `sans` font-variation-settings by default.
+7. Disable tap highlights on iOS
+*/
+
+.user-auth-root.reference-register,
+.user-auth-root.reference-register {
+  line-height: 1.5; /* 1 */
+  -webkit-text-size-adjust: 100%; /* 2 */
+  -moz-tab-size: 4; /* 3 */
+  tab-size: 4; /* 3 */
+  font-family: Plus Jakarta Sans, sans-serif; /* 4 */
+  font-feature-settings: normal; /* 5 */
+  font-variation-settings: normal; /* 6 */
+  -webkit-tap-highlight-color: transparent; /* 7 */
+}
+
+/*
+1. Remove the margin in all browsers.
+2. Inherit line-height from `html` so users can set them as a class directly on the `html` element.
+*/
+
+.user-auth-root.reference-register {
+  margin: 0; /* 1 */
+  line-height: inherit; /* 2 */
+}
+
+/*
+1. Add the correct height in Firefox.
+2. Correct the inheritance of border color in Firefox. (https://bugzilla.mozilla.org/show_bug.cgi?id=190655)
+3. Ensure horizontal rules are visible by default.
+*/
+
+.user-auth-root.reference-register hr {
+  height: 0; /* 1 */
+  color: inherit; /* 2 */
+  border-top-width: 1px; /* 3 */
+}
+
+/*
+Add the correct text decoration in Chrome, Edge, and Safari.
+*/
+
+.user-auth-root.reference-register abbr:where([title]) {
+  text-decoration: underline dotted;
+}
+
+/*
+Remove the default font size and weight for headings.
+*/
+
+.user-auth-root.reference-register h1,
+.user-auth-root.reference-register h2,
+.user-auth-root.reference-register h3,
+.user-auth-root.reference-register h4,
+.user-auth-root.reference-register h5,
+.user-auth-root.reference-register h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+/*
+Reset links to optimize for opt-in styling instead of opt-out.
+*/
+
+.user-auth-root.reference-register a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+/*
+Add the correct font weight in Edge and Safari.
+*/
+
+.user-auth-root.reference-register b,
+.user-auth-root.reference-register strong {
+  font-weight: bolder;
+}
+
+/*
+1. Use the user's configured `mono` font-family by default.
+2. Use the user's configured `mono` font-feature-settings by default.
+3. Use the user's configured `mono` font-variation-settings by default.
+4. Correct the odd `em` font sizing in all browsers.
+*/
+
+.user-auth-root.reference-register code,
+.user-auth-root.reference-register kbd,
+.user-auth-root.reference-register samp,
+.user-auth-root.reference-register pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; /* 1 */
+  font-feature-settings: normal; /* 2 */
+  font-variation-settings: normal; /* 3 */
+  font-size: 1em; /* 4 */
+}
+
+/*
+Add the correct font size in all browsers.
+*/
+
+.user-auth-root.reference-register small {
+  font-size: 80%;
+}
+
+/*
+Prevent `sub` and `sup` elements from affecting the line height in all browsers.
+*/
+
+.user-auth-root.reference-register sub,
+.user-auth-root.reference-register sup {
+  font-size: 75%;
+  line-height: 0;
+  position: relative;
+  vertical-align: baseline;
+}
+
+.user-auth-root.reference-register sub {
+  bottom: -0.25em;
+}
+
+.user-auth-root.reference-register sup {
+  top: -0.5em;
+}
+
+/*
+1. Remove text indentation from table contents in Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=999088, https://bugs.webkit.org/show_bug.cgi?id=201297)
+2. Correct table border color inheritance in all Chrome and Safari. (https://bugs.chromium.org/p/chromium/issues/detail?id=935729, https://bugs.webkit.org/show_bug.cgi?id=195016)
+3. Remove gaps between table borders by default.
+*/
+
+.user-auth-root.reference-register table {
+  text-indent: 0; /* 1 */
+  border-color: inherit; /* 2 */
+  border-collapse: collapse; /* 3 */
+}
+
+/*
+1. Change the font styles in all browsers.
+2. Remove the margin in Firefox and Safari.
+3. Remove default padding in all browsers.
+*/
+
+.user-auth-root.reference-register button,
+.user-auth-root.reference-register input,
+.user-auth-root.reference-register optgroup,
+.user-auth-root.reference-register select,
+.user-auth-root.reference-register textarea {
+  font-family: inherit; /* 1 */
+  font-feature-settings: inherit; /* 1 */
+  font-variation-settings: inherit; /* 1 */
+  font-size: 100%; /* 1 */
+  font-weight: inherit; /* 1 */
+  line-height: inherit; /* 1 */
+  letter-spacing: inherit; /* 1 */
+  color: inherit; /* 1 */
+  margin: 0; /* 2 */
+  padding: 0; /* 3 */
+}
+
+/*
+Remove the inheritance of text transform in Edge and Firefox.
+*/
+
+.user-auth-root.reference-register button,
+.user-auth-root.reference-register select {
+  text-transform: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Remove default button styles.
+*/
+
+.user-auth-root.reference-register button,
+.user-auth-root.reference-register input:where([type='button']),
+.user-auth-root.reference-register input:where([type='reset']),
+.user-auth-root.reference-register input:where([type='submit']) {
+  -webkit-appearance: button; /* 1 */
+  background-color: transparent; /* 2 */
+  background-image: none; /* 2 */
+}
+
+/*
+Use the modern Firefox focus style for all focusable elements.
+*/
+
+.user-auth-root.reference-register :-moz-focusring, .user-auth-root.reference-register:-moz-focusring {
+  outline: auto;
+}
+
+/*
+Remove the additional `:invalid` styles in Firefox. (https://github.com/mozilla/gecko-dev/blob/2f9eacd9d3d995c937b4251a5557d95d494c9be1/layout/style/res/forms.css#L728-L737)
+*/
+
+.user-auth-root.reference-register :-moz-ui-invalid, .user-auth-root.reference-register:-moz-ui-invalid {
+  box-shadow: none;
+}
+
+/*
+Add the correct vertical alignment in Chrome and Firefox.
+*/
+
+.user-auth-root.reference-register progress {
+  vertical-align: baseline;
+}
+
+/*
+Correct the cursor style of increment and decrement buttons in Safari.
+*/
+
+.user-auth-root.reference-register ::-webkit-inner-spin-button,
+.user-auth-root.reference-register::-webkit-inner-spin-button,
+.user-auth-root.reference-register ::-webkit-outer-spin-button,
+.user-auth-root.reference-register::-webkit-outer-spin-button {
+  height: auto;
+}
+
+/*
+1. Correct the odd appearance in Chrome and Safari.
+2. Correct the outline style in Safari.
+*/
+
+.user-auth-root.reference-register [type='search'], .user-auth-root.reference-register[type='search'] {
+  -webkit-appearance: textfield; /* 1 */
+  outline-offset: -2px; /* 2 */
+}
+
+/*
+Remove the inner padding in Chrome and Safari on macOS.
+*/
+
+.user-auth-root.reference-register ::-webkit-search-decoration, .user-auth-root.reference-register::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+/*
+1. Correct the inability to style clickable types in iOS and Safari.
+2. Change font properties to `inherit` in Safari.
+*/
+
+.user-auth-root.reference-register ::-webkit-file-upload-button, .user-auth-root.reference-register::-webkit-file-upload-button {
+  -webkit-appearance: button; /* 1 */
+  font: inherit; /* 2 */
+}
+
+/*
+Add the correct display in Chrome and Safari.
+*/
+
+.user-auth-root.reference-register summary {
+  display: list-item;
+}
+
+/*
+Removes the default spacing and border for appropriate elements.
+*/
+
+.user-auth-root.reference-register blockquote,
+.user-auth-root.reference-register dl,
+.user-auth-root.reference-register dd,
+.user-auth-root.reference-register h1,
+.user-auth-root.reference-register h2,
+.user-auth-root.reference-register h3,
+.user-auth-root.reference-register h4,
+.user-auth-root.reference-register h5,
+.user-auth-root.reference-register h6,
+.user-auth-root.reference-register hr,
+.user-auth-root.reference-register figure,
+.user-auth-root.reference-register p,
+.user-auth-root.reference-register pre {
+  margin: 0;
+}
+
+.user-auth-root.reference-register fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+.user-auth-root.reference-register legend {
+  padding: 0;
+}
+
+.user-auth-root.reference-register ol,
+.user-auth-root.reference-register ul,
+.user-auth-root.reference-register menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/*
+Reset default styling for dialogs.
+*/
+.user-auth-root.reference-register dialog {
+  padding: 0;
+}
+
+/*
+Prevent resizing textareas horizontally by default.
+*/
+
+.user-auth-root.reference-register textarea {
+  resize: vertical;
+}
+
+/*
+1. Reset the default placeholder opacity in Firefox. (https://github.com/tailwindlabs/tailwindcss/issues/3300)
+2. Set the default placeholder color to the user's configured gray 400 color.
+*/
+
+.user-auth-root.reference-register input::placeholder,
+.user-auth-root.reference-register textarea::placeholder {
+  opacity: 1; /* 1 */
+  color: #9ca3af; /* 2 */
+}
+
+/*
+Set the default cursor for buttons.
+*/
+
+.user-auth-root.reference-register button,
+.user-auth-root.reference-register [role="button"],
+.user-auth-root.reference-register[role="button"] {
+  cursor: pointer;
+}
+
+/*
+Make sure disabled buttons don't get the pointer cursor.
+*/
+.user-auth-root.reference-register :disabled, .user-auth-root.reference-register:disabled {
+  cursor: default;
+}
+
+/*
+1. Make replaced elements `display: block` by default. (https://github.com/mozdevs/cssremedy/issues/14)
+2. Add `vertical-align: middle` to align replaced elements more sensibly by default. (https://github.com/jensimmons/cssremedy/issues/14#issuecomment-634934210)
+   This can trigger a poorly considered lint error in some tools but is included by design.
+*/
+
+.user-auth-root.reference-register img,
+.user-auth-root.reference-register svg,
+.user-auth-root.reference-register video,
+.user-auth-root.reference-register canvas,
+.user-auth-root.reference-register audio,
+.user-auth-root.reference-register iframe,
+.user-auth-root.reference-register embed,
+.user-auth-root.reference-register object {
+  display: block; /* 1 */
+  vertical-align: middle; /* 2 */
+}
+
+/*
+Constrain images and videos to the parent width and preserve their intrinsic aspect ratio. (https://github.com/mozdevs/cssremedy/issues/14)
+*/
+
+.user-auth-root.reference-register img,
+.user-auth-root.reference-register video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Make elements with the HTML hidden attribute stay hidden by default */
+.user-auth-root.reference-register [hidden]:where(:not([hidden="until-found"])), .user-auth-root.reference-register[hidden]:where(:not([hidden="until-found"])) {
+  display: none;
+}
+
+.user-auth-root.reference-register [type='text'],.user-auth-root.reference-register[type='text'],.user-auth-root.reference-register input:where(:not([type])),.user-auth-root.reference-register [type='email'],.user-auth-root.reference-register[type='email'],.user-auth-root.reference-register [type='url'],.user-auth-root.reference-register[type='url'],.user-auth-root.reference-register [type='password'],.user-auth-root.reference-register[type='password'],.user-auth-root.reference-register [type='number'],.user-auth-root.reference-register[type='number'],.user-auth-root.reference-register [type='date'],.user-auth-root.reference-register[type='date'],.user-auth-root.reference-register [type='datetime-local'],.user-auth-root.reference-register[type='datetime-local'],.user-auth-root.reference-register [type='month'],.user-auth-root.reference-register[type='month'],.user-auth-root.reference-register [type='search'],.user-auth-root.reference-register[type='search'],.user-auth-root.reference-register [type='tel'],.user-auth-root.reference-register[type='tel'],.user-auth-root.reference-register [type='time'],.user-auth-root.reference-register[type='time'],.user-auth-root.reference-register [type='week'],.user-auth-root.reference-register[type='week'],.user-auth-root.reference-register [multiple],.user-auth-root.reference-register[multiple],.user-auth-root.reference-register textarea,.user-auth-root.reference-register select {
+  appearance: none;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  border-radius: 0px;
+  padding-top: 0.5rem;
+  padding-right: 0.75rem;
+  padding-bottom: 0.5rem;
+  padding-left: 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  --tw-shadow: 0 0 #0000;
+}
+
+.user-auth-root.reference-register [type='text']:focus, .user-auth-root.reference-register[type='text']:focus, .user-auth-root.reference-register input:where(:not([type])):focus, .user-auth-root.reference-register [type='email']:focus, .user-auth-root.reference-register[type='email']:focus, .user-auth-root.reference-register [type='url']:focus, .user-auth-root.reference-register[type='url']:focus, .user-auth-root.reference-register [type='password']:focus, .user-auth-root.reference-register[type='password']:focus, .user-auth-root.reference-register [type='number']:focus, .user-auth-root.reference-register[type='number']:focus, .user-auth-root.reference-register [type='date']:focus, .user-auth-root.reference-register[type='date']:focus, .user-auth-root.reference-register [type='datetime-local']:focus, .user-auth-root.reference-register[type='datetime-local']:focus, .user-auth-root.reference-register [type='month']:focus, .user-auth-root.reference-register[type='month']:focus, .user-auth-root.reference-register [type='search']:focus, .user-auth-root.reference-register[type='search']:focus, .user-auth-root.reference-register [type='tel']:focus, .user-auth-root.reference-register[type='tel']:focus, .user-auth-root.reference-register [type='time']:focus, .user-auth-root.reference-register[type='time']:focus, .user-auth-root.reference-register [type='week']:focus, .user-auth-root.reference-register[type='week']:focus, .user-auth-root.reference-register [multiple]:focus, .user-auth-root.reference-register[multiple]:focus, .user-auth-root.reference-register textarea:focus, .user-auth-root.reference-register select:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 0px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+  border-color: #2563eb;
+}
+
+.user-auth-root.reference-register input::placeholder,.user-auth-root.reference-register textarea::placeholder {
+  color: #6b7280;
+  opacity: 1;
+}
+
+.user-auth-root.reference-register ::-webkit-datetime-edit-fields-wrapper, .user-auth-root.reference-register::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+.user-auth-root.reference-register ::-webkit-date-and-time-value, .user-auth-root.reference-register::-webkit-date-and-time-value {
+  min-height: 1.5em;
+  text-align: inherit;
+}
+
+.user-auth-root.reference-register ::-webkit-datetime-edit, .user-auth-root.reference-register::-webkit-datetime-edit {
+  display: inline-flex;
+}
+
+.user-auth-root.reference-register ::-webkit-datetime-edit,.user-auth-root.reference-register::-webkit-datetime-edit,.user-auth-root.reference-register ::-webkit-datetime-edit-year-field,.user-auth-root.reference-register::-webkit-datetime-edit-year-field,.user-auth-root.reference-register ::-webkit-datetime-edit-month-field,.user-auth-root.reference-register::-webkit-datetime-edit-month-field,.user-auth-root.reference-register ::-webkit-datetime-edit-day-field,.user-auth-root.reference-register::-webkit-datetime-edit-day-field,.user-auth-root.reference-register ::-webkit-datetime-edit-hour-field,.user-auth-root.reference-register::-webkit-datetime-edit-hour-field,.user-auth-root.reference-register ::-webkit-datetime-edit-minute-field,.user-auth-root.reference-register::-webkit-datetime-edit-minute-field,.user-auth-root.reference-register ::-webkit-datetime-edit-second-field,.user-auth-root.reference-register::-webkit-datetime-edit-second-field,.user-auth-root.reference-register ::-webkit-datetime-edit-millisecond-field,.user-auth-root.reference-register::-webkit-datetime-edit-millisecond-field,.user-auth-root.reference-register ::-webkit-datetime-edit-meridiem-field,.user-auth-root.reference-register::-webkit-datetime-edit-meridiem-field {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.user-auth-root.reference-register select {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  background-position: right 0.5rem center;
+  background-repeat: no-repeat;
+  background-size: 1.5em 1.5em;
+  padding-right: 2.5rem;
+  print-color-adjust: exact;
+}
+
+.user-auth-root.reference-register [multiple],.user-auth-root.reference-register[multiple],.user-auth-root.reference-register [size]:where(select:not([size="1"])),.user-auth-root.reference-register[size]:where(select:not([size="1"])) {
+  background-image: initial;
+  background-position: initial;
+  background-repeat: unset;
+  background-size: initial;
+  padding-right: 0.75rem;
+  print-color-adjust: unset;
+}
+
+.user-auth-root.reference-register [type='checkbox'],.user-auth-root.reference-register[type='checkbox'],.user-auth-root.reference-register [type='radio'],.user-auth-root.reference-register[type='radio'] {
+  appearance: none;
+  padding: 0;
+  print-color-adjust: exact;
+  display: inline-block;
+  vertical-align: middle;
+  background-origin: border-box;
+  user-select: none;
+  flex-shrink: 0;
+  height: 1rem;
+  width: 1rem;
+  color: #2563eb;
+  background-color: #fff;
+  border-color: #6b7280;
+  border-width: 1px;
+  --tw-shadow: 0 0 #0000;
+}
+
+.user-auth-root.reference-register [type='checkbox'], .user-auth-root.reference-register[type='checkbox'] {
+  border-radius: 0px;
+}
+
+.user-auth-root.reference-register [type='radio'], .user-auth-root.reference-register[type='radio'] {
+  border-radius: 100%;
+}
+
+.user-auth-root.reference-register [type='checkbox']:focus,.user-auth-root.reference-register[type='checkbox']:focus,.user-auth-root.reference-register [type='radio']:focus,.user-auth-root.reference-register[type='radio']:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-inset: var(--tw-empty,/*!*/ /*!*/);
+  --tw-ring-offset-width: 2px;
+  --tw-ring-offset-color: #fff;
+  --tw-ring-color: #2563eb;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+}
+
+.user-auth-root.reference-register [type='checkbox']:checked,.user-auth-root.reference-register[type='checkbox']:checked,.user-auth-root.reference-register [type='radio']:checked,.user-auth-root.reference-register[type='radio']:checked {
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.user-auth-root.reference-register [type='checkbox']:checked, .user-auth-root.reference-register[type='checkbox']:checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  .user-auth-root.reference-register [type='checkbox']:checked, .user-auth-root.reference-register[type='checkbox']:checked {
+    appearance: auto;
+  }
+}
+
+.user-auth-root.reference-register [type='radio']:checked, .user-auth-root.reference-register[type='radio']:checked {
+  background-image: url("data:image/svg+xml,%3csvg viewBox='0 0 16 16' fill='white' xmlns='http://www.w3.org/2000/svg'%3e%3ccircle cx='8' cy='8' r='3'/%3e%3c/svg%3e");
+}
+
+@media (forced-colors: active)  {
+
+  .user-auth-root.reference-register [type='radio']:checked, .user-auth-root.reference-register[type='radio']:checked {
+    appearance: auto;
+  }
+}
+
+.user-auth-root.reference-register [type='checkbox']:checked:hover,.user-auth-root.reference-register[type='checkbox']:checked:hover,.user-auth-root.reference-register [type='checkbox']:checked:focus,.user-auth-root.reference-register[type='checkbox']:checked:focus,.user-auth-root.reference-register [type='radio']:checked:hover,.user-auth-root.reference-register[type='radio']:checked:hover,.user-auth-root.reference-register [type='radio']:checked:focus,.user-auth-root.reference-register[type='radio']:checked:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+.user-auth-root.reference-register [type='checkbox']:indeterminate, .user-auth-root.reference-register[type='checkbox']:indeterminate {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='white' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M4 8h8'/%3e%3c/svg%3e");
+  border-color: transparent;
+  background-color: currentColor;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+@media (forced-colors: active)  {
+
+  .user-auth-root.reference-register [type='checkbox']:indeterminate, .user-auth-root.reference-register[type='checkbox']:indeterminate {
+    appearance: auto;
+  }
+}
+
+.user-auth-root.reference-register [type='checkbox']:indeterminate:hover,.user-auth-root.reference-register[type='checkbox']:indeterminate:hover,.user-auth-root.reference-register [type='checkbox']:indeterminate:focus,.user-auth-root.reference-register[type='checkbox']:indeterminate:focus {
+  border-color: transparent;
+  background-color: currentColor;
+}
+
+.user-auth-root.reference-register [type='file'], .user-auth-root.reference-register[type='file'] {
+  background: unset;
+  border-color: inherit;
+  border-width: 0;
+  border-radius: 0;
+  padding: 0;
+  font-size: unset;
+  line-height: inherit;
+}
+
+.user-auth-root.reference-register [type='file']:focus, .user-auth-root.reference-register[type='file']:focus {
+  outline: 1px solid ButtonText;
+  outline: 1px auto -webkit-focus-ring-color;
+}.user-auth-root.reference-register .pointer-events-none, .user-auth-root.reference-register.pointer-events-none {
+  pointer-events: none;
+}.user-auth-root.reference-register .absolute, .user-auth-root.reference-register.absolute {
+  position: absolute;
+}.user-auth-root.reference-register .relative, .user-auth-root.reference-register.relative {
+  position: relative;
+}.user-auth-root.reference-register .sticky, .user-auth-root.reference-register.sticky {
+  position: sticky;
+}.user-auth-root.reference-register .left-3\.5, .user-auth-root.reference-register.left-3\.5 {
+  left: 0.875rem;
+}.user-auth-root.reference-register .right-3\.5, .user-auth-root.reference-register.right-3\.5 {
+  right: 0.875rem;
+}.user-auth-root.reference-register .top-0, .user-auth-root.reference-register.top-0 {
+  top: 0px;
+}.user-auth-root.reference-register .z-50, .user-auth-root.reference-register.z-50 {
+  z-index: 50;
+}.user-auth-root.reference-register .mx-auto, .user-auth-root.reference-register.mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}.user-auth-root.reference-register .my-5, .user-auth-root.reference-register.my-5 {
+  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
+}.user-auth-root.reference-register .mb-1\.5, .user-auth-root.reference-register.mb-1\.5 {
+  margin-bottom: 0.375rem;
+}.user-auth-root.reference-register .mb-6, .user-auth-root.reference-register.mb-6 {
+  margin-bottom: 1.5rem;
+}.user-auth-root.reference-register .ml-1, .user-auth-root.reference-register.ml-1 {
+  margin-left: 0.25rem;
+}.user-auth-root.reference-register .mt-1\.5, .user-auth-root.reference-register.mt-1\.5 {
+  margin-top: 0.375rem;
+}.user-auth-root.reference-register .mt-4, .user-auth-root.reference-register.mt-4 {
+  margin-top: 1rem;
+}.user-auth-root.reference-register .mt-6, .user-auth-root.reference-register.mt-6 {
+  margin-top: 1.5rem;
+}.user-auth-root.reference-register .mt-8, .user-auth-root.reference-register.mt-8 {
+  margin-top: 2rem;
+}.user-auth-root.reference-register .flex, .user-auth-root.reference-register.flex {
+  display: flex;
+}.user-auth-root.reference-register .hidden, .user-auth-root.reference-register.hidden {
+  display: none;
+}.user-auth-root.reference-register .h-10, .user-auth-root.reference-register.h-10 {
+  height: 2.5rem;
+}.user-auth-root.reference-register .h-5, .user-auth-root.reference-register.h-5 {
+  height: 1.25rem;
+}.user-auth-root.reference-register .h-\[1px\], .user-auth-root.reference-register.h-\[1px\] {
+  height: 1px;
+}.user-auth-root.reference-register .min-h-screen, .user-auth-root.reference-register.min-h-screen {
+  min-height: 100vh;
+}.user-auth-root.reference-register .w-10, .user-auth-root.reference-register.w-10 {
+  width: 2.5rem;
+}.user-auth-root.reference-register .w-5, .user-auth-root.reference-register.w-5 {
+  width: 1.25rem;
+}.user-auth-root.reference-register .w-full, .user-auth-root.reference-register.w-full {
+  width: 100%;
+}.user-auth-root.reference-register .max-w-7xl, .user-auth-root.reference-register.max-w-7xl {
+  max-width: 80rem;
+}.user-auth-root.reference-register .flex-shrink-0, .user-auth-root.reference-register.flex-shrink-0 {
+  flex-shrink: 0;
+}.user-auth-root.reference-register .shrink-0, .user-auth-root.reference-register.shrink-0 {
+  flex-shrink: 0;
+}.user-auth-root.reference-register .cursor-pointer, .user-auth-root.reference-register.cursor-pointer {
+  cursor: pointer;
+}.user-auth-root.reference-register .select-none, .user-auth-root.reference-register.select-none {
+  user-select: none;
+}.user-auth-root.reference-register .flex-col, .user-auth-root.reference-register.flex-col {
+  flex-direction: column;
+}.user-auth-root.reference-register .items-center, .user-auth-root.reference-register.items-center {
+  align-items: center;
+}.user-auth-root.reference-register .justify-center, .user-auth-root.reference-register.justify-center {
+  justify-content: center;
+}.user-auth-root.reference-register .justify-between, .user-auth-root.reference-register.justify-between {
+  justify-content: space-between;
+}.user-auth-root.reference-register .gap-1\.5, .user-auth-root.reference-register.gap-1\.5 {
+  gap: 0.375rem;
+}.user-auth-root.reference-register .gap-2, .user-auth-root.reference-register.gap-2 {
+  gap: 0.5rem;
+}.user-auth-root.reference-register .gap-2\.5, .user-auth-root.reference-register.gap-2\.5 {
+  gap: 0.625rem;
+}.user-auth-root.reference-register .gap-3, .user-auth-root.reference-register.gap-3 {
+  gap: 0.75rem;
+}.user-auth-root.reference-register .gap-4, .user-auth-root.reference-register.gap-4 {
+  gap: 1rem;
+}.user-auth-root.reference-register .gap-6, .user-auth-root.reference-register.gap-6 {
+  gap: 1.5rem;
+}.user-auth-root.reference-register .rounded-2xl, .user-auth-root.reference-register.rounded-2xl {
+  border-radius: 1rem;
+}.user-auth-root.reference-register .rounded-3xl, .user-auth-root.reference-register.rounded-3xl {
+  border-radius: 1.5rem;
+}.user-auth-root.reference-register .rounded-full, .user-auth-root.reference-register.rounded-full {
+  border-radius: 9999px;
+}.user-auth-root.reference-register .rounded-md, .user-auth-root.reference-register.rounded-md {
+  border-radius: 0.375rem;
+}.user-auth-root.reference-register .rounded-xl, .user-auth-root.reference-register.rounded-xl {
+  border-radius: 0.75rem;
+}.user-auth-root.reference-register .border, .user-auth-root.reference-register.border {
+  border-width: 1px;
+}.user-auth-root.reference-register .border-0, .user-auth-root.reference-register.border-0 {
+  border-width: 0px;
+}.user-auth-root.reference-register .border-2, .user-auth-root.reference-register.border-2 {
+  border-width: 2px;
+}.user-auth-root.reference-register .border-b, .user-auth-root.reference-register.border-b {
+  border-bottom-width: 1px;
+}.user-auth-root.reference-register .border-b-4, .user-auth-root.reference-register.border-b-4 {
+  border-bottom-width: 4px;
+}.user-auth-root.reference-register .border-\[\#46a302\], .user-auth-root.reference-register.border-\[\#46a302\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(70 163 2 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-register .border-\[\#58cc02\]\/30, .user-auth-root.reference-register.border-\[\#58cc02\]\/30 {
+  border-color: rgb(88 204 2 / 0.3);
+}.user-auth-root.reference-register .border-\[\#ECE6D9\], .user-auth-root.reference-register.border-\[\#ECE6D9\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(236 230 217 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-register .border-\[\#ded5c2\], .user-auth-root.reference-register.border-\[\#ded5c2\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(222 213 194 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-register .border-\[\#dfd7c4\], .user-auth-root.reference-register.border-\[\#dfd7c4\] {
+  --tw-border-opacity: 1;
+  border-color: rgb(223 215 196 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-register .border-b-\[\#347a01\], .user-auth-root.reference-register.border-b-\[\#347a01\] {
+  --tw-border-opacity: 1;
+  border-bottom-color: rgb(52 122 1 / var(--tw-border-opacity, 1));
+}.user-auth-root.reference-register .bg-\[\#58cc02\], .user-auth-root.reference-register.bg-\[\#58cc02\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(88 204 2 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-register .bg-\[\#58cc02\]\/15, .user-auth-root.reference-register.bg-\[\#58cc02\]\/15 {
+  background-color: rgb(88 204 2 / 0.15);
+}.user-auth-root.reference-register .bg-\[\#ECE6D9\], .user-auth-root.reference-register.bg-\[\#ECE6D9\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(236 230 217 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-register .bg-\[\#F6F3EC\], .user-auth-root.reference-register.bg-\[\#F6F3EC\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(246 243 236 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-register .bg-\[\#FAF8F5\], .user-auth-root.reference-register.bg-\[\#FAF8F5\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(250 248 245 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-register .bg-\[\#FAF8F5\]\/90, .user-auth-root.reference-register.bg-\[\#FAF8F5\]\/90 {
+  background-color: rgb(250 248 245 / 0.9);
+}.user-auth-root.reference-register .bg-\[\#FCF9F2\], .user-auth-root.reference-register.bg-\[\#FCF9F2\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(252 249 242 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-register .bg-\[\#ede7d8\], .user-auth-root.reference-register.bg-\[\#ede7d8\] {
+  --tw-bg-opacity: 1;
+  background-color: rgb(237 231 216 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-register .bg-white, .user-auth-root.reference-register.bg-white {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-register .p-1, .user-auth-root.reference-register.p-1 {
+  padding: 0.25rem;
+}.user-auth-root.reference-register .p-3\.5, .user-auth-root.reference-register.p-3\.5 {
+  padding: 0.875rem;
+}.user-auth-root.reference-register .px-3, .user-auth-root.reference-register.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}.user-auth-root.reference-register .px-4, .user-auth-root.reference-register.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}.user-auth-root.reference-register .px-5, .user-auth-root.reference-register.px-5 {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}.user-auth-root.reference-register .px-6, .user-auth-root.reference-register.px-6 {
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}.user-auth-root.reference-register .py-1, .user-auth-root.reference-register.py-1 {
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}.user-auth-root.reference-register .py-1\.5, .user-auth-root.reference-register.py-1\.5 {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}.user-auth-root.reference-register .py-2, .user-auth-root.reference-register.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}.user-auth-root.reference-register .py-2\.5, .user-auth-root.reference-register.py-2\.5 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}.user-auth-root.reference-register .py-3, .user-auth-root.reference-register.py-3 {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}.user-auth-root.reference-register .py-3\.5, .user-auth-root.reference-register.py-3\.5 {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}.user-auth-root.reference-register .py-4, .user-auth-root.reference-register.py-4 {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}.user-auth-root.reference-register .pl-11, .user-auth-root.reference-register.pl-11 {
+  padding-left: 2.75rem;
+}.user-auth-root.reference-register .pr-11, .user-auth-root.reference-register.pr-11 {
+  padding-right: 2.75rem;
+}.user-auth-root.reference-register .pr-4, .user-auth-root.reference-register.pr-4 {
+  padding-right: 1rem;
+}.user-auth-root.reference-register .pt-1, .user-auth-root.reference-register.pt-1 {
+  padding-top: 0.25rem;
+}.user-auth-root.reference-register .pt-2, .user-auth-root.reference-register.pt-2 {
+  padding-top: 0.5rem;
+}.user-auth-root.reference-register .text-center, .user-auth-root.reference-register.text-center {
+  text-align: center;
+}.user-auth-root.reference-register .text-2xl, .user-auth-root.reference-register.text-2xl {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}.user-auth-root.reference-register .text-\[18px\], .user-auth-root.reference-register.text-\[18px\] {
+  font-size: 18px;
+}.user-auth-root.reference-register .text-\[20px\], .user-auth-root.reference-register.text-\[20px\] {
+  font-size: 20px;
+}.user-auth-root.reference-register .text-\[24px\], .user-auth-root.reference-register.text-\[24px\] {
+  font-size: 24px;
+}.user-auth-root.reference-register .text-base, .user-auth-root.reference-register.text-base {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}.user-auth-root.reference-register .text-sm, .user-auth-root.reference-register.text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}.user-auth-root.reference-register .text-xl, .user-auth-root.reference-register.text-xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}.user-auth-root.reference-register .text-xs, .user-auth-root.reference-register.text-xs {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}.user-auth-root.reference-register .font-black, .user-auth-root.reference-register.font-black {
+  font-weight: 900;
+}.user-auth-root.reference-register .font-bold, .user-auth-root.reference-register.font-bold {
+  font-weight: 700;
+}.user-auth-root.reference-register .font-extrabold, .user-auth-root.reference-register.font-extrabold {
+  font-weight: 800;
+}.user-auth-root.reference-register .font-medium, .user-auth-root.reference-register.font-medium {
+  font-weight: 500;
+}.user-auth-root.reference-register .font-semibold, .user-auth-root.reference-register.font-semibold {
+  font-weight: 600;
+}.user-auth-root.reference-register .tracking-tight, .user-auth-root.reference-register.tracking-tight {
+  letter-spacing: -0.025em;
+}.user-auth-root.reference-register .tracking-wide, .user-auth-root.reference-register.tracking-wide {
+  letter-spacing: 0.025em;
+}.user-auth-root.reference-register .text-\[\#22221b\], .user-auth-root.reference-register.text-\[\#22221b\] {
+  --tw-text-opacity: 1;
+  color: rgb(34 34 27 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-\[\#2b2b24\], .user-auth-root.reference-register.text-\[\#2b2b24\] {
+  --tw-text-opacity: 1;
+  color: rgb(43 43 36 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-\[\#46a302\], .user-auth-root.reference-register.text-\[\#46a302\] {
+  --tw-text-opacity: 1;
+  color: rgb(70 163 2 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-\[\#525046\], .user-auth-root.reference-register.text-\[\#525046\] {
+  --tw-text-opacity: 1;
+  color: rgb(82 80 70 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-\[\#58cc02\], .user-auth-root.reference-register.text-\[\#58cc02\] {
+  --tw-text-opacity: 1;
+  color: rgb(88 204 2 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-\[\#757264\], .user-auth-root.reference-register.text-\[\#757264\] {
+  --tw-text-opacity: 1;
+  color: rgb(117 114 100 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-gray-400, .user-auth-root.reference-register.text-gray-400 {
+  --tw-text-opacity: 1;
+  color: rgb(156 163 175 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-gray-500, .user-auth-root.reference-register.text-gray-500 {
+  --tw-text-opacity: 1;
+  color: rgb(107 114 128 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-gray-700, .user-auth-root.reference-register.text-gray-700 {
+  --tw-text-opacity: 1;
+  color: rgb(55 65 81 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-stone-400, .user-auth-root.reference-register.text-stone-400 {
+  --tw-text-opacity: 1;
+  color: rgb(168 162 158 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-stone-500, .user-auth-root.reference-register.text-stone-500 {
+  --tw-text-opacity: 1;
+  color: rgb(120 113 108 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-stone-600, .user-auth-root.reference-register.text-stone-600 {
+  --tw-text-opacity: 1;
+  color: rgb(87 83 78 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-stone-700, .user-auth-root.reference-register.text-stone-700 {
+  --tw-text-opacity: 1;
+  color: rgb(68 64 60 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-stone-800, .user-auth-root.reference-register.text-stone-800 {
+  --tw-text-opacity: 1;
+  color: rgb(41 37 36 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-stone-900, .user-auth-root.reference-register.text-stone-900 {
+  --tw-text-opacity: 1;
+  color: rgb(28 25 23 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .text-white, .user-auth-root.reference-register.text-white {
+  --tw-text-opacity: 1;
+  color: rgb(255 255 255 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .underline, .user-auth-root.reference-register.underline {
+  text-decoration-line: underline;
+}.user-auth-root.reference-register .accent-\[\#58cc02\], .user-auth-root.reference-register.accent-\[\#58cc02\] {
+  accent-color: #58cc02;
+}.user-auth-root.reference-register .shadow-\[0_4px_24px_rgba\(0\2c 0\2c 0\2c 0\.03\)\], .user-auth-root.reference-register.shadow-\[0_4px_24px_rgba\(0\2c 0\2c 0\2c 0\.03\)\] {
+  --tw-shadow: 0 4px 24px rgba(0,0,0,0.03);
+  --tw-shadow-colored: 0 4px 24px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.user-auth-root.reference-register .shadow-sm, .user-auth-root.reference-register.shadow-sm {
+  --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --tw-shadow-colored: 0 1px 2px 0 var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}.user-auth-root.reference-register .backdrop-blur-md, .user-auth-root.reference-register.backdrop-blur-md {
+  --tw-backdrop-blur: blur(12px);
+  -webkit-backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+  backdrop-filter: var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);
+}.user-auth-root.reference-register .transition-all, .user-auth-root.reference-register.transition-all {
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.user-auth-root.reference-register .transition-colors, .user-auth-root.reference-register.transition-colors {
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.user-auth-root.reference-register .transition-transform, .user-auth-root.reference-register.transition-transform {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}.user-auth-root.reference-register .selection\:bg-\[\#58cc02\]\/20 *::selection, .user-auth-root.reference-register.selection\:bg-\[\#58cc02\]\/20 *::selection {
+  background-color: rgb(88 204 2 / 0.2);
+}.user-auth-root.reference-register .selection\:text-stone-900 *::selection, .user-auth-root.reference-register.selection\:text-stone-900 *::selection {
+  --tw-text-opacity: 1;
+  color: rgb(28 25 23 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .selection\:bg-\[\#58cc02\]\/20::selection, .user-auth-root.reference-register.selection\:bg-\[\#58cc02\]\/20::selection {
+  background-color: rgb(88 204 2 / 0.2);
+}.user-auth-root.reference-register .selection\:text-stone-900::selection, .user-auth-root.reference-register.selection\:text-stone-900::selection {
+  --tw-text-opacity: 1;
+  color: rgb(28 25 23 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .placeholder\:text-stone-400::placeholder, .user-auth-root.reference-register.placeholder\:text-stone-400::placeholder {
+  --tw-text-opacity: 1;
+  color: rgb(168 162 158 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .hover\:bg-\[\#FAF8F5\]:hover, .user-auth-root.reference-register.hover\:bg-\[\#FAF8F5\]:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(250 248 245 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-register .hover\:bg-\[\#ede7d8\]\/60:hover, .user-auth-root.reference-register.hover\:bg-\[\#ede7d8\]\/60:hover {
+  background-color: rgb(237 231 216 / 0.6);
+}.user-auth-root.reference-register .hover\:text-\[\#22221b\]:hover, .user-auth-root.reference-register.hover\:text-\[\#22221b\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(34 34 27 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .hover\:text-\[\#2b2b24\]:hover, .user-auth-root.reference-register.hover\:text-\[\#2b2b24\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(43 43 36 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .hover\:text-\[\#46a302\]:hover, .user-auth-root.reference-register.hover\:text-\[\#46a302\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(70 163 2 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .hover\:text-\[\#58cc02\]:hover, .user-auth-root.reference-register.hover\:text-\[\#58cc02\]:hover {
+  --tw-text-opacity: 1;
+  color: rgb(88 204 2 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .hover\:text-gray-700:hover, .user-auth-root.reference-register.hover\:text-gray-700:hover {
+  --tw-text-opacity: 1;
+  color: rgb(55 65 81 / var(--tw-text-opacity, 1));
+}.user-auth-root.reference-register .focus\:bg-white:focus, .user-auth-root.reference-register.focus\:bg-white:focus {
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
+}.user-auth-root.reference-register .focus\:outline-none:focus, .user-auth-root.reference-register.focus\:outline-none:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}.user-auth-root.reference-register .focus\:ring-0:focus, .user-auth-root.reference-register.focus\:ring-0:focus {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(0px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}.user-auth-root.reference-register .focus\:ring-2:focus, .user-auth-root.reference-register.focus\:ring-2:focus {
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}.user-auth-root.reference-register .focus\:ring-\[\#58cc02\]\/20:focus, .user-auth-root.reference-register.focus\:ring-\[\#58cc02\]\/20:focus {
+  --tw-ring-color: rgb(88 204 2 / 0.2);
+}.user-auth-root.reference-register .active\:translate-y-0\.5:active, .user-auth-root.reference-register.active\:translate-y-0\.5:active {
+  --tw-translate-y: 0.125rem;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}.user-auth-root.reference-register .group:hover .group-hover\:scale-105, .user-auth-root.reference-register.group:hover .group-hover\:scale-105 {
+  --tw-scale-x: 1.05;
+  --tw-scale-y: 1.05;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}.user-auth-root.reference-register .group:hover .group-hover\:text-gray-900, .user-auth-root.reference-register.group:hover .group-hover\:text-gray-900 {
+  --tw-text-opacity: 1;
+  color: rgb(17 24 39 / var(--tw-text-opacity, 1));
+}@media (min-width: 640px) {
+
+  .user-auth-root.reference-register .sm\:inline-block, .user-auth-root.reference-register.sm\:inline-block {
+    display: inline-block;
+  }
+
+  .user-auth-root.reference-register .sm\:flex, .user-auth-root.reference-register.sm\:flex {
+    display: flex;
+  }
+
+  .user-auth-root.reference-register .sm\:text-3xl, .user-auth-root.reference-register.sm\:text-3xl {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+
+  .user-auth-root.reference-register .sm\:text-base, .user-auth-root.reference-register.sm\:text-base {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .user-auth-root.reference-register .sm\:text-sm, .user-auth-root.reference-register.sm\:text-sm {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+}@media (min-width: 768px) {
+
+  .user-auth-root.reference-register .md\:flex, .user-auth-root.reference-register.md\:flex {
+    display: flex;
+  }
+}
+
+    @layer base {
+      .user-auth-root.reference-register, .user-auth-root.reference-register {
+        margin: 0;
+        padding: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      .user-auth-root.reference-register {
+        overscroll-behavior: none;
+      }
+      .user-auth-root.reference-register main > :first-child {
+        margin-top: 0 !important;
+      }
+      .user-auth-root.reference-register main > :last-child {
+        margin-bottom: 0 !important;
+      }
+    }
+    .user-auth-root.reference-register ::-webkit-scrollbar, .user-auth-root.reference-register::-webkit-scrollbar {
+      display: none;
+    }
+
+    .user-auth-root.reference-register .demo-login-note, .user-auth-root.reference-register.demo-login-note {
+      margin: 0;
+      padding: 9px 11px;
+      border: 1px solid #d7ebc4;
+      border-radius: 12px;
+      background: #f5faef;
+      color: #49633a;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .user-auth-root.reference-register .signup-error, .user-auth-root.reference-register.signup-error {
+      margin: 12px 0 0;
+      color: #b42318;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+/* Shared tactile button styles for every page. */
+.user-auth-root.reference-register button {
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.user-auth-root.reference-register button:active {
+  transform: translateY(3px);
+  border-bottom-color: transparent;
+}
+
+.user-auth-root.reference-register .primary-button,
+.user-auth-root.reference-register.primary-button,
+.user-auth-root.reference-register .tactile-button-green,
+.user-auth-root.reference-register.tactile-button-green,
+.user-auth-root.reference-register .btn-tactile-green,
+.user-auth-root.reference-register.btn-tactile-green {
+  background-color: #58cc02;
+  color: #fff;
+  border: 2px solid #3fa002;
+  border-bottom: 5px solid #368202;
+  box-shadow: 0 4px 12px rgba(88, 204, 2, 0.25);
+  transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.user-auth-root.reference-register .primary-button:hover,
+.user-auth-root.reference-register.primary-button:hover,
+.user-auth-root.reference-register .tactile-button-green:hover,
+.user-auth-root.reference-register.tactile-button-green:hover,
+.user-auth-root.reference-register .btn-tactile-green:hover,
+.user-auth-root.reference-register.btn-tactile-green:hover {
+  background-color: #61de02;
+  transform: translateY(-1px);
+}
+
+.user-auth-root.reference-register .primary-button:active,
+.user-auth-root.reference-register.primary-button:active,
+.user-auth-root.reference-register .tactile-button-green:active,
+.user-auth-root.reference-register.tactile-button-green:active,
+.user-auth-root.reference-register .btn-tactile-green:active,
+.user-auth-root.reference-register.btn-tactile-green:active {
+  transform: translateY(4px);
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 4px rgba(88, 204, 2, 0.15);
+}
+
+.user-auth-root.reference-register .tactile-button-white,
+.user-auth-root.reference-register.tactile-button-white,
+.user-auth-root.reference-register .btn-tactile-white,
+.user-auth-root.reference-register.btn-tactile-white {
+  background-color: #fff;
+  color: #2b2b24;
+  border: 2px solid #e5dfd0;
+  border-bottom: 5px solid #d5cdbd;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+  transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.user-auth-root.reference-register .tactile-button-white:hover,
+.user-auth-root.reference-register.tactile-button-white:hover,
+.user-auth-root.reference-register .btn-tactile-white:hover,
+.user-auth-root.reference-register.btn-tactile-white:hover {
+  background-color: #faf7f0;
+  transform: translateY(-1px);
+}
+
+.user-auth-root.reference-register .tactile-button-white:active,
+.user-auth-root.reference-register.tactile-button-white:active,
+.user-auth-root.reference-register .btn-tactile-white:active,
+.user-auth-root.reference-register.btn-tactile-white:active {
+  transform: translateY(4px);
+  border-bottom-color: transparent;
+}
+
+.user-auth-root.reference-register .btn-tactile-danger, .user-auth-root.reference-register.btn-tactile-danger {
+  background-color: #e34b4b;
+  color: #fff;
+  border: 2px solid #c93838;
+  border-bottom: 5px solid #a92b2b;
+  box-shadow: 0 4px 10px rgba(227, 75, 75, 0.2);
+  transition: all 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.user-auth-root.reference-register .btn-tactile-danger:hover, .user-auth-root.reference-register.btn-tactile-danger:hover { background-color: #ed5959; transform: translateY(-1px); }
+.user-auth-root.reference-register .btn-tactile-danger:active, .user-auth-root.reference-register.btn-tactile-danger:active { transform: translateY(4px); border-bottom-color: transparent; }
+
+.user-auth-root.reference-register .tactile-button-orange,
+.user-auth-root.reference-register.tactile-button-orange,
+.user-auth-root.reference-register .btn-tactile-orange,
+.user-auth-root.reference-register.btn-tactile-orange {
+  background-color: #ff9600;
+  color: #fff;
+  border: 2px solid #e07e00;
+  border-bottom: 5px solid #be6300;
+  box-shadow: 0 4px 12px rgba(255, 150, 0, 0.25);
+  transition: all 0.12s ease;
+}
+
+.user-auth-root.reference-register .tactile-button-orange:hover,
+.user-auth-root.reference-register.tactile-button-orange:hover,
+.user-auth-root.reference-register .btn-tactile-orange:hover,
+.user-auth-root.reference-register.btn-tactile-orange:hover {
+  background-color: #ffa41c;
+  transform: translateY(-1px);
+}
+
+.user-auth-root.reference-register .tactile-button-orange:active,
+.user-auth-root.reference-register.tactile-button-orange:active,
+.user-auth-root.reference-register .btn-tactile-orange:active,
+.user-auth-root.reference-register.btn-tactile-orange:active {
+  transform: translateY(4px);
+  border-bottom-color: transparent;
+}
+
+/* Keep the blue browser focus box off form fields on every page. */
+.user-auth-root.reference-register input:focus,
+.user-auth-root.reference-register input:focus-visible,
+.user-auth-root.reference-register textarea:focus,
+.user-auth-root.reference-register textarea:focus-visible,
+.user-auth-root.reference-register select:focus,
+.user-auth-root.reference-register select:focus-visible {
+  outline: none !important;
+}
+
+.user-auth-root.reference-register .password-toggle:active, .user-auth-root.reference-register.password-toggle:active {
+  transform: translateY(2px) scale(0.92);
+}
+
+
+/* Same rounded shape for form fields on every auth page. */
+.user-auth-root.reference-register .auth-input, .user-auth-root.reference-register.auth-input {
+  border-radius: 12px !important;
+}
+
+
+/* Shared sizing and spacing for login and signup cards. */
+.user-auth-root.reference-register .auth-card-wrap, .user-auth-root.reference-register.auth-card-wrap {
+  width: 100%;
+  max-width: 480px !important;
+  margin: 0 auto;
+}
+.user-auth-root.reference-register .auth-card, .user-auth-root.reference-register.auth-card {
+  width: 100%;
+  padding: 24px !important;
+  border-radius: 24px !important;
+}
+.user-auth-root.reference-register .auth-page-signup, .user-auth-root.reference-register.auth-page-signup {
+  min-height: 100vh;
+  padding: 104px 16px 24px;
+}
+.user-auth-root.reference-register .auth-signup-form, .user-auth-root.reference-register.auth-signup-form {
+  gap: 12px !important;
+}
+.user-auth-root.reference-register .auth-signup-form .auth-field input, .user-auth-root.reference-register.auth-signup-form .auth-field input {
+  height: 48px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.user-auth-root.reference-register .auth-card-heading, .user-auth-root.reference-register.auth-card-heading {
+  margin-bottom: 16px !important;
+}
+.user-auth-root.reference-register .auth-divider, .user-auth-root.reference-register.auth-divider {
+  margin-top: 16px !important;
+  margin-bottom: 16px !important;
+}
+@media (max-width: 520px) {
+  .user-auth-root.reference-register .auth-card, .user-auth-root.reference-register.auth-card { padding: 20px !important; }
+  .user-auth-root.reference-register .auth-page-signup, .user-auth-root.reference-register.auth-page-signup { padding-right: 12px; padding-left: 12px; }
+}
+
+
+/* Auth pages use the same sticky navigation spacing as the landing page. */
+.user-auth-root.reference-register .auth-page-signup, .user-auth-root.reference-register.auth-page-signup {
+  min-height: calc(100vh - 72px);
+  padding: 24px 16px !important;
+}
+
+/* Keep the login and signup navbar at the landing page's exact scale. */
+.user-auth-root.reference-register header.sticky.top-0.z-50 > .max-w-7xl {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+.user-auth-root.reference-register header.sticky.top-0.z-50 .w-10.h-10 {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.user-auth-root.reference-register header.sticky.top-0.z-50 .text-xl {
+  font-size: 1.1rem;
+}
+.user-auth-root.reference-register header.sticky.top-0.z-50 nav a {
+  padding: 0.4rem 0.65rem;
+  font-size: 0.75rem;
+}
+.user-auth-root.reference-register header.sticky.top-0.z-50 a.btn-tactile-green {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.72rem;
+}
+
+
+/* Use the landing hero's pill-shaped corners for every shared tactile button. */
+.user-auth-root.reference-register .primary-button,
+.user-auth-root.reference-register.primary-button,
+.user-auth-root.reference-register .tactile-button-green,
+.user-auth-root.reference-register.tactile-button-green,
+.user-auth-root.reference-register .btn-tactile-green,
+.user-auth-root.reference-register.btn-tactile-green,
+.user-auth-root.reference-register .tactile-button-white,
+.user-auth-root.reference-register.tactile-button-white,
+.user-auth-root.reference-register .btn-tactile-white,
+.user-auth-root.reference-register.btn-tactile-white,
+.user-auth-root.reference-register .tactile-button-orange,
+.user-auth-root.reference-register.tactile-button-orange,
+.user-auth-root.reference-register .btn-tactile-orange,
+.user-auth-root.reference-register.btn-tactile-orange {
+  border-radius: 9999px !important;
+}
+
+/* Shared palette fallback also supports public pages that only load Tailwind. */
+.user-auth-root.reference-register {
+  --color-page: #fbf9f1;
+  --color-card: #ffffff;
+  --color-soft: #faf8f0;
+  --color-soft-hover: #f2ede0;
+  --color-border: #e7e2d2;
+  --color-text: #1b1c17;
+  --color-muted: #5f6d56;
+  --color-green-text: #2b6c00;
+}
+
+.dark .user-auth-root.reference-register {
+  color-scheme: dark;
+  --color-page: #151812;
+  --color-card: #20251d;
+  --color-soft: #272d23;
+  --color-soft-hover: #333b2c;
+  --color-border: #3c4535;
+  --color-text: #f1f4eb;
+  --color-muted: #b0baa5;
+  --color-green-text: #a5e875;
+}
+
+.dark .user-auth-root.reference-register { color: var(--color-text) !important; background: var(--color-page) !important; }
+.dark .user-auth-root.reference-register :is(.sidebar, .topbar, .profile, .search, .top-button, .tracker-card, .stat-card,
+  .profile-hero, .profile-stat, .profile-panel, .profile-editor-dialog, .community-post,
+  .community-side-card, .feed-search, .feed-filter, .week-panel, .today-panel, .daily-note,
+  .detail-stat, .details-panel, .details-edit-dialog, .tracker-dialog, .entry-dialog,
+  .confirm-dialog-card, .auth-card, dialog), .dark .user-auth-root.reference-register:is(.sidebar, .topbar, .profile, .search, .top-button, .tracker-card, .stat-card,
+  .profile-hero, .profile-stat, .profile-panel, .profile-editor-dialog, .community-post,
+  .community-side-card, .feed-search, .feed-filter, .week-panel, .today-panel, .daily-note,
+  .detail-stat, .details-panel, .details-edit-dialog, .tracker-dialog, .entry-dialog,
+  .confirm-dialog-card, .auth-card, dialog) {
+  color: var(--color-text);
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+}
+
+.dark .user-auth-root.reference-register :is(input, textarea, select), .dark .user-auth-root.reference-register:is(input, textarea, select) { color: var(--color-text) !important; background-color: var(--color-soft) !important; border-color: var(--color-border) !important; }
+.dark .user-auth-root.reference-register :is(input, textarea, select)::placeholder, .dark .user-auth-root.reference-register:is(input, textarea, select)::placeholder { color: var(--color-muted) !important; }
+.dark .user-auth-root.reference-register .navigation a, .dark .user-auth-root.reference-register.navigation a { color: var(--color-muted); }
+.dark .user-auth-root.reference-register .navigation a:hover, .dark .user-auth-root.reference-register.navigation a:hover, .dark .user-auth-root.reference-register .top-button:hover, .dark .user-auth-root.reference-register.top-button:hover { color: var(--color-text); background: var(--color-soft-hover); }
+.dark .user-auth-root.reference-register .navigation a.selected, .dark .user-auth-root.reference-register.navigation a.selected, .dark .user-auth-root.reference-register .profile.is-current, .dark .user-auth-root.reference-register.profile.is-current, .dark .user-auth-root.reference-register .bottom-nav a.selected, .dark .user-auth-root.reference-register.bottom-nav a.selected { border-color: #456b2e; background: #2c4220; color: #c4f19f; }
+.dark .user-auth-root.reference-register .topbar, .dark .user-auth-root.reference-register.topbar, .dark .user-auth-root.reference-register .bottom-nav, .dark .user-auth-root.reference-register.bottom-nav { background: #1b201bf2; border-color: var(--color-border); }
+.dark .user-auth-root.reference-register .bottom-nav a, .dark .user-auth-root.reference-register.bottom-nav a { color: var(--color-muted); }
+.dark .user-auth-root.reference-register .person-follow-button, .dark .user-auth-root.reference-register.person-follow-button, .dark .user-auth-root.reference-register .social-tab span, .dark .user-auth-root.reference-register.social-tab span { background: var(--color-soft); color: var(--color-text); border-color: var(--color-border); }
+.dark .user-auth-root.reference-register .person-message-button, .dark .user-auth-root.reference-register.person-message-button { background: #2a3b21; border-color: #456b2e; color: #c4f19f; }
+
+/* Tailwind-based landing and account screens. */
+.dark .user-auth-root.reference-register [class~="bg-white"], .dark .user-auth-root.reference-register[class~="bg-white"], .dark .user-auth-root.reference-register [class*="bg-[#FAF8F5]"], .dark .user-auth-root.reference-register[class*="bg-[#FAF8F5]"], .dark .user-auth-root.reference-register [class*="bg-[#FCF9F2]"], .dark .user-auth-root.reference-register[class*="bg-[#FCF9F2]"], .dark .user-auth-root.reference-register [class*="bg-[#F6F3EC]"], .dark .user-auth-root.reference-register[class*="bg-[#F6F3EC]"], .dark .user-auth-root.reference-register [class*="bg-[#f8f5ed]"], .dark .user-auth-root.reference-register[class*="bg-[#f8f5ed]"], .dark .user-auth-root.reference-register [class*="bg-[#f6f2e8]"], .dark .user-auth-root.reference-register[class*="bg-[#f6f2e8]"], .dark .user-auth-root.reference-register [class*="bg-[#f4eee1]"], .dark .user-auth-root.reference-register[class*="bg-[#f4eee1]"], .dark .user-auth-root.reference-register [class*="bg-[#ede6d5]"], .dark .user-auth-root.reference-register[class*="bg-[#ede6d5]"], .dark .user-auth-root.reference-register [class*="bg-[#ede7d8]"], .dark .user-auth-root.reference-register[class*="bg-[#ede7d8]"], .dark .user-auth-root.reference-register [class*="bg-[#fbfaf6]"], .dark .user-auth-root.reference-register[class*="bg-[#fbfaf6]"], .dark .user-auth-root.reference-register [class*="bg-surface-card"], .dark .user-auth-root.reference-register[class*="bg-surface-card"], .dark .user-auth-root.reference-register [class*="bg-surface-canvas"], .dark .user-auth-root.reference-register[class*="bg-surface-canvas"], .dark .user-auth-root.reference-register [class*="bg-surface-container-lowest"], .dark .user-auth-root.reference-register[class*="bg-surface-container-lowest"] { color: var(--color-text) !important; background-color: var(--color-card) !important; }
+.dark .user-auth-root.reference-register [class*="text-on-surface"], .dark .user-auth-root.reference-register[class*="text-on-surface"], .dark .user-auth-root.reference-register [class*="text-stone-800"], .dark .user-auth-root.reference-register[class*="text-stone-800"], .dark .user-auth-root.reference-register [class*="text-stone-700"], .dark .user-auth-root.reference-register[class*="text-stone-700"], .dark .user-auth-root.reference-register [class*="text-stone-500"], .dark .user-auth-root.reference-register[class*="text-stone-500"], .dark .user-auth-root.reference-register [class*="text-stone-400"], .dark .user-auth-root.reference-register[class*="text-stone-400"], .dark .user-auth-root.reference-register [class*="text-gray-800"], .dark .user-auth-root.reference-register[class*="text-gray-800"], .dark .user-auth-root.reference-register [class*="text-gray-500"], .dark .user-auth-root.reference-register[class*="text-gray-500"], .dark .user-auth-root.reference-register [class*="text-[#22221b]"], .dark .user-auth-root.reference-register[class*="text-[#22221b]"], .dark .user-auth-root.reference-register [class*="text-[#2b2b24]"], .dark .user-auth-root.reference-register[class*="text-[#2b2b24]"], .dark .user-auth-root.reference-register [class*="text-[#444238]"], .dark .user-auth-root.reference-register[class*="text-[#444238]"], .dark .user-auth-root.reference-register [class*="text-[#525046]"], .dark .user-auth-root.reference-register[class*="text-[#525046]"], .dark .user-auth-root.reference-register [class*="text-[#615e51]"], .dark .user-auth-root.reference-register[class*="text-[#615e51]"], .dark .user-auth-root.reference-register [class*="text-[#686354]"], .dark .user-auth-root.reference-register[class*="text-[#686354]"], .dark .user-auth-root.reference-register [class*="text-[#686558]"], .dark .user-auth-root.reference-register[class*="text-[#686558]"], .dark .user-auth-root.reference-register [class*="text-[#757264]"], .dark .user-auth-root.reference-register[class*="text-[#757264]"], .dark .user-auth-root.reference-register [class*="text-[#787364]"], .dark .user-auth-root.reference-register[class*="text-[#787364]"], .dark .user-auth-root.reference-register [class*="text-[#8a8676]"], .dark .user-auth-root.reference-register[class*="text-[#8a8676]"], .dark .user-auth-root.reference-register [class*="text-[#b3ac9b]"], .dark .user-auth-root.reference-register[class*="text-[#b3ac9b]"] { color: var(--color-text) !important; }
+.dark .user-auth-root.reference-register [class*="border-[#ECE6D9]"], .dark .user-auth-root.reference-register[class*="border-[#ECE6D9]"], .dark .user-auth-root.reference-register [class*="border-[#ece6d9]"], .dark .user-auth-root.reference-register[class*="border-[#ece6d9]"], .dark .user-auth-root.reference-register [class*="border-[#e7e2d2]"], .dark .user-auth-root.reference-register[class*="border-[#e7e2d2]"] { border-color: var(--color-border) !important; }
+.dark .user-auth-root.reference-register .public-navbar, .dark .user-auth-root.reference-register.public-navbar, .dark .user-auth-root.reference-register [class*="bg-[#FAF8F5]/"], .dark .user-auth-root.reference-register[class*="bg-[#FAF8F5]/"] { color: var(--color-text) !important; background-color: #1b201bf0 !important; }
+.dark .user-auth-root.reference-register .public-navbar a, .dark .user-auth-root.reference-register.public-navbar a { color: inherit; }
+
+.user-auth-root.reference-register .theme-toggle-public, .user-auth-root.reference-register.theme-toggle-public { width: 38px; height: 38px; display: grid; place-items: center; border: 2px solid var(--color-border); border-bottom-width: 4px; border-radius: 14px; background: var(--color-card); color: var(--color-text); cursor: pointer; }
+.dark .user-auth-root.reference-register .theme-toggle-public, .dark .user-auth-root.reference-register.theme-toggle-public { background: var(--color-card); color: var(--color-text); }
+.dark .user-auth-root.reference-register .details-hero, .dark .user-auth-root.reference-register.details-hero { background: linear-gradient(135deg, #28391e, #20251d); }
+.dark .user-auth-root.reference-register .community-welcome, .dark .user-auth-root.reference-register.community-welcome { background: linear-gradient(115deg, #26371d, #20251d 72%); }
+.dark .user-auth-root.reference-register .community-prompt, .dark .user-auth-root.reference-register.community-prompt, .dark .user-auth-root.reference-register .daily-note, .dark .user-auth-root.reference-register.daily-note { background: #332e1d; border-color: #574b2b; }
+.dark .user-auth-root.reference-register .messages-page .conversation-row.is-selected, .dark .user-auth-root.reference-register.messages-page .conversation-row.is-selected { background: #2a3b21; border-color: #456b2e; }
+.dark .user-auth-root.reference-register .messages-page .message-row.is-outgoing .message-bubble, .dark .user-auth-root.reference-register.messages-page .message-row.is-outgoing .message-bubble { background: #2c4220; border-color: #456b2e; }
+.dark .user-auth-root.reference-register .messages-page .shared-card, .dark .user-auth-root.reference-register.messages-page .shared-card { background: var(--color-card); }
+.dark .user-auth-root.reference-register dialog::backdrop { background: #0009; }
+
+@media (max-width: 680px) {
+  .user-auth-root.reference-register .messages-page-body.messages-chat-open .bottom-nav, .user-auth-root.reference-register.messages-page-body.messages-chat-open .bottom-nav { display: none; }
+}

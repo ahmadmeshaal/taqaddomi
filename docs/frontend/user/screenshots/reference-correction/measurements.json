@@ -1,0 +1,290 @@
+[
+  {
+    "label": "login-desktop-light",
+    "original": true,
+    "metrics": {
+      "x": 480,
+      "y": 197.234375,
+      "width": 480,
+      "height": 612.5,
+      "padding": "24px",
+      "font": "\"Plus Jakarta Sans\"",
+      "background": "rgb(255, 255, 255)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "login-desktop-light",
+    "original": false,
+    "metrics": {
+      "x": 480,
+      "y": 197.234375,
+      "width": 480,
+      "height": 612.5,
+      "padding": "24px",
+      "font": "\"Plus Jakarta Sans\"",
+      "background": "rgb(255, 255, 255)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "login-desktop-light",
+    "pixelDifference": {
+      "changed": 3504,
+      "total": 1440000,
+      "ratio": 0.0024333333333333334
+    }
+  },
+  {
+    "label": "login-desktop-dark",
+    "original": true,
+    "metrics": {
+      "x": 480,
+      "y": 197.234375,
+      "width": 480,
+      "height": 612.5,
+      "padding": "24px",
+      "font": "\"Plus Jakarta Sans\"",
+      "background": "rgb(32, 37, 29)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "login-desktop-dark",
+    "original": false,
+    "metrics": {
+      "x": 480,
+      "y": 197.234375,
+      "width": 480,
+      "height": 612.5,
+      "padding": "24px",
+      "font": "\"Plus Jakarta Sans\"",
+      "background": "rgb(32, 37, 29)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "login-desktop-dark",
+    "pixelDifference": {
+      "changed": 3490,
+      "total": 1440000,
+      "ratio": 0.002423611111111111
+    }
+  },
+  {
+    "label": "login-mobile-light",
+    "original": true,
+    "metrics": {
+      "x": 16,
+      "y": 127.234375,
+      "width": 358,
+      "height": 596.5,
+      "padding": "20px",
+      "font": "\"Plus Jakarta Sans\"",
+      "background": "rgb(255, 255, 255)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "login-mobile-light",
+    "original": false,
+    "metrics": {
+      "x": 16,
+      "y": 127.234375,
+      "width": 358,
+      "height": 596.5,
+      "padding": "20px",
+      "font": "\"Plus Jakarta Sans\"",
+      "background": "rgb(255, 255, 255)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "login-mobile-light",
+    "pixelDifference": {
+      "changed": 3504,
+      "total": 329160,
+      "ratio": 0.01064527889172439
+    }
+  },
+  {
+    "label": "login-mobile-dark",
+    "original": true,
+    "metrics": {
+      "x": 16,
+      "y": 127.234375,
+      "width": 358,
+      "height": 596.5,
+      "padding": "20px",
+      "font": "\"Plus Jakarta Sans\"",
+      "background": "rgb(32, 37, 29)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "login-mobile-dark",
+    "original": false,
+    "metrics": {
+      "x": 16,
+      "y": 127.234375,
+      "width": 358,
+      "height": 596.5,
+      "padding": "20px",
+      "font": "\"Plus Jakarta Sans\"",
+      "background": "rgb(32, 37, 29)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "login-mobile-dark",
+    "pixelDifference": {
+      "changed": 3490,
+      "total": 329160,
+      "ratio": 0.010602746384736905
+    }
+  },
+  {
+    "label": "register-desktop-light",
+    "original": true,
+    "metrics": {
+      "x": 480,
+      "y": 132.25,
+      "width": 480,
+      "height": 763.5,
+      "padding": "24px",
+      "font": "\"Plus Jakarta Sans\", sans-serif",
+      "background": "rgb(255, 255, 255)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "register-desktop-light",
+    "original": false,
+    "metrics": {
+      "x": 480,
+      "y": 87.96875,
+      "width": 480,
+      "height": 1024.5,
+      "padding": "24px",
+      "font": "\"Plus Jakarta Sans\", sans-serif",
+      "background": "rgb(255, 255, 255)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "register-desktop-light",
+    "pixelDifference": {
+      "changed": 346564,
+      "total": 1699200,
+      "ratio": 0.20395715630885122
+    }
+  },
+  {
+    "label": "register-desktop-dark",
+    "original": true,
+    "metrics": {
+      "x": 480,
+      "y": 132.25,
+      "width": 480,
+      "height": 763.5,
+      "padding": "24px",
+      "font": "\"Plus Jakarta Sans\", sans-serif",
+      "background": "rgb(32, 37, 29)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "register-desktop-dark",
+    "original": false,
+    "metrics": {
+      "x": 480,
+      "y": 87.96875,
+      "width": 480,
+      "height": 1024.5,
+      "padding": "24px",
+      "font": "\"Plus Jakarta Sans\", sans-serif",
+      "background": "rgb(32, 37, 29)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "register-desktop-dark",
+    "pixelDifference": {
+      "changed": 383819,
+      "total": 1699200,
+      "ratio": 0.22588217984934086
+    }
+  },
+  {
+    "label": "register-mobile-light",
+    "original": true,
+    "metrics": {
+      "x": 16,
+      "y": 87.96875,
+      "width": 358,
+      "height": 767.5,
+      "padding": "20px",
+      "font": "\"Plus Jakarta Sans\", sans-serif",
+      "background": "rgb(255, 255, 255)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "register-mobile-light",
+    "original": false,
+    "metrics": {
+      "x": 16,
+      "y": 87.96875,
+      "width": 358,
+      "height": 1045,
+      "padding": "20px",
+      "font": "\"Plus Jakarta Sans\", sans-serif",
+      "background": "rgb(255, 255, 255)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "register-mobile-light",
+    "pixelDifference": {
+      "changed": 149009,
+      "total": 468390,
+      "ratio": 0.31813019065308823
+    }
+  },
+  {
+    "label": "register-mobile-dark",
+    "original": true,
+    "metrics": {
+      "x": 16,
+      "y": 87.96875,
+      "width": 358,
+      "height": 767.5,
+      "padding": "20px",
+      "font": "\"Plus Jakarta Sans\", sans-serif",
+      "background": "rgb(32, 37, 29)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "register-mobile-dark",
+    "original": false,
+    "metrics": {
+      "x": 16,
+      "y": 87.96875,
+      "width": 358,
+      "height": 1045,
+      "padding": "20px",
+      "font": "\"Plus Jakarta Sans\", sans-serif",
+      "background": "rgb(32, 37, 29)",
+      "overflow": false
+    }
+  },
+  {
+    "label": "register-mobile-dark",
+    "pixelDifference": {
+      "changed": 166450,
+      "total": 468390,
+      "ratio": 0.3553662546168791
+    }
+  }
+]
