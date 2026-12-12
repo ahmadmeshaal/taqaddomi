@@ -104,6 +104,8 @@ test('unverified users can manage connections and revoke devices without duplica
   await page.getByLabel('Current password').fill('Test!Password123')
   await page.getByRole('button', { name: 'Disconnect Google' }).click()
   await expect(page.getByRole('button', { name: 'Connect Google' })).toBeVisible()
+  await page.getByRole('button', { name: 'العربية', exact: true }).click()
+  await expect(page.getByText('أُلغي ربط Google والجلسات الأخرى.', { exact: true })).toBeVisible()
 })
 
 test('Google-only account safety, Arabic RTL dark mobile, completion expiry and OAuth failure are usable', async ({ page }) => {

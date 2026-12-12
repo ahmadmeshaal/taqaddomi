@@ -166,3 +166,109 @@ Mocked Edge captures: [completion](03-screenshots/google-completion-desktop.png)
 Final security review added an additional device-revocation/password-change race test: revocation during the external password-safety check must prevent the subsequent credential mutation inside its user-locked transaction. Affected SQLite subset **3 passed / 22 assertions** and MariaDB subset **2 passed / 14 assertions**. This is the seventeenth new Google/session feature case; prior successful unrelated cases were not rerun. Only the owned isolated MariaDB instance was stopped after identity/PID verification.
 
 The Postman collection includes all nine requests and a blank public device-reference variable, with browser-only OAuth instructions. No credentials, provider codes, cookies, generated databases or private media are committed. Unfinished F11 and unrelated middleware work remain separate. PHP 8.4 compatibility is maintained in source; actual execution here used PHP 8.5.11. No live Google consent or real external service delivery was executed.
+
+## U01.4 — Final authentication integration
+
+This is the current integration checkpoint, based on U01.3 `0dd68489934cbe28de91b27d2d9b672cbbf869aa`. Earlier sections retain historical verification results. No authentication feature, schema change, page redesign or future User Platform page was added here. `/app` remains intentional; email verification restricts documented operations, not entry to the platform.
+
+### Complete endpoint inventory
+
+All **21 endpoints** have prefix `/api/v1/user/auth`. Every POST uses the existing session CSRF proof. Successful authenticated reads and sensitive responses are private/no-store. OAuth callback uses session state and PKCE instead of a form CSRF token.
+
+| Method | Path | Required authority / purpose |
+| --- | --- | --- |
+| GET | `/csrf-token` | Same-browser CSRF handshake. |
+| POST | `/register` | Approved profile, age and password rules; private account. |
+| POST | `/login` | Email or username/password; optional Remember Me. |
+| GET | `/me` | Current unrestricted authenticated user; verified email not required. |
+| POST | `/logout` | Authenticated user; ends current device/grant. |
+| POST | `/forgot-password` | Generic public recovery request, purpose-specific rate limit. |
+| POST | `/reset-password/validate` | Email/reset proof; non-consuming validity check. |
+| POST | `/reset-password` | Valid single-use recovery proof and approved new password. |
+| POST | `/verify-email` | Valid single-use email proof. |
+| GET | `/verification-status` | Current user; verification state/resend countdown. |
+| POST | `/verification-resend` | Current user; cooldown and delivery safeguards. |
+| POST | `/change-password` | Current password and valid current session; preserves freshly rotated current login. |
+| POST | `/google/redirect` | Login intent, or explicit authenticated/password-authorized link intent. |
+| GET | `/google/callback` | Session-bound, expiring state/PKCE; fixed frontend destinations. |
+| GET | `/google/pending` | Same-browser pending Google registration. |
+| POST | `/google/complete` | Pending provider proof and required age/profile/unique username. |
+| GET | `/google/connection` | Own connection/password-method flags. |
+| POST | `/google/disconnect` | Current password; cannot remove the only sign-in method. |
+| GET | `/sessions` | Own active devices; opaque references and current-device flag. |
+| POST | `/sessions/{id}/revoke` | Owned device UUID; invalidates session and grant. |
+| POST | `/sessions/revoke-others` | Current user/device; invalidates other device grants. |
+
+### Real end-to-end results
+
+Executed Laravel and React with installed Microsoft Edge, **without mocked application API responses**. Private `APP_ENV=integration` used MariaDB 10.4.32 on loopback **33332**, schema `taqaddomi_integration`, a schema-scoped account, a newly generated independent application key, and separate storage/cache/session/queue resources. Laravel ran on 8014, React on 5184 and a non-relaying local SMTP sink on 2526. `vite.integration.config.ts` provides only these isolated proxy targets. Development/demo connections were inspected read-only, not migrated or populated.
+
+**Twelve distinct live checks passed**, recorded in [sanitized results](04-integration-results.json):
+
+- Login/register screenshots against the corrected reference captures: byte-identical at 1440×1000.
+- Missing/incorrect CSRF proofs return 419; CORS permits the configured origin and does not reflect an untrusted origin. A single configured allow-origin header may still appear on an untrusted request; browsers reject the origin mismatch.
+- React registration, authenticated identity, immediate unverified `/app` access, private browser-session cookie, HttpOnly/SameSite flags and session-ID rotation.
+- Real verification email delivered through local SMTP, explicit confirmation in React and rejection of reused proof. The successful lifecycle captured verification and reset messages; no external email was sent.
+- React logout, email login and username login, followed by actual protected-API rejection after logout.
+- Multiple independent browser contexts, current-device identification, individual revocation, 30-day remembered-cookie restoration and rejection of its old rotated secret/session binding.
+- Authenticated React password change preserves the current session and invalidates another device.
+- React password recovery/reset via the local inbox invalidates existing sessions, consumes the reset proof and allows the new password to sign in.
+- Real administrator password **and TOTP** authentication, then bidirectional User/Admin cookie/guard isolation. The administrator was a newly enrolled isolated fixture; no administrative auth session was seeded or security step bypassed.
+- Legacy bcrypt login, actual HTTPS compromised-password rejection and safe 503 for unavailable Google configuration. SQL inspection confirmed one bcrypt and three Argon2id temporary users; no existing hash was rewritten.
+- Real session-management buttons revoke one/all-other devices and preserve the current device, with usable Arabic RTL/dark mobile rendering.
+- A session-revocation success notice translates immediately when language is changed after the action.
+
+Initial runner setup attempts corrected its PHP public-directory launch path, SMTP `MAIL_URL` null handling, Admin CSRF URL and temporary-session fixture assumptions. Completed lifecycle results were reused while remaining checks resumed; real throttle cooldowns were respected instead of disabling limits. Four temporary users and one temporary TOTP-enabled administrator existed only in the isolated database, including accounts from initial attempts. The successful lifecycle's local-message count in the JSON is not a total across discarded setup attempts. Private runtime configuration, generated credentials, OTPs, inbox proofs, cookies and database files are excluded from Git.
+
+Two confirmed application problems were corrected:
+
+1. Unauthenticated API requests without a JSON Accept header previously attempted a nonexistent HTML login route and returned 500. API guest handling now returns the existing JSON 401 contract. Focused SQLite regression: **1 passed / 4 assertions**, plus the real HTTP checks above.
+2. Account-security success text previously remained in the action's original language after switching locale. Store the result kind and translate during rendering. The real locale check passed; the one affected existing mocked Edge case also passed after adding a regression assertion. No other previous mocked browser suite was repeated.
+
+Production build/TypeScript, focused frontend lint and affected-file Pint passed. No full backend regression was run. Existing U01.1–U01.3 state/PKCE, age/privacy, exact expiry boundaries, concurrency and Google-account security results were reused where unchanged. **Google OAuth remains mocked-only**, not a live consent verification.
+
+Live screenshots: [login](04-screenshots/login-live.png), [registration](04-screenshots/register-live.png), [unverified placeholder](04-screenshots/unverified-app-live.png), [Arabic dark security](04-screenshots/security-live-ar-dark.png). No reference CSS, fonts, geometry or assets were redesigned.
+
+### Database readiness and pending commands
+
+All **76 migrations** applied on isolated MariaDB. The two authentication migrations were also rolled back/reapplied only there with existing temporary account records, preserving user identities, hashes and visibility. Route caching and configuration caching succeeded using private integration cache paths; the temporary config cache was then removed. No migration was edited or added in U01.4.
+
+Read-only persistent-environment audit on this checkpoint:
+
+| Environment | Actual target | Pending authentication migrations | Mail / Google |
+| --- | --- | --- | --- |
+| Development | `local`, MariaDB `taqaddomi`, port 3306, uncached | `2026_12_12_000001_add_user_verification_reminder_timestamps`; `2026_12_12_000002_create_user_auth_devices` | `log` (rejected for auth-link delivery); Google unconfigured. |
+| Persistent demo | `demo`, MySQL driver/MariaDB server `taqaddomi_demo`, port 3306, uncached | `2026_12_12_000002_create_user_auth_devices` | `array` (no real delivery); Google unconfigured. |
+
+**The following write commands were not executed. Obtain explicit owner authorization first.** Open PowerShell in `C:/Users/Orange/Projects/taqaddomi/backend`. Reverify the named target and pending status; stop if they differ from the table.
+
+Development:
+
+```powershell
+rtk proxy C:/php/php.exe artisan tinker --execute="dump(app()->environment(), DB::selectOne('SELECT DATABASE() AS database_name, @@port AS port'));"
+rtk proxy C:/php/php.exe artisan migrate:status
+# After explicit authorization, only for the verified taqaddomi target:
+rtk proxy C:/php/php.exe artisan migrate --force
+```
+
+Persistent demo (existing private `.env.demo` and its independent key/resources):
+
+```powershell
+rtk proxy cmd /c "set APP_CONFIG_CACHE=storage/demo/framework/cache/config.php&& C:/php/php.exe artisan demo:generate --env=demo --confirm-database=taqaddomi_demo --check-target"
+rtk proxy cmd /c "set APP_CONFIG_CACHE=storage/demo/framework/cache/config.php&& C:/php/php.exe artisan migrate:status --env=demo"
+# After explicit authorization, only for the verified taqaddomi_demo target:
+rtk proxy cmd /c "set APP_CONFIG_CACHE=storage/demo/framework/cache/config.php&& C:/php/php.exe artisan migrate --env=demo --force"
+```
+
+Do not use `migrate:fresh`, reset/generate the demo dataset, change keys, replace `.env` files or change administrator credentials. Migration adds the required fields/table; existing User sessions may require a new sign-in as described in U01.3.
+
+### Deployment configuration and readiness
+
+- Keep Argon2id available in the serving PHP runtime. Configure trusted CA roots and outbound HTTPS to Pwned Passwords; the live integration verified this service, while transport failure remains fail-closed. Never disable certificate verification or password safety checks. Actual execution used PHP 8.5.11; independent production PHP 8.4 execution remains unverified.
+- Set a real SMTP transport or a local capture server for manual preview, with correct host/port/TLS and private credentials. Leave `MAIL_URL` unset/null if using separate SMTP fields; an empty URL can override the configured transport. `log` intentionally cannot deliver auth links and `array` does not provide a persistent inbox. Set `USER_FRONTEND_URL` to the actual user origin for verification/reset links and OAuth return destinations.
+- Prefer the same-origin API reverse proxy. For direct cross-origin APIs, set `FRONTEND_URL` to the user origin and configure separate Admin origins in `ADMIN_FRONTEND_ORIGINS`; retain an explicit allowlist, credentials, CSRF and secure production cookies. Do not mix localhost/127.0.0.1 in one browser flow.
+- Configure real `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and exact `GOOGLE_REDIRECT_URI` privately, then perform a live consent/callback/link/unlink check with approved test users. No valid credentials were available in development/demo; none were fabricated. Missing configuration remains a recoverable error and does not block password login.
+- Register Laravel Scheduler every minute. `schedule:list` confirmed `users:remind-verification` with overlap protection. Windows Task Scheduler should run `C:/php/php.exe artisan schedule:run` from the backend directory with the correct environment; demo requires its explicit `--env=demo` and isolated cache configuration. Scheduler service installation and external reminder delivery were not executed. Prior isolated reminder tests remain the evidence for due-reminder behavior.
+- Production requires HTTPS, secure/HttpOnly cookies, stable private `APP_KEY`, database sessions, shared lock-capable cache, correct trusted-proxy configuration and `APP_DEBUG=false`. Redact OAuth callback queries and never log auth-link bodies, provider exchanges or credentials.
+
+**Ready for subsequent User Platform feature development.** Persistent environment migrations, real mail delivery, scheduled execution and live Google consent remain operator deployment prerequisites, not claims of completed production rollout. Owned Laravel/Vite/SMTP processes exited cleanly on Windows, and only the isolated MariaDB PID was shut down after target verification. Existing servers/XAMPP, unfinished F11 work, development/demo accounts and unrelated backend changes were preserved. U02 was not started.
