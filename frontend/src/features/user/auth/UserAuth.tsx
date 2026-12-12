@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import axios from 'axios'
 import { usePreferences } from '@/providers/preferences-context'
 import './user-auth.css'
@@ -13,6 +13,8 @@ import { RecoveryPage } from './UserRecovery'
 import { UserApplication } from '../layout/UserApplication'
 import { AccountSecurity, GoogleComplete, GoogleError } from './GoogleAndSessions'
 import '../user-theme.css'
+import { PublicProfilePage } from '../profile/ProfilePage'
+import { AccountRecovery } from '../profile/AccountRecovery'
 
 type User = { id: number; full_name: string; username: string; email: string; email_verified: boolean }
 const en = {
@@ -37,11 +39,16 @@ const ar: typeof en = {
 }
 export function UserAuth() {
   const { pathname } = useLocation()
-  const publicRecovery = ['/forgot-password', '/reset-password', '/verify-email', '/google/complete', '/google/error'].includes(pathname)
+  const publicRecovery = pathname.startsWith('/users/') || ['/forgot-password', '/reset-password', '/verify-email', '/google/complete', '/google/error', '/account/recover'].includes(pathname)
   const { language } = usePreferences(), m = language === 'ar' ? ar : en
   const [user, setUser] = useState<User | null>(null), [loading, setLoading] = useState(true), [unavailable, setUnavailable] = useState(false)
   const [revision, setRevision] = useState(0)
   const signedOut = useCallback(() => setUser(null), [])
+  useEffect(() => {
+    const refresh = () => setRevision(value => value + 1)
+    window.addEventListener('user-profile-updated', refresh)
+    return () => window.removeEventListener('user-profile-updated', refresh)
+  }, [])
   useEffect(() => {
     const controller = new AbortController()
     api.get('/me', { signal: controller.signal }).then(response => setUser(response.data.data)).catch(error => {
@@ -59,6 +66,8 @@ export function UserAuth() {
     <ReferenceHeader />
     <main className={register ? 'auth-page-signup flex flex-col items-center justify-center w-full' : 'auth-page-login flex-1 flex flex-col items-center justify-center w-full px-4 sm:px-6 py-8 sm:py-10'}>{loading ? <p role="status">{m.busy}</p> : unavailable && !publicRecovery ? <div role="alert"><p>{m.unavailable}</p><button onClick={() => { setLoading(true); setUnavailable(false); setRevision(v => v + 1) }}>{m.retry}</button></div> : <Routes>
       <Route path="forgot-password" element={<RecoveryPage mode="forgot" />} />
+      <Route path="users/:username" element={<PublicProfilePage />} />
+      <Route path="account/recover" element={user ? <Navigate to="/app/settings" replace /> : <AccountRecovery />} />
       <Route path="reset-password" element={<RecoveryPage mode="reset" resetComplete={email => { if (user?.email.toLowerCase() === email.toLowerCase()) setUser(null); setUnavailable(false) }} />} />
       <Route path="verify-email" element={<RecoveryPage mode="verify" />} />
       <Route path="change-password" element={user ? <RecoveryPage mode="change" /> : <Navigate to="/login" replace />} />
@@ -72,6 +81,7 @@ export function UserAuth() {
   </div>
 }
 function AuthForm({ register, saved }: { register: boolean; saved: (user: User) => void }) {
+  const navigate = useNavigate()
   const { language } = usePreferences(), m = language === 'ar' ? ar : en
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [fields, setFields] = useState<Record<string, string[]>>({})
   const [visible, setVisible] = useState<Record<string, boolean>>({})
@@ -87,12 +97,12 @@ function AuthForm({ register, saved }: { register: boolean; saved: (user: User) 
       const password = String(data.password)
       if (register && !validNewPassword(password, String(data.password_confirmation))) { setError(m.validation); return }
       setBusy(true); setError(''); setFields({})
-      try { const result = await mutate(register ? '/register' : '/login', { ...data, remember: form.has('remember') }); saved(result.data.data) }
+      try { const result = await mutate(register ? '/register' : '/login', { ...data, remember: form.has('remember') }); saved(result.data.data); if (register) navigate("/app/onboarding") }
       catch (failure) { if (axios.isAxiosError(failure)) { setFields(failure.response?.data.errors ?? {}); setError(failure.response?.status === 503 ? m.unavailable : m.error) } else setError(m.unavailable) }
       finally { setBusy(false) }
     }}>
       <p className="demo-login-note" role="note">{register ? language === 'ar' ? 'حسابك خاص افتراضيًا.' : 'Your account is private by default.' : language === 'ar' ? 'استخدم بريدك الإلكتروني أو اسم المستخدم للدخول.' : 'Use your email or username to log in securely.'}</p>
-      {error && <p role="alert" className="user-form-error">{error}</p>}
+      {error && <p role="alert" className="user-form-error">{error} {!register && <Link to="/account/recover">{language === 'ar' ? 'إعادة التفعيل أو إلغاء الحذف' : 'Reactivate or cancel deletion'}</Link>}</p>}
       {inputs.map(name => <div className={register ? '' : 'flex flex-col gap-1.5'} key={name}><div className={register ? undefined : 'flex items-center justify-between'}><label className={'text-xs font-bold text-stone-700' + (register ? ' mb-1.5' : '')} htmlFor={'user-' + name}>{m[name]}</label>{!register && name === 'password' && <Link className="text-xs font-bold text-[#58cc02] hover:text-[#46a302] transition-colors" to="/forgot-password">{language === 'ar' ? 'نسيت كلمة المرور؟' : 'Forgot password?'}</Link>}</div>
         <div className="auth-field relative flex items-center"><span aria-hidden="true" className="auth-field-icon material-symbols-outlined absolute left-3.5 text-stone-400 text-[20px] pointer-events-none">{name.includes('password') ? 'lock' : name === 'full_name' ? 'person' : name === 'date_of_birth' ? 'calendar_month' : name === 'username' ? 'alternate_email' : 'mail'}</span>
         <input className={'w-full pl-11 ' + (name.includes('password') ? 'pr-11' : 'pr-4') + ' py-3 rounded-xl bg-[#FCF9F2] border-0 auth-input text-stone-800 placeholder:text-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#58cc02]/20 font-medium text-sm transition-all'} id={'user-' + name} name={name} required disabled={busy}

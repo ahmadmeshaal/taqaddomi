@@ -5,7 +5,9 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\GoogleCompleteRequest;
 use App\Models\Account\User;
+use App\Services\Account\AccountAccess;
 use App\Services\Account\GoogleAccounts;
+use App\Services\Account\UserSessions;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -17,11 +19,13 @@ class GoogleController extends Controller
 {
     public function redirect(Request $request, GoogleAccounts $accounts)
     {
-        $data = $request->validate(['intent' => ['required', 'in:login,link'], 'remember' => ['sometimes', 'boolean']]);
+        $data = $request->validate(['intent' => ['required', 'in:login,link,prove,recover'], 'remember' => ['sometimes', 'boolean']]);
         abort_unless(config('services.google.client_id') && config('services.google.client_secret') && config('services.google.redirect'), 503);
         if ($data['intent'] === 'link') {
             abort_unless($request->user('web'), 401);
             DB::transaction(fn () => $accounts->requirePassword($request));
+        } elseif ($data['intent'] === 'prove') {
+            abort_unless($request->user('web'), 401);
         } else {
             abort_if($request->user('web'), 409);
         }
@@ -61,6 +65,25 @@ class GoogleController extends Controller
                 // Google is authoritative for Gmail and verified Workspace domains, not arbitrary third-party mailboxes.
                 'trusted_email' => str_ends_with($email, '@gmail.com') || str_ends_with($email, '@googlemail.com') || ! empty($raw['hd']),
                 'full_name' => mb_substr((string) $google->getName(), 0, 80), 'remember' => $context['remember']];
+            if (in_array($context['intent'], ['prove', 'recover'])) {
+                $identity = DB::table('user_identities')->where('provider', 'google')->where('provider_user_id', $subject)->first();
+                abort_unless($identity, 422);
+                $user = User::findOrFail($identity->user_id);
+                if ($context['intent'] === 'prove') {
+                    abort_unless($context['user_id'] === $user->id && $context['version'] === $user->auth_version
+                        && $context['device'] === $request->session()->get('user_device')
+                        && app(UserSessions::class)->check($request), 403);
+                    $request->session()->put('user_sensitive_proof', ['id' => $user->id, 'version' => $user->auth_version,
+                        'device' => $context['device'], 'expires' => now()->addMinutes(5)->timestamp]);
+
+                    return $this->destination('/app/settings?identity=confirmed');
+                }
+                abort_unless(app(AccountAccess::class)->voluntaryStatus($user), 422);
+                $request->session()->regenerate(true);
+                $request->session()->put('user_lifecycle_proof', ['id' => $user->id, 'version' => $user->auth_version, 'expires' => now()->addMinutes(5)->timestamp]);
+
+                return $this->destination('/account/recover');
+            }
             if ($context['intent'] === 'link') {
                 $accounts->link($request, $profile, $context);
 
