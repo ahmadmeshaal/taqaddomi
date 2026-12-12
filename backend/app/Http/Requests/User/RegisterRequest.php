@@ -21,13 +21,19 @@ class RegisterRequest extends FormRequest
 
     public function rules(): array
     {
+        return self::profileRules() + [
+            'email' => ['required', 'email:rfc', 'max:254', 'unique:users,email'],
+            'password' => UserPassword::rules(),
+        ];
+    }
+
+    public static function profileRules(): array
+    {
         return [
             'full_name' => ['required', 'string', 'min:2', 'max:80'],
             'username' => ['required', 'string', 'min:3', 'max:24', 'regex:/^[a-z0-9._]+$/D', 'unique:users,username',
                 Rule::unique('username_registry', 'username')->where(fn ($query) => $query->where(fn ($q) => $q->whereNull('reserved_until')->orWhere('reserved_until', '>', now())))],
-            'email' => ['required', 'email:rfc', 'max:254', 'unique:users,email'],
             'date_of_birth' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.now()->subYears(13)->toDateString()],
-            'password' => UserPassword::rules(),
         ];
     }
 }

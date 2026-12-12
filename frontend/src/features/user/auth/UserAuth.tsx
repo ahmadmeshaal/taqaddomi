@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import axios from 'axios'
 import { usePreferences } from '@/providers/preferences-context'
@@ -10,6 +10,7 @@ import { ReferenceHeader, ReferenceGoogle } from './ReferenceChrome'
 import { userApi as api, userMutation as mutate } from './user-api'
 import { validNewPassword, passwordRequirements } from './password-policy'
 import { RecoveryPage, VerificationBanner } from './UserRecovery'
+import { AccountSecurity, GoogleComplete, GoogleError } from './GoogleAndSessions'
 
 type User = { id: number; full_name: string; username: string; email: string; email_verified: boolean }
 const en = {
@@ -34,10 +35,11 @@ const ar: typeof en = {
 }
 export function UserAuth() {
   const { pathname } = useLocation()
-  const publicRecovery = ['/forgot-password', '/reset-password', '/verify-email'].includes(pathname)
+  const publicRecovery = ['/forgot-password', '/reset-password', '/verify-email', '/google/complete', '/google/error'].includes(pathname)
   const { language } = usePreferences(), m = language === 'ar' ? ar : en
   const [user, setUser] = useState<User | null>(null), [loading, setLoading] = useState(true), [unavailable, setUnavailable] = useState(false)
   const [revision, setRevision] = useState(0)
+  const signedOut = useCallback(() => setUser(null), [])
   useEffect(() => {
     const controller = new AbortController()
     api.get('/me', { signal: controller.signal }).then(response => setUser(response.data.data)).catch(error => {
@@ -53,6 +55,9 @@ export function UserAuth() {
       <Route path="reset-password" element={<RecoveryPage mode="reset" resetComplete={email => { if (user?.email.toLowerCase() === email.toLowerCase()) setUser(null); setUnavailable(false) }} />} />
       <Route path="verify-email" element={<RecoveryPage mode="verify" />} />
       <Route path="change-password" element={user ? <RecoveryPage mode="change" /> : <Navigate to="/login" replace />} />
+      <Route path="google/complete" element={user ? <Navigate to="/app" replace /> : <GoogleComplete />} />
+      <Route path="google/error" element={<GoogleError />} />
+      <Route path="account/security" element={user ? <AccountSecurity signedOut={signedOut} /> : <Navigate to="/login" replace />} />
       <Route path="login" element={user ? <Navigate to="/app" replace /> : <AuthForm key="login" register={false} saved={setUser} />} />
       <Route path="register" element={user ? <Navigate to="/app" replace /> : <AuthForm key="register" register saved={setUser} />} />
       <Route path="app" element={user ? <UserHome user={user} loggedOut={() => setUser(null)} /> : <Navigate to="/login" replace />} />
@@ -95,12 +100,12 @@ function AuthForm({ register, saved }: { register: boolean; saved: (user: User) 
         {name.includes('password') && <button type="button" className="password-toggle absolute right-3.5 text-stone-400 hover:text-stone-700 transition-colors focus:outline-none cursor-pointer" aria-label={language === 'ar' ? 'إظهار كلمة المرور أو إخفاؤها' : 'Toggle password visibility'} aria-pressed={!!visible[name]} onClick={() => setVisible(previous => ({ ...previous, [name]: !previous[name] }))}><span className="material-symbols-outlined text-[20px]">{visible[name] ? 'visibility_off' : 'visibility'}</span></button>}</div>
         {fields[name] && <p id={'user-' + name + '-error'} className="user-form-error">{language === 'ar' ? m.validation : fields[name].join(' ')}</p>}
       </div>)}
-      {register ? <><p id="user-password-policy" className="demo-login-note">{m.policy}</p><p className="text-xs text-stone-500">{m.age}</p><label className="flex items-center gap-2.5 pt-1 text-sm font-medium text-stone-600"><input type="checkbox" disabled aria-label={language === 'ar' ? 'المستندات القانونية غير متاحة بعد' : 'Legal documents are not configured yet'} className="w-5 h-5 rounded-md text-[#58cc02] bg-[#F6F3EC] border-[#ECE6D9] accent-[#58cc02]" /><span>{language === 'ar' ? 'أوافق على شروط الخدمة وسياسة الخصوصية' : <>I agree to the <span className="underline">Terms of Service</span> &amp; <span className="underline">Privacy Policy</span></>}</span></label></> : <div className="flex items-center gap-2.5 pt-1"><label className="relative flex items-center cursor-pointer shrink-0"><input className="sr-only peer" id="remember" type="checkbox" name="remember" disabled={busy} /><span className="w-5 h-5 rounded-lg bg-[#FCF9F2] border border-[#ECE6D9] peer-checked:bg-[#58cc02] peer-checked:border-[#46a302] flex items-center justify-center text-transparent peer-checked:text-white transition-all shadow-xs"><span className="material-symbols-outlined text-[16px] font-bold">check</span></span></label><label className="text-xs text-stone-600 cursor-pointer select-none" htmlFor="remember">{m.remember}</label></div>}
+      {register ? <><p id="user-password-policy" className="demo-login-note">{m.policy}</p><p className="text-xs text-stone-500">{m.age}</p><label className="flex items-center gap-2.5 pt-1 text-sm font-medium text-stone-600"><input type="checkbox" disabled aria-label={language === 'ar' ? 'المستندات القانونية غير متاحة بعد' : 'Legal documents are not configured yet'} className="w-5 h-5 rounded-md text-[#58cc02] bg-[#F6F3EC] border-[#ECE6D9] accent-[#58cc02]" /><span>{language === 'ar' ? 'أوافق على شروط الخدمة وسياسة الخصوصية' : <>I agree to the <span className="underline">Terms of Service</span> &amp; <span className="underline">Privacy Policy</span></>}</span></label></> : <div className="flex items-center gap-2.5 pt-1"><label className="relative flex items-center cursor-pointer shrink-0"><input className="sr-only peer" id="remember" type="checkbox" name="remember" disabled={busy} /><span className="w-5 h-5 rounded-lg bg-[#FCF9F2] border border-[#ECE6D9] peer-checked:bg-[#58cc02] peer-checked:border-[#46a302] flex items-center justify-center text-transparent peer-checked:text-white transition-all shadow-xs"><span aria-hidden="true" className="material-symbols-outlined text-[16px] font-bold">check</span></span></label><label className="text-xs text-stone-600 cursor-pointer select-none" htmlFor="remember">{m.remember}</label></div>}
       <div className="pt-2"><button className="btn-tactile-green w-full py-3.5 px-6 font-bold text-base flex items-center justify-center gap-2 cursor-pointer" disabled={busy} type="submit"><span>{busy ? m.busy : register ? m.submitRegister : m.submitLogin}</span><span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span></button></div>
     </form><div className={register ? 'mt-8 text-center pt-2' : 'mt-6 pt-4 text-center border-t border-[#ECE6D9]/70'}><p className={register ? 'text-sm text-stone-500' : 'text-xs text-stone-500 font-medium'}><span>{register ? language === 'ar' ? 'لديك حساب؟' : 'Already have an account?' : language === 'ar' ? 'ليس لديك حساب؟' : "Don't have an account?"}</span><Link className={register ? 'font-semibold text-[#46a302] hover:text-[#58cc02] ml-1 transition-colors' : 'font-bold text-[#58cc02] hover:text-[#46a302] underline underline-offset-4 ml-1 transition-colors'} to={register ? '/login' : '/register'}>{register ? m.submitLogin : language === 'ar' ? 'إنشاء حساب' : 'Sign up'}</Link></p></div>
   </section>{register && <div className="flex items-center justify-center gap-6 mt-6 text-gray-500 text-sm"><div className="flex items-center gap-1.5"><span className="material-symbols-outlined text-[18px] text-[#58cc02]">verified_user</span><span>{location.protocol === 'https:' ? 'SSL Encrypted' : language === 'ar' ? 'معاينة محلية' : 'Local preview'}</span></div><span>•</span><div className="flex items-center gap-1.5"><span className="material-symbols-outlined text-[18px] text-[#58cc02]">sync</span><span>{language === 'ar' ? 'مزامنة عبر الأجهزة' : 'Syncs Across Devices'}</span></div></div>}</div>
 }
 function UserHome({ user, loggedOut }: { user: User; loggedOut: () => void }) {
   const { language } = usePreferences(), m = language === 'ar' ? ar : en, [busy, setBusy] = useState(false), [error, setError] = useState('')
-  return <section className="user-auth-card"><h1>{user.full_name}</h1><VerificationBanner /><p>{m.private}</p><p className="user-auth-switch"><Link to="/change-password">{language === 'ar' ? 'تغيير كلمة المرور' : 'Change password'}</Link></p>{error && <p role="alert">{error}</p>}<button className="user-tactile-primary" disabled={busy} onClick={async () => { setBusy(true); try { await mutate('/logout'); loggedOut() } catch { setError(m.unavailable) } finally { setBusy(false) } }}>{m.logout}</button></section>
+  return <section className="user-auth-card"><h1>{user.full_name}</h1><VerificationBanner /><p className="user-auth-switch"><Link to="/account/security">{language === "ar" ? "أمان الحساب والجلسات" : "Account security and sessions"}</Link></p><p>{m.private}</p><p className="user-auth-switch"><Link to="/change-password">{language === 'ar' ? 'تغيير كلمة المرور' : 'Change password'}</Link></p>{error && <p role="alert">{error}</p>}<button className="user-tactile-primary" disabled={busy} onClick={async () => { setBusy(true); try { await mutate('/logout'); loggedOut() } catch { setError(m.unavailable) } finally { setBusy(false) } }}>{m.logout}</button></section>
 }

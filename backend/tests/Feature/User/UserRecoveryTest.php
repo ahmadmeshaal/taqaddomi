@@ -78,6 +78,7 @@ class UserRecoveryTest extends TestCase
         $this->actingAs($user, 'web')->withSession(['user_auth_version' => $user->auth_version]);
         $body = ['current_password' => 'wrong', 'password' => 'New!Password123', 'password_confirmation' => 'New!Password123'];
         $this->postJson('/api/v1/user/auth/change-password', $body)->assertUnprocessable();
+        $this->withCredentials()->withCookie(config('session.cookie'), session()->getId());
         $body['current_password'] = 'Old!Password123';
         $response = $this->postJson('/api/v1/user/auth/change-password', $body)->assertOk();
         $this->assertSame(2, $user->refresh()->auth_version);
@@ -108,7 +109,7 @@ class UserRecoveryTest extends TestCase
     public function test_reset_expiry_and_unverified_operation_gate(): void
     {
         Notification::fake();
-        $user = User::factory()->create(['email_verified_at' => null]);
+        $user = User::factory()->create(['email_verified_at' => null])->refresh();
         app(UserRecovery::class)->forgot($user->email);
         $token = $this->token($user);
         $this->travel(61)->minutes();

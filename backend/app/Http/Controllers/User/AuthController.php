@@ -9,6 +9,7 @@ use App\Models\Account\User;
 use App\Services\Account\AccountAccess;
 use App\Services\Account\UserPassword;
 use App\Services\Account\UserRecovery;
+use App\Services\Account\UserSessions;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -41,6 +42,7 @@ class AuthController extends Controller
         }
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
+        app(UserSessions::class)->start($request, $user);
         $submitted = false;
         try {
             $submitted = app(UserRecovery::class)->sendVerification($user->id);
@@ -62,17 +64,18 @@ class AuthController extends Controller
         $user = DB::transaction(function () use ($identity, $data, $passwords, $access) {
             // Serialize remember-token issuance with administrative account invalidation.
             $user = User::where(str_contains($identity, '@') ? 'email' : 'username', $identity)->lockForUpdate()->first();
-            if (! $user) {
+            if (! $user || ! $user->password) {
                 $passwords->hash($data['password']);
             }
             if (! $user || ! $passwords->matches($data['password'], $user->password) || ! $access->permits($user)) {
                 throw ValidationException::withMessages(['identity' => 'Unable to sign in with these credentials.']);
             }
-            Auth::guard('web')->login($user, $data['remember'] ?? false);
+            Auth::guard('web')->login($user);
 
             return $user;
         });
         $request->session()->regenerate();
+        app(UserSessions::class)->start($request, $user, $data['remember'] ?? false);
 
         return response()->json(['success' => true, 'data' => $this->identity($user)])->header('Cache-Control', 'no-store, private');
     }
@@ -84,9 +87,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::guard('web')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        app(UserSessions::class)->end($request);
 
         return response()->json(['success' => true])->header('Cache-Control', 'no-store, private');
     }

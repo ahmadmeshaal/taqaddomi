@@ -24,6 +24,7 @@ class UserVerificationAccessTest extends TestCase
         $user = User::factory()->create(['email_verified_at' => $verified ? now() : null])->refresh();
         $this->actingAs($user, 'web')->withSession(['user_auth_version' => $user->auth_version]);
         $this->getJson('/api/v1/user/auth/me')->assertOk()->assertJsonPath('data.email_verified', $verified);
+        $this->withCredentials()->withCookie(config('session.cookie'), session()->getId());
         $this->getJson('/api/v1/user/auth/verification-status')->assertOk()->assertJsonPath('data.verified', $verified);
         // Validation rather than 403 proves account-security access without changing a password.
         $this->postJson('/api/v1/user/auth/change-password', [])->assertUnprocessable();
@@ -47,7 +48,8 @@ class UserVerificationAccessTest extends TestCase
         $user = User::factory()->create(['email_verified_at' => null, 'auth_version' => 3])->refresh();
         $this->actingAs($user, 'web')->withSession(['user_auth_version' => 2]);
         $this->getJson('/api/v1/user/auth/me')->assertForbidden();
-        $this->withSession(['user_auth_version' => 3])->getJson('/api/v1/user/auth/me')->assertOk();
+        $this->actingAs($user, 'web')->withSession(['user_auth_version' => 3])->getJson('/api/v1/user/auth/me')->assertOk();
+        $this->withCredentials()->withCookie(config('session.cookie'), session()->getId());
         $user->forceFill(['account_status' => 'banned'])->save();
         $this->getJson('/api/v1/user/auth/me')->assertForbidden();
     }

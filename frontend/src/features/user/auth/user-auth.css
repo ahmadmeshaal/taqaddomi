@@ -24,3 +24,11 @@ html[lang=ar] .user-auth-root.reference-login,html[lang=ar] .user-auth-root.refe
 @media(min-width:640px){.user-auth-root:is(.reference-login,.reference-register) .user-auth-card h1{font-size:30px;line-height:36px}}
 @media(max-width:520px){.user-auth-root:is(.reference-login,.reference-register) .user-auth-card{padding:20px}}
 @media(max-width:520px){[dir=rtl] .user-auth-root .public-navbar>div{padding-inline:12px;gap:8px}[dir=rtl] .user-auth-root .public-navbar>div>div{gap:8px}}
+.user-auth-root:is(.reference-login,.reference-register) .user-security-section{border-top:1px solid var(--color-border);margin-top:24px;padding-top:24px;font-size:14px;line-height:20px}
+.user-auth-root:is(.reference-login,.reference-register) .user-security-section h2{font-size:16px;font-weight:700;line-height:24px;margin-bottom:8px}
+.user-auth-root:is(.reference-login,.reference-register) .user-security-section>p{margin-bottom:16px;color:var(--color-muted)}
+.user-auth-root:is(.reference-login,.reference-register) .user-security-section ul{list-style:none;padding:0}
+.user-auth-root:is(.reference-login,.reference-register) .user-security-section li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:16px;border-top:1px solid var(--color-border);overflow-wrap:anywhere}
+.user-auth-root:is(.reference-login,.reference-register) .user-security-section li p{font-size:12px;line-height:20px;color:var(--color-muted)}
+.user-auth-root:is(.reference-login,.reference-register) .user-security-action{padding:8px 16px;font-size:12px;font-weight:700;line-height:20px}
+.user-auth-root:is(.reference-login,.reference-register) .user-security-section a{color:#58cc02;text-decoration:underline}

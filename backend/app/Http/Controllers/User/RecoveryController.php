@@ -7,6 +7,7 @@ use App\Models\Account\User;
 use App\Services\Account\AccountAccess;
 use App\Services\Account\UserPassword;
 use App\Services\Account\UserRecovery;
+use App\Services\Account\UserSessions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -80,6 +81,7 @@ class RecoveryController extends Controller
         DB::transaction(function () use ($request, $data, $hash, $passwords, $access) {
             $user = User::lockForUpdate()->findOrFail($request->user('web')->id);
             abort_unless($access->permits($user, (int) $request->session()->get('user_auth_version')), 403);
+            abort_unless(app(UserSessions::class)->check($request), 401);
             if (! $passwords->matches($data['current_password'], $user->password)) {
                 throw ValidationException::withMessages(['current_password' => 'Current password is incorrect.']);
             }
@@ -92,6 +94,7 @@ class RecoveryController extends Controller
             $user->refresh();
             Auth::guard('web')->login($user);
             $request->session()->regenerate();
+            app(UserSessions::class)->start($request, $user);
         });
 
         return $this->response();

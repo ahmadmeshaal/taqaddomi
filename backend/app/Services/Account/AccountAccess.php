@@ -78,6 +78,8 @@ class AccountAccess
     {
         $user->forceFill(['auth_version' => $user->auth_version + 1, 'remember_token' => null])->save();
         $sessions = DB::table('sessions')->where('user_id', $user->id)->delete();
+        DB::table('user_auth_devices')->where('user_id', $user->id)->whereNull('revoked_at')
+            ->update(['revoked_at' => now(), 'remember_hash' => null]);
         $tokens = PersonalAccessToken::query()->whereIn('tokenable_type', [$user->getMorphClass(), $user::class])
             ->where('tokenable_id', $user->id)->delete();
 

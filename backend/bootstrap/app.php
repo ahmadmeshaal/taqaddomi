@@ -6,7 +6,9 @@ use App\Http\Middleware\Admin\EnsureAdminPermission;
 use App\Http\Middleware\Admin\EnsureRecentReauthentication;
 use App\Http\Middleware\Admin\EnsureSuperAdmin;
 use App\Http\Middleware\EnsureUserAccountAccess;
+use App\Http\Middleware\UserSessionAccess;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -46,6 +48,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestsDuringMaintenance(except: ['up']);
 
         $middleware->statefulApi();
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, UserSessionAccess::class);
 
         $middleware->alias([
             'admin.auth' => EnsureAdminAuthenticated::class,

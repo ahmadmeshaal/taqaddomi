@@ -2,6 +2,12 @@
 
 return [
 
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
     'gemini' => [
         'key' => env('GEMINI_API_KEY'),
         'allowed_models' => array_filter(explode(',', (string) env('GEMINI_ALLOWED_MODELS', ''))),
