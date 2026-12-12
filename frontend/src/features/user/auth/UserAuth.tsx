@@ -12,6 +12,7 @@ import { validNewPassword, passwordRequirements } from './password-policy'
 import { RecoveryPage } from './UserRecovery'
 import { UserApplication } from '../layout/UserApplication'
 import { AccountSecurity, GoogleComplete, GoogleError } from './GoogleAndSessions'
+import '../user-theme.css'
 
 type User = { id: number; full_name: string; username: string; email: string; email_verified: boolean }
 const en = {

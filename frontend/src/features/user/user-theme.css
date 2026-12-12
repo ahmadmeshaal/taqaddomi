@@ -1,0 +1,122 @@
+/* Shared User theme contract. Keep this layer after captured reference styles.
+   Legacy --color-* aliases let the original geometry/CSS consume semantic colors.
+   Light selectors intentionally retain the approved reference appearance. */
+:is(.user-app-root, .user-auth-root) {
+  --user-page: #fbf9f1;
+  --user-surface: #fff;
+  --user-elevated: #faf8f0;
+  --user-hover: #f2ede0;
+  --user-text: #1b1c17;
+  --user-muted: #5f6d56;
+  --user-border: #e7e2d2;
+  --user-control-border: #849179;
+  --user-primary: #58cc02;
+  --user-on-primary: #15200e;
+  --user-accent-surface: #f4fbe9;
+  --user-accent-text: #2b6c00;
+  --user-accent-border: #d2edaa;
+  --user-note-surface: #fff8e8;
+  --user-note-text: #755b00;
+  --user-note-border: #ecdcae;
+  --user-error: #b42318;
+}
+
+.dark :is(.user-app-root, .user-auth-root.reference-login, .user-auth-root.reference-register) {
+  color-scheme: dark;
+  --user-page: #151812;
+  --user-surface: #20251d;
+  --user-elevated: #293024;
+  --user-hover: #333e2b;
+  --user-text: #f1f4eb;
+  --user-muted: #b9c3b0;
+  --user-border: #4f5d45;
+  --user-control-border: #849179;
+  --user-accent-surface: #293e20;
+  --user-accent-text: #b0ed85;
+  --user-accent-border: #7ea368;
+  --user-note-surface: #332e1d;
+  --user-note-text: #f6d58c;
+  --user-note-border: #9a8552;
+  --user-error: #ffb4ab;
+  --color-page: var(--user-page);
+  --color-card: var(--user-surface);
+  --color-soft: var(--user-elevated);
+  --color-soft-hover: var(--user-hover);
+  --color-text: var(--user-text);
+  --color-muted: var(--user-muted);
+  --color-border: var(--user-border);
+  --color-green-text: var(--user-accent-text);
+  color: var(--user-text) !important;
+  background-color: var(--user-page) !important;
+}
+
+/* Named surfaces missing from the prototype's dark-mode allowlist. */
+.dark .user-app-root :is(.week-day, .community-nudge, .account-menu) {
+  background: var(--user-surface);
+  border-color: var(--user-border);
+  color: var(--user-text);
+}
+.dark .user-app-root :is(.week-day, .search, .account-menu) { background: var(--user-elevated); }
+.dark .user-app-root :is(.week-summary, .today-progress-badge, .week-day.is-today, .today-empty > .icon, .community-nudge-icon, .today-tracker-icon, .today-tracker-action) {
+  background: var(--user-accent-surface);
+  color: var(--user-accent-text);
+  border-color: var(--user-accent-border);
+}
+.dark .user-app-root :is(.week-day.is-today, .navigation a.selected) { border-color: var(--user-accent-border); }
+.dark .user-app-root :is(.week-day-number, .week-day-name, .week-day-check, .profile-arrow, .navigation a .icon, .nudge-arrow) { color: var(--user-muted); }
+.dark .user-app-root .week-day.is-today :is(.week-day-name, .week-day-number) { color: var(--user-accent-text); }
+.dark .user-app-root .week-day.has-activity .week-day-number { background: var(--user-primary); color: var(--user-on-primary); }
+.dark .user-app-root :is(.navigation a.selected .icon, .bottom-nav a.selected, .dashboard-eyebrow) { color: var(--user-accent-text); }
+.dark .user-app-root :is(.daily-note, .daily-note-icon) { background: var(--user-note-surface); color: var(--user-note-text); border-color: var(--user-note-border); }
+.dark .user-app-root .daily-note .dashboard-eyebrow { color: var(--user-note-text) !important; }
+.dark .user-app-root :is(.today-progress-track, .today-tracker-row) { background-color: var(--user-elevated); border-color: var(--user-border); }
+.dark .user-app-root :is(.community-nudge:hover, .profile:hover, .account-menu a:hover, .account-menu button:hover) { background: var(--user-hover); color: var(--user-text); }
+
+/* Auth utilities are captured source and include !important declarations.
+   Equal-specificity rules here only adapt color; never utility dimensions. */
+.dark .user-auth-root:is(.reference-login, .reference-register) :is(h1, h2, h3, label, strong) { color: var(--user-text) !important; }
+.dark .user-auth-root:is(.reference-login, .reference-register) :is([class*="text-stone-"], [class*="text-gray-"], .demo-login-note, .user-auth-intro, .user-auth-switch) { color: var(--user-muted) !important; }
+.dark .user-auth-root:is(.reference-login, .reference-register) :is(.auth-card, .user-auth-card) { background: var(--user-surface) !important; color: var(--user-text); border-color: var(--user-border) !important; }
+.dark .user-auth-root:is(.reference-login, .reference-register) .public-navbar { background: var(--user-surface) !important; }
+.dark .user-auth-root:is(.reference-login, .reference-register) :is([class*="bg-[#ede7d8]"], [class*="bg-[#FCF9F2]"], [class*="bg-[#F6F3EC]"]) { background-color: var(--user-elevated) !important; }
+.dark .user-auth-root:is(.reference-login, .reference-register) [class*="bg-[#ECE6D9]"] { background-color: var(--user-border) !important; }
+.dark .user-auth-root:is(.reference-login, .reference-register) :is(.user-password-policy, .demo-login-note) { color: var(--user-muted) !important; }
+.dark .user-auth-root:is(.reference-login, .reference-register) :is(.user-password-policy, .demo-login-note) { background: var(--user-accent-surface); border-color: var(--user-accent-border); }
+.dark .user-auth-root:is(.reference-login, .reference-register) :is(.auth-card, .user-auth-card) :is(h1, h2, h3, label) { color: var(--user-text) !important; }
+.dark .user-app-root :is(.brand-icon, .avatar, .small-avatar),
+.dark .user-auth-root:is(.reference-login, .reference-register) [class~="bg-[#58cc02]"] { color: var(--user-on-primary) !important; }
+.dark .user-auth-root #remember:not(:checked) + span { color: transparent !important; border-color: var(--user-control-border) !important; }
+.dark .user-auth-root #remember:checked + span { color: var(--user-on-primary) !important; background-color: var(--user-primary) !important; border-color: var(--user-primary) !important; }
+.dark .user-auth-root:is(.reference-login, .reference-register) :is(.user-auth-switch a, .user-security-section a, [class*="text-[#58cc02]"], [class*="text-[#46a302]"]) { color: var(--user-accent-text) !important; }
+.dark .user-auth-root:is(.reference-login, .reference-register) :is(.user-form-error, [role="alert"]) { color: var(--user-error) !important; }
+
+/* Inputs retain their exact border box. An inset ring adds a visible boundary
+   even to the original border:0 fields without moving surrounding content. */
+.dark :is(.user-app-root, .user-auth-root.reference-login, .user-auth-root.reference-register) :is(input:not([type="checkbox"]), textarea, select) {
+  background-color: var(--user-elevated) !important;
+  color: var(--user-text) !important;
+  border-color: var(--user-control-border) !important;
+  box-shadow: inset 0 0 0 1px var(--user-control-border);
+}
+.dark :is(.user-app-root, .user-auth-root.reference-login, .user-auth-root.reference-register) :is(input, textarea)::placeholder { color: var(--user-muted) !important; opacity: 1; }
+.dark .user-app-root .search input:not([type="checkbox"]) { box-shadow: none; }
+.dark :is(.user-app-root, .user-auth-root.reference-login, .user-auth-root.reference-register) :is(.top-button, .theme-toggle-public, .tactile-button-white, .btn-tactile-white, .user-security-action, .account-menu button) {
+  background-color: var(--user-elevated) !important;
+  color: var(--user-text) !important;
+  border-color: var(--user-control-border) !important;
+}
+.dark :is(.user-app-root, .user-auth-root.reference-login, .user-auth-root.reference-register) :is(.top-button, .theme-toggle-public, .tactile-button-white, .btn-tactile-white):hover { background-color: var(--user-hover) !important; }
+.dark :is(.user-app-root, .user-auth-root.reference-login, .user-auth-root.reference-register) :is(.btn-tactile-green, .tactile-button-green, .primary-button, .user-tactile-primary) {
+  background-color: var(--user-primary) !important;
+  color: var(--user-on-primary) !important;
+}
+.dark :is(.user-app-root, .user-auth-root.reference-login, .user-auth-root.reference-register) :is(.btn-tactile-green, .user-tactile-primary):hover { background-color: #61de02 !important; }
+.dark :is(.user-app-root, .user-auth-root.reference-login, .user-auth-root.reference-register) :is(button:disabled, input:disabled) { opacity: 1; color: var(--user-muted) !important; background-color: var(--user-elevated) !important; cursor: not-allowed; }
+.dark :is(.user-app-root, .user-auth-root.reference-login, .user-auth-root.reference-register) :focus-visible { outline: 2px solid var(--user-accent-text) !important; outline-offset: 3px; }
+.dark .user-auth-root:is(.reference-login, .reference-register) button[aria-pressed="true"] { color: var(--user-accent-text) !important; background-color: var(--user-accent-surface) !important; border-color: var(--user-accent-border) !important; }
+.dark :is(.user-app-root, .user-auth-root) dialog { background: var(--user-elevated); color: var(--user-text); border-color: var(--user-control-border); }
+.dark :is(.user-app-root, .user-auth-root) dialog::backdrop { background: #0009; }
+
+/* Compiled root utility classes also carry !important; match their specificity. */
+.dark .user-auth-root.reference-login[class],
+.dark .user-auth-root.reference-register[class] { background-color: var(--user-page) !important; }

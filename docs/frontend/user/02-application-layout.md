@@ -49,3 +49,7 @@ Inspected all five comparisons. Shell geometry, navigation order, card geometry,
 - Existing U01.4 backend verification is reused. No backend implementation changed, full backend regression/live Google OAuth was not run, and development/demo databases were not modified.
 
 Browser authentication transport uses synthetic fixtures. Live authenticated integration, full dashboard aggregates (U06), search and all listed placeholder features remain future work. The existing build chunk-size advisory remains. U03 is not started.
+
+## U02 theme correction
+
+The later [theme consistency correction](02.1-theme-consistency.md) supersedes the dark contrast limitations above. Layout fidelity remains mandatory; known theme/accessibility defects must not be copied.

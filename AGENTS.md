@@ -195,3 +195,7 @@ Avoid long file-by-file explanations unless necessary.
 - Introduce interfaces or patterns only for a demonstrated need; do not add repository layers over Eloquent by default.
 - Preserve behavior when moving code; use existing affected tests and explain non-obvious security decisions rather than obvious syntax.
 - Follow [code structure and conventions](docs/architecture/code-structure-and-conventions.md) for future Admin and User Platform work.
+
+## User theme consistency (U02)
+
+All new User Platform components must support light, dark and system themes from their first implementation. Use the semantic --user-* variables in frontend/src/features/user/user-theme.css, with --color-* compatibility aliases for reference components. Keep selectors within User roots; never alter Admin styling. Preserve reference geometry, typography, spacing, radii, tactile depth and primary green #58CC02. Exact reference fidelity allows necessary accessibility and theme-consistency corrections: do not copy known defects. Cover hover, focus, active, selected, disabled, empty, loading and error states, with non-color state cues. Verify actual rendered contrast (AA text 4.5:1; large text and relevant indicators 3:1) and both themes in desktop/mobile and Arabic RTL. Document any retained contrast exceptions explicitly. See docs/frontend/user/02.1-theme-consistency.md.
