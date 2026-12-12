@@ -1,0 +1,89 @@
+{
+  "mocked_api_responses": false,
+  "live_google_oauth": false,
+  "local_smtp_messages": 2,
+  "checks": [
+    {
+      "name": "live login/register reference screenshots unchanged",
+      "passed": true,
+      "duration_ms": 2428
+    },
+    {
+      "name": "CSRF missing/incorrect proof fails and configured CORS origin is bounded",
+      "passed": true,
+      "duration_ms": 93
+    },
+    {
+      "name": "real registration, Argon2id policy and unverified /app access",
+      "passed": true,
+      "duration_ms": 709
+    },
+    {
+      "name": "email verification delivered via local SMTP, consumed once, remains non-blocking",
+      "passed": true,
+      "duration_ms": 1518
+    },
+    {
+      "name": "logout and email/username login use real sessions and rotation",
+      "passed": true,
+      "duration_ms": 1483
+    },
+    {
+      "name": "multiple real devices, individual revocation and Remember Me restoration",
+      "passed": true,
+      "duration_ms": 781
+    },
+    {
+      "name": "authenticated password change preserves current device and revokes others",
+      "passed": true,
+      "duration_ms": 62554
+    },
+    {
+      "name": "password recovery/reset uses local SMTP proof and invalidates sessions",
+      "passed": true,
+      "duration_ms": 6642
+    },
+    {
+      "name": "real Admin password + TOTP authentication is isolated in both directions",
+      "passed": true,
+      "duration_ms": 1390
+    },
+    {
+      "name": "legacy bcrypt login, compromised-password rejection and missing Google config are real",
+      "passed": true,
+      "duration_ms": 826
+    },
+    {
+      "name": "live security UI revokes individual/all-other devices and supports Arabic dark mobile",
+      "passed": true,
+      "duration_ms": 75933
+    },
+    {
+      "name": "revocation notice translates immediately when the real UI language changes",
+      "passed": true,
+      "duration_ms": 1995
+    }
+  ],
+  "clean_server_shutdown": true,
+  "scope": "Successful live lifecycle plus resumed targeted checks; initial runner setup attempts excluded.",
+  "isolated_database": {
+    "engine": "MariaDB 10.4.32",
+    "database": "taqaddomi_integration",
+    "port": 33332,
+    "migrations_applied": 76,
+    "pending_migrations": 0,
+    "temporary_users": 4,
+    "temporary_admins": 1,
+    "shutdown_verified": true
+  },
+  "migration_upgrade_preserved_user_data": true,
+  "route_cache_verified": true,
+  "config_cache_verified": true,
+  "closed_owned_ports": [
+    8014,
+    5184,
+    2526,
+    33332
+  ],
+  "private_environment_and_credentials_removed": true
+}

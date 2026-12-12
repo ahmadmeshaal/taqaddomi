@@ -48,6 +48,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->preventRequestsDuringMaintenance(except: ['up']);
 
         $middleware->statefulApi();
+        // API authentication failures must not try to resolve an HTML login route.
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/v1/*') ? null : '/login');
         $middleware->prependToPriorityList(AuthenticatesRequests::class, UserSessionAccess::class);
 
         $middleware->alias([

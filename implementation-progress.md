@@ -1,12 +1,14 @@
 # Implementation Progress — Taqaddomi Platform
 
-**Last Updated:** 2026-12-07
-**Current Branch:** `feature/D01-realistic-demo-data`
-**Base Branch:** `feature/F10-admin-system-operations`
+**Last Updated:** 2026-12-12
+**Current Branch:** `feature/U01.4-authentication-final-integration`
+**Base Branch:** `feature/U01.3-google-authentication-sessions`
 
 ---
 
 ## Summary
+
+U01.4 finalizes authentication integration from 0dd6848: twelve real Edge/React/Laravel/MariaDB/SMTP checks passed without mocked application APIs, covering the complete password lifecycle, non-blocking verification, native cookies/CSRF/rotation, multiple devices, Remember Me, actual session controls, legacy bcrypt and bidirectional Admin isolation through real password/TOTP. The real compromised-password service rejected a known breached password. Fixed only guest API requests incorrectly returning 500 without a JSON Accept header, and stale-language security success notices. Added one SQLite regression (1 passed / 4 assertions); the one affected mocked Edge case passed, as did build/TypeScript, focused lint and Pint. All 76 migrations and a populated isolated auth-migration upgrade passed; user identities/hashes/privacy were preserved. Development has two pending auth migrations; demo has only the ledger pending. Neither persistent database was modified. Google remains mocked-only; SMTP/Google/scheduler deployment prerequisites and exact authorized-update commands are documented. Login/register live captures remain byte-identical. Owned test servers were stopped, private configuration excluded; full regression and U02 were not started. Unrelated F11/backend work remains preserved.
 
 U01.3 adds nine user Google/session endpoints with existing Socialite, session-bound state/PKCE, private age-checked Google registration completion, explicit password-authorized linking, safe disconnection and independent per-device remembered grants. Active sessions enforce 24-hour idle / seven-day absolute limits, 30-day non-sliding Remember Me, rotation, owned revocation and password/moderation invalidation. Corrected login/register desktop captures remain byte-identical. SQLite new-feature suite: 16 passed / 179 assertions; affected recovery/access/Admin-isolation suite: 30 passed / 277 assertions (overlapping new cases); existing login file: nine passed / 72 assertions and one MariaDB-only skip, whose lock case passed on MariaDB. Isolated MariaDB final affected subset: 13 passed / 147 assertions; remaining device/recovery-lock cases also passed in the earlier focused run, and cancellation was corrected/retested. Five distinct mocked Edge cases passed across initial run/corrected locator rerun; production build/TypeScript, focused lint and affected-file Pint passed. A final password-change/revocation race test also passed (SQLite affected subset 3/22 assertions; MariaDB 2/14). The owned isolated server was stopped after identity verification. One additive device-ledger migration is required before serving updated code. No live Google OAuth, real account mutations, development/demo migrations or full regression. Existing F11 and unrelated middleware edits remain excluded.
 

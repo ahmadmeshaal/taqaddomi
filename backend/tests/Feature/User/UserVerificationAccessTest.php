@@ -18,6 +18,12 @@ class UserVerificationAccessTest extends TestCase
         return ['unverified' => [false], 'verified' => [true]];
     }
 
+    public function test_unauthenticated_api_requests_without_json_accept_header_return_401(): void
+    {
+        $this->get('/api/v1/user/auth/me')->assertUnauthorized()->assertJsonPath('code', 'UNAUTHENTICATED');
+        $this->get('/api/v1/user/auth/sessions')->assertUnauthorized()->assertJsonPath('code', 'UNAUTHENTICATED');
+    }
+
     #[DataProvider('verificationStates')]
     public function test_verification_is_a_feature_gate_not_an_authenticated_platform_gate(bool $verified): void
     {
