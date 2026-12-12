@@ -17,7 +17,7 @@ const en = {
   policy: passwordRequirements.en,
   age: 'You must be at least 13. New accounts are private.', error: 'Please check your details and try again.',
   unavailable: 'Sign-in service is temporarily unavailable. Please try again.', logout: 'Log out', retry: 'Try again',
-  validation: 'Check the required fields, password requirements and confirmation.', private: 'Your account is ready. User features will be added in later checkpoints.',
+  validation: 'Check the required fields, password requirements and confirmation.', private: 'You are signed in. This is a temporary account screen; dashboard, tracking and profile pages have not been implemented yet.',
 }
 const ar: typeof en = {
   login: 'مرحبًا بعودتك', register: 'إنشاء حساب', intro: 'ابدأ بناء عادات يومية تدوم.', full_name: 'الاسم الكامل', username: 'اسم المستخدم',
@@ -27,7 +27,7 @@ const ar: typeof en = {
   policy: passwordRequirements.ar,
   age: 'يجب ألا يقل عمرك عن 13 عامًا. الحسابات الجديدة خاصة.', error: 'تحقق من بياناتك وحاول مجددًا.',
   unavailable: 'الخدمة غير متاحة مؤقتًا. يرجى المحاولة مجددًا.', logout: 'تسجيل الخروج', retry: 'إعادة المحاولة',
-  validation: 'راجع الحقول المطلوبة وشروط كلمة المرور وتأكيدها.', private: 'حسابك جاهز. ستضاف ميزات المستخدم في مراحل لاحقة.',
+  validation: 'راجع الحقول المطلوبة وشروط كلمة المرور وتأكيدها.', private: 'أنت مسجّل الدخول. هذه شاشة حساب مؤقتة؛ صفحات لوحة المستخدم والتتبع والملف الشخصي لم تُنفّذ بعد.',
 }
 export function UserAuth() {
   const { pathname } = useLocation()
