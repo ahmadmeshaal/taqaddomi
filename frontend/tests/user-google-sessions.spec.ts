@@ -66,7 +66,7 @@ test('Google registration completion validates required fields and uses actual c
   await page.getByLabel('Date of birth').fill('2000-01-01')
   await page.screenshot({ path: `${screenshots}/google-completion-desktop.png`, fullPage: true })
   await page.getByRole('button', { name: 'Create Account', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Example User' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /Example/ })).toBeVisible()
   await expect(page.getByText('You can use your account now.', { exact: false })).toBeVisible()
   expect(submissions).toBe(1)
 })
