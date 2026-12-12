@@ -9,7 +9,8 @@ import './reference/compiled.css'
 import { ReferenceHeader, ReferenceGoogle } from './ReferenceChrome'
 import { userApi as api, userMutation as mutate } from './user-api'
 import { validNewPassword, passwordRequirements } from './password-policy'
-import { RecoveryPage, VerificationBanner } from './UserRecovery'
+import { RecoveryPage } from './UserRecovery'
+import { UserApplication } from '../layout/UserApplication'
 import { AccountSecurity, GoogleComplete, GoogleError } from './GoogleAndSessions'
 
 type User = { id: number; full_name: string; username: string; email: string; email_verified: boolean }
@@ -47,6 +48,11 @@ export function UserAuth() {
     }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [revision])
+  if (pathname === '/app' || pathname.startsWith('/app/')) {
+    if (loading) return <p role="status">{m.busy}</p>
+    if (unavailable) return <p role="alert">{m.unavailable}<button onClick={() => { setUnavailable(false); setLoading(true); setRevision(v => v + 1) }}>{m.retry}</button></p>
+    return user ? <UserApplication user={user} signedOut={signedOut} /> : <Navigate to="/login" replace />
+  }
   const register = pathname === '/register'
   return <div className={'user-auth-root reference-' + (register ? 'register bg-[#FAF8F5] text-stone-800 min-h-screen flex flex-col justify-between' : 'login bg-[#FAF8F5] font-body-md text-body-md text-on-surface min-h-screen flex flex-col')}>
     <ReferenceHeader />
@@ -60,7 +66,6 @@ export function UserAuth() {
       <Route path="account/security" element={user ? <AccountSecurity signedOut={signedOut} /> : <Navigate to="/login" replace />} />
       <Route path="login" element={user ? <Navigate to="/app" replace /> : <AuthForm key="login" register={false} saved={setUser} />} />
       <Route path="register" element={user ? <Navigate to="/app" replace /> : <AuthForm key="register" register saved={setUser} />} />
-      <Route path="app" element={user ? <UserHome user={user} loggedOut={() => setUser(null)} /> : <Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to={user ? '/app' : '/login'} replace />} />
     </Routes>}</main>{!register && <footer className="w-full max-w-[1140px] mx-auto px-4 sm:px-6 py-5 text-center border-t border-[#ECE6D9]/60"><p className="text-xs text-stone-500 font-medium">{language === 'ar' ? '© 2025 تقدّمي. لنحتفل بالتقدم اليومي 🚀' : '© 2025 Taqaddomi. Built to celebrate daily momentum 🚀'}</p></footer>}
   </div>
@@ -104,8 +109,4 @@ function AuthForm({ register, saved }: { register: boolean; saved: (user: User) 
       <div className="pt-2"><button className="btn-tactile-green w-full py-3.5 px-6 font-bold text-base flex items-center justify-center gap-2 cursor-pointer" disabled={busy} type="submit"><span>{busy ? m.busy : register ? m.submitRegister : m.submitLogin}</span><span aria-hidden="true" className="material-symbols-outlined text-[18px]">arrow_forward</span></button></div>
     </form><div className={register ? 'mt-8 text-center pt-2' : 'mt-6 pt-4 text-center border-t border-[#ECE6D9]/70'}><p className={register ? 'text-sm text-stone-500' : 'text-xs text-stone-500 font-medium'}><span>{register ? language === 'ar' ? 'لديك حساب؟' : 'Already have an account?' : language === 'ar' ? 'ليس لديك حساب؟' : "Don't have an account?"}</span><Link className={register ? 'font-semibold text-[#46a302] hover:text-[#58cc02] ml-1 transition-colors' : 'font-bold text-[#58cc02] hover:text-[#46a302] underline underline-offset-4 ml-1 transition-colors'} to={register ? '/login' : '/register'}>{register ? m.submitLogin : language === 'ar' ? 'إنشاء حساب' : 'Sign up'}</Link></p></div>
   </section>{register && <div className="flex items-center justify-center gap-6 mt-6 text-gray-500 text-sm"><div className="flex items-center gap-1.5"><span className="material-symbols-outlined text-[18px] text-[#58cc02]">verified_user</span><span>{location.protocol === 'https:' ? 'SSL Encrypted' : language === 'ar' ? 'معاينة محلية' : 'Local preview'}</span></div><span>•</span><div className="flex items-center gap-1.5"><span className="material-symbols-outlined text-[18px] text-[#58cc02]">sync</span><span>{language === 'ar' ? 'مزامنة عبر الأجهزة' : 'Syncs Across Devices'}</span></div></div>}</div>
-}
-function UserHome({ user, loggedOut }: { user: User; loggedOut: () => void }) {
-  const { language } = usePreferences(), m = language === 'ar' ? ar : en, [busy, setBusy] = useState(false), [error, setError] = useState('')
-  return <section className="user-auth-card"><h1>{user.full_name}</h1><VerificationBanner /><p className="user-auth-switch"><Link to="/account/security">{language === "ar" ? "أمان الحساب والجلسات" : "Account security and sessions"}</Link></p><p>{m.private}</p><p className="user-auth-switch"><Link to="/change-password">{language === 'ar' ? 'تغيير كلمة المرور' : 'Change password'}</Link></p>{error && <p role="alert">{error}</p>}<button className="user-tactile-primary" disabled={busy} onClick={async () => { setBusy(true); try { await mutate('/logout'); loggedOut() } catch { setError(m.unavailable) } finally { setBusy(false) } }}>{m.logout}</button></section>
 }
