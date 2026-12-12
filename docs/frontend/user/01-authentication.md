@@ -51,6 +51,21 @@ No email verification delivery, recovery, Google sign-in, user feature dashboard
 
 This section supersedes the U01.1 exclusion of verification/recovery. Google sign-in and a functional user dashboard remain outside scope.
 
+### Verification is a feature restriction, not platform access
+
+An active authenticated user can enter the User Platform immediately after registration or login, whether verified or unverified. `/app` checks authenticated identity only; it never redirects an unverified user to verification. `auth:web` plus `user.access` enforce identity, account status and credential generation, not email verification. The verification banner is informational and does not disable navigation, account-security actions or the application container. Only its resend button is disabled during the resend cooldown.
+
+| Capability | Verification requirement | Current implementation |
+| --- | --- | --- |
+| Authenticated entry, identity, password/account security | Not required | Available to either verification state, subject to existing authorization/account checks |
+| Dashboard, private progress tracking, profile, other settings, public-content browsing and search | Not required merely to use these features; privacy/resource authorization still applies | These user pages are not implemented yet; no future functionality was added in this review |
+| Publish content, post comments, send messages | Required on the corresponding backend mutation, after authentication and ordinary resource authorization | Reusable `RequireVerifiedUser` middleware exists; the actual User publishing/commenting/messaging endpoints are not implemented yet |
+| Any further restricted operation | Only if explicitly documented and enforced at that operation | Do not apply a blanket verified middleware to the authenticated route group |
+
+The current `/app` is a temporary identity/account screen, not a verification wall or the completed user dashboard. Unknown user URLs currently fall back to `/app` for both verified and unverified accounts because their pages do not exist. Verification will not unlock those missing pages. The English and Arabic copy now makes this distinction explicit, and the banner mentions publishing, comments and messages while confirming immediate account access.
+
+Regression verification for this review: `UserVerificationAccessTest` passed 3 tests / 24 assertions on isolated SQLite. Both states can use real identity/status endpoints and reach password-change validation; test-only route fixtures prove the ordinary authenticated middleware allows both states and operation-specific middleware rejects unverified publishing/commenting/messaging while allowing verified users. These fixtures are not production feature endpoints. Guest, stale-generation and banned accounts remain rejected. Two mocked Edge cases passed for login-to-application navigation and opening account-security forms in both verification states, with a non-blocking countdown only for unverified users. Production build/TypeScript and focused lint passed; full regression was not run.
+
 | Method | Path below `/api/v1/user/auth` | Access / behavior |
 | --- | --- | --- |
 | GET | `/verification-status` | Active authenticated user; verified flag and resend countdown |

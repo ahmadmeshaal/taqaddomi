@@ -15,7 +15,7 @@ export function VerificationBanner() {
   }, [])
   useEffect(() => { if (remaining <= 0) return; const timer = setTimeout(() => setRemaining(value => value - 1), 1000); return () => clearTimeout(timer) }, [remaining])
   if (verified) return null
-  return <aside className="user-password-policy"><p>{ar ? 'يرجى تأكيد بريدك الإلكتروني قبل النشر أو إرسال الرسائل.' : 'Verify your email before publishing or sending messages.'}</p>
+  return <aside className="user-password-policy"><p>{ar ? 'يمكنك استخدام حسابك الآن. يلزم تأكيد البريد فقط قبل النشر أو التعليق أو إرسال الرسائل.' : 'You can use your account now. Verify your email before publishing, commenting or sending messages.'}</p>
     {error && <p role="alert">{ar ? 'تعذر إرسال الطلب. حاول لاحقًا.' : 'Request unavailable. Please try later.'}</p>}
     <button disabled={busy || remaining > 0} onClick={async () => {
       setBusy(true); setError(false)
