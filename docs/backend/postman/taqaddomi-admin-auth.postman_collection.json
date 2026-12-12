@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Taqaddomi Admin Authentication",
-    "description": "Administrative login, two-factor authentication, permissions, and session security. Use an isolated test account and a private local Postman environment. base_url includes /api/v1/admin. Run Get CSRF Token first and leave the Postman cookie jar enabled. Password login and 2FA rotate the cookie and return the next CSRF token. For two-client checks, use separate cookie jars and separate local environments. Prompt 14 adds Super Admin management and invitation enrollment. Remote recovery is closed until independent identity verification is approved. F04 connects existing users, administrators and enrollment requests without API changes; see docs/frontend/admin/04-users-administrators-management.md for browser flows, permissions and verification limitations. F04.2 modernizes shared browser filter components; requests and single-value filter contracts remain unchanged. F05 connects all fourteen existing Categories/Tags requests; see docs/frontend/admin/05-categories-tags-management.md. Current local migration status has no pending migrations. F06 connects the existing 32 tracking/social content endpoints with exact report context; see docs/frontend/admin/06-progress-content-management.md. F07 connects the existing 31 reports/moderation-actions/account-appeals endpoints without contract changes; see docs/frontend/admin/07-moderation-appeals-management.md for exact review ownership, evidence disposal and decision/proof workflows. F08 connects all 37 creator/book/marketplace requests without changing contracts; see docs/frontend/admin/08-creators-marketplace-management.md for exact version/chapter review, commercial eligibility and demo decimal/proof boundaries. F09 connects all 27 existing plans/subscriptions/AI endpoints; see docs/frontend/admin/09-subscriptions-ai-management.md for frozen terms, Free fallback, single-use proofs, shared AI revisions and observations-only unknown quotas. Frontend F10 connects the 25 existing notification, broadcast, reminder, audit, security and platform-settings APIs. See docs/frontend/admin/10-system-operations-management.md for permission/privacy rules and mocked frontend verification; contracts unchanged. D01 adds guarded isolated demo scenario generation and real seeded-data API verification; see docs/demo/01-realistic-demo-data.md. Existing API contracts are unchanged.",
+    "description": "Administrative login, two-factor authentication, permissions, and session security. Use an isolated test account and a private local Postman environment. base_url includes /api/v1/admin. Run Get CSRF Token first and leave the Postman cookie jar enabled. Password login and 2FA rotate the cookie and return the next CSRF token. For two-client checks, use separate cookie jars and separate local environments. Prompt 14 adds Super Admin management and invitation enrollment. Remote recovery is closed until independent identity verification is approved. F04 connects existing users, administrators and enrollment requests without API changes; see docs/frontend/admin/04-users-administrators-management.md for browser flows, permissions and verification limitations. F04.2 modernizes shared browser filter components; requests and single-value filter contracts remain unchanged. F05 connects all fourteen existing Categories/Tags requests; see docs/frontend/admin/05-categories-tags-management.md. The F05 migration checkpoint had no pending migrations; U01.3 requires its new user-device ledger migration before deployment. F06 connects the existing 32 tracking/social content endpoints with exact report context; see docs/frontend/admin/06-progress-content-management.md. F07 connects the existing 31 reports/moderation-actions/account-appeals endpoints without contract changes; see docs/frontend/admin/07-moderation-appeals-management.md for exact review ownership, evidence disposal and decision/proof workflows. F08 connects all 37 creator/book/marketplace requests without changing contracts; see docs/frontend/admin/08-creators-marketplace-management.md for exact version/chapter review, commercial eligibility and demo decimal/proof boundaries. F09 connects all 27 existing plans/subscriptions/AI endpoints; see docs/frontend/admin/09-subscriptions-ai-management.md for frozen terms, Free fallback, single-use proofs, shared AI revisions and observations-only unknown quotas. Frontend F10 connects the 25 existing notification, broadcast, reminder, audit, security and platform-settings APIs. See docs/frontend/admin/10-system-operations-management.md for permission/privacy rules and mocked frontend verification; contracts unchanged. D01 adds guarded isolated demo scenario generation and real seeded-data API verification; see docs/demo/01-realistic-demo-data.md. Existing API contracts are unchanged.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "taqaddomi"
   },
@@ -228,6 +228,11 @@
     {
       "key": "user_current_password",
       "value": ""
+    },
+    {
+      "key": "user_device_ref",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -11970,6 +11975,214 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"current_password\": \"{{user_current_password}}\",\n  \"password\": \"{{user_password}}\",\n  \"password_confirmation\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Google Authentication and Sessions U01.3",
+      "description": "Use the existing user CSRF handshake and a separate user cookie jar. Google authorization/callback must run in the same browser; never save provider codes/tokens or secrets in this collection. POST google/redirect also accepts intent=link plus current_password after local sign-in. Callback without a valid browser state safely redirects to the fixed frontend error page. Google-only users must establish a password through recovery before disconnecting. Session references are public opaque device IDs, never cookie identifiers. Mutations act on the signed-in account only.",
+      "item": [
+        {
+          "name": "google/redirect",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/google/redirect",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intent\": \"login\",\n  \"remember\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "google/callback",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/google/callback",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "google/pending",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/google/pending",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "google/complete",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/google/complete",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Example User\",\n  \"username\": \"example.user\",\n  \"date_of_birth\": \"2000-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "google/connection",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/google/connection",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "google/disconnect",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/google/disconnect",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{user_current_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/sessions",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sessions/revoke-others",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/sessions/revoke-others",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "sessions/{{user_device_ref}}/revoke",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/sessions/{{user_device_ref}}/revoke",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
               "options": {
                 "raw": {
                   "language": "json"

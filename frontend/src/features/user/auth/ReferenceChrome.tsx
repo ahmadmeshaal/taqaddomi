@@ -1,5 +1,7 @@
 import { Link } from 'react-router'
+import { useState } from 'react'
 import { usePreferences } from '@/providers/preferences-context'
+import { userMutation } from './user-api'
 
 export function ReferenceHeader() {
   const { language, setLanguage, theme, setTheme } = usePreferences()
@@ -28,6 +30,7 @@ export function ReferenceHeader() {
 
 export function ReferenceGoogle({ register }: { register: boolean }) {
   const { language } = usePreferences()
+  const [busy, setBusy] = useState(false), [error, setError] = useState(false)
   const paths = register ? [
     'M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z',
     'M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z',
@@ -39,7 +42,17 @@ export function ReferenceGoogle({ register }: { register: boolean }) {
     'M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.97 0 12s.45 3.82 1.25 5.42l4.03-3.15z',
     'M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z',
   ]
-  return <><div className={register ? undefined : 'mb-5'}><button type="button" aria-disabled="true" title={language === 'ar' ? 'تسجيل Google غير متاح بعد' : 'Google sign-in is not available yet'} className="tactile-button-white w-full py-3 px-4 rounded-2xl bg-white border border-[#ECE6D9] hover:bg-[#FAF8F5] text-stone-700 font-semibold text-sm flex items-center justify-center gap-2.5 shadow-xs transition-all active:translate-y-0.5 cursor-pointer">
+  return <><div className={register ? undefined : 'mb-5'}><button type="button" disabled={busy} aria-busy={busy} onClick={async () => {
+    if (busy) return
+    setBusy(true); setError(false)
+    try {
+      const remember = !register && (document.getElementById('remember') as HTMLInputElement | null)?.checked === true
+      const result = await userMutation('/google/redirect', { intent: 'login', remember })
+      const url = new URL(result.data.data.url)
+      if (url.protocol !== 'https:' || url.hostname !== 'accounts.google.com') throw new Error('Invalid authorization destination')
+      location.assign(url.href)
+    } catch { setError(true); setBusy(false) }
+  }} className="tactile-button-white w-full py-3 px-4 rounded-2xl bg-white border border-[#ECE6D9] hover:bg-[#FAF8F5] text-stone-700 font-semibold text-sm flex items-center justify-center gap-2.5 shadow-xs transition-all active:translate-y-0.5 cursor-pointer">
     <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">{paths.map((d, index) => <path key={d} d={d} fill={['#4285F4', '#34A853', '#FBBC05', '#EA4335'][index]} />)}</svg><span>{language === 'ar' ? 'المتابعة باستخدام Google' : 'Continue with Google'}</span>
-  </button></div><div className={register ? 'auth-divider relative flex items-center justify-center my-5' : 'relative flex items-center justify-center my-5'}><div className="w-full h-px bg-[#ECE6D9]" /><span className="absolute bg-white px-3 text-xs font-medium text-stone-400">{language === 'ar' ? 'أو باستخدام البريد الإلكتروني' : 'or continue with email'}</span></div></>
+  </button>{error && <p role="alert" className="user-form-error">{language === 'ar' ? 'تعذر بدء تسجيل Google. حاول لاحقًا أو استخدم كلمة المرور.' : 'Google sign-in could not start. Try later or use your password.'}</p>}</div><div className={register ? 'auth-divider relative flex items-center justify-center my-5' : 'relative flex items-center justify-center my-5'}><div className="w-full h-px bg-[#ECE6D9]" /><span className="absolute bg-white px-3 text-xs font-medium text-stone-400">{language === 'ar' ? 'أو باستخدام البريد الإلكتروني' : 'or continue with email'}</span></div></>
 }
