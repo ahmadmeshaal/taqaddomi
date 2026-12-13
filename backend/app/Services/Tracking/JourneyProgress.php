@@ -67,11 +67,11 @@ class JourneyProgress
 
     public function addCardCounts(LengthAwarePaginator $page, bool $public): void
     {
-        if ($page->isEmpty()) {
+        $trackers = $page->getCollection()->filter(fn (Tracker $tracker) => $tracker->isJourney());
+        if ($trackers->isEmpty()) {
             return;
         }
 
-        $trackers = $page->getCollection();
         $restricted = $this->access->restrictedTargets('tracker')->whereIn('target_id', $trackers->modelKeys())->pluck('target_id')->all();
         $trackersWithHistory = $trackers->reject(fn (Tracker $tracker) => in_array($tracker->id, $restricted, true));
         $counts = $this->access->scopeEntries(Entry::query(), $public)

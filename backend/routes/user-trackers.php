@@ -1,22 +1,22 @@
 <?php
 
 use App\Http\Controllers\User\JourneyCalendarController;
-use App\Http\Controllers\User\JourneyController;
 use App\Http\Controllers\User\JourneyEntryController;
+use App\Http\Controllers\User\TrackerController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:user-auth-read')->group(function () {
     Route::get('/trackers/{id}/calendar', JourneyCalendarController::class)->whereNumber('id')->name('calendar');
-    Route::get('/trackers/{id}', [JourneyController::class, 'show'])->whereNumber('id')->name('show');
-    Route::get('/profiles/{username}/trackers', [JourneyController::class, 'profile'])->name('profile');
+    Route::get('/trackers/{id}', [TrackerController::class, 'show'])->whereNumber('id')->name('show');
+    Route::get('/profiles/{username}/trackers', [TrackerController::class, 'profile'])->name('profile');
 });
 Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group(function () {
-    Route::get('/trackers', [JourneyController::class, 'index'])->name('index');
-    Route::get('/tracker-tags', [JourneyController::class, 'tags'])->name('tags');
+    Route::get('/trackers', [TrackerController::class, 'index'])->name('index');
+    Route::get('/tracker-tags', [TrackerController::class, 'tags'])->name('tags');
     Route::middleware('throttle:user-profile-write')->group(function () {
-        Route::post('/trackers', [JourneyController::class, 'create'])->name('create');
-        Route::patch('/trackers/{id}', [JourneyController::class, 'update'])->whereNumber('id')->name('update');
-        Route::post('/trackers/{id}/{action}', [JourneyController::class, 'transition'])->whereNumber('id')
+        Route::post('/trackers', [TrackerController::class, 'create'])->name('create');
+        Route::patch('/trackers/{id}', [TrackerController::class, 'update'])->whereNumber('id')->name('update');
+        Route::post('/trackers/{id}/{action}', [TrackerController::class, 'transition'])->whereNumber('id')
             ->whereIn('action', ['complete', 'reopen', 'archive', 'restore'])->name('transition');
     });
 });

@@ -45,7 +45,7 @@ class JourneyEntries
                 }
 
                 $visibility = $data['visibility'] ?? ($entry->visibility === 'shared' ? 'public' : 'private');
-                if ($visibility === 'public' && ! app(JourneyTrackers::class)->visible($tracker, $actor)) {
+                if ($visibility === 'public' && ! app(ManageTrackers::class)->visible($tracker, $actor)) {
                     throw ValidationException::withMessages(['visibility' => 'This journey is not eligible for public sharing.']);
                 }
 
@@ -118,7 +118,7 @@ class JourneyEntries
     {
         $owner = User::lockForUpdate()->findOrFail($actor->id);
         abort_unless(app(AccountAccess::class)->permits($owner, $actor->auth_version), 404);
-        $tracker = app(JourneyTrackers::class)->owned($owner, $id)->lockForUpdate()->firstOrFail();
+        $tracker = app(ManageTrackers::class)->owned($owner, $id)->where('type', 'journey')->lockForUpdate()->firstOrFail();
         abort_if(app(ModerationContentAccess::class)->directlyRestricted($tracker), 404);
         $tracker->setRelation('user', $owner);
         $this->requireActive($tracker);

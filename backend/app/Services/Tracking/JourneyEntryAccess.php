@@ -17,7 +17,7 @@ class JourneyEntryAccess
         abort_if(app(ModerationContentAccess::class)->restricted($tracker), 404);
         abort_unless(
             (! $public && $viewer?->id === $tracker->user_id && app(AccountAccess::class)->permits($viewer))
-            || app(JourneyTrackers::class)->visible($tracker, $viewer), 404
+            || app(ManageTrackers::class)->visible($tracker, $viewer), 404
         );
 
         return $tracker;

@@ -71,3 +71,21 @@
   .journey-ui .calendar-month-controls { margin-inline-start: auto; }
   .journey-ui .calendar-day-count { right: auto; inset-inline-end: 0; }
 }
+
+
+/* Habit choices reuse the tracker editor's reference format cards and chips. */
+.journey-ui :is(.habit-type-choice, .habit-schedule-fields) {
+  display: grid; gap: 10px; min-inline-size: 0; padding: 0; margin: 0; border: 0;
+}
+.journey-ui :is(.habit-type-choice, .habit-schedule-fields) legend { margin-block-end: 6px; color: var(--user-text); font-weight: 800; }
+.journey-ui .habit-type-choice :is(.format-card, .format-emoji), .journey-ui .habit-weekdays .choice-chip {
+  background: var(--user-elevated); color: var(--user-text); border-color: var(--user-control-border); text-align: start;
+}
+.journey-ui .habit-type-choice .format-card.is-selected, .journey-ui .habit-weekdays .choice-chip.is-selected {
+  background: var(--user-accent-surface); color: var(--user-accent-text); border-color: var(--user-accent-text);
+}
+.journey-ui .habit-type-choice .format-description, .journey-ui .habit-schedule-fields small { color: var(--user-muted); }
+.journey-ui .habit-weekdays { display: flex; flex-wrap: wrap; gap: 7px; }
+.journey-ui .habit-weekdays label { display: inline-flex; align-items: center; gap: 6px; }
+.journey-ui .habit-weekdays input { accent-color: var(--user-accent-text); }
+.journey-ui .detail-stat strong { overflow-wrap: anywhere; }

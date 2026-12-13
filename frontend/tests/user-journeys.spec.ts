@@ -49,7 +49,7 @@ async function fixtures(page: Page, locale: string, theme: string, initial = tru
 test('creates, edits and archives a Journey through the API contract', async ({ page }) => {
   await fixtures(page, 'en', 'light', false)
   await page.goto('/app/my-trackers')
-  await expect(page.getByText('No journeys found')).toBeVisible()
+  await expect(page.getByText('No trackers found')).toBeVisible()
   await page.getByRole('button', { name: 'Create New Tracker' }).click()
   await page.getByLabel('Tracker title').fill('My new journey')
   await page.getByRole('dialog').locator('select[name="category_id"]').selectOption('1')

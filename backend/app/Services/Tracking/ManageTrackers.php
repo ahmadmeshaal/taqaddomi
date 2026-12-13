@@ -14,8 +14,10 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-class JourneyTrackers
+class ManageTrackers
 {
+    public function __construct(private HabitSchedules $schedules) {}
+
     public function visible(Tracker $tracker, ?User $viewer): bool
     {
         return ! $tracker->isArchived()
@@ -35,10 +37,25 @@ class JourneyTrackers
             if ($id === null) {
                 $timezone = app(UserProfiles::class)->settings($owner)->timezone;
                 $tracker->forceFill([
-                    'user_id' => $owner->id, 'type' => 'journey', 'status' => 'active',
+                    'user_id' => $owner->id, 'type' => $data['type'] ?? 'journey', 'status' => 'active',
                     'visibility' => 'private', 'timezone' => $timezone,
                     'start_date' => $data['start_date'] ?? CarbonImmutable::today($timezone)->toDateString(),
                 ]);
+            }
+
+            $schedule = $data['schedule'] ?? null;
+            if ($tracker->isHabit()) {
+                if (array_key_exists('target_date', $data)) {
+                    throw ValidationException::withMessages(['target_date' => 'Only Journeys support a target date.']);
+                }
+                if ($id === null && $schedule === null) {
+                    throw ValidationException::withMessages(['schedule' => 'Choose a Habit schedule.']);
+                }
+                if ($tracker->exists && $schedule !== null) {
+                    abort_if(app(ModerationContentAccess::class)->directlyRestricted($tracker), 404);
+                }
+            } elseif ($schedule !== null) {
+                throw ValidationException::withMessages(['schedule' => 'Only Habits support schedules.']);
             }
 
             if (($data['visibility'] ?? null) === 'public') {
@@ -66,13 +83,23 @@ class JourneyTrackers
             if (($data['visibility'] ?? null) === 'private' && $tracker->exists && $tracker->visibility !== 'private') {
                 $this->hideEntries($tracker);
             }
+            unset($data['schedule']);
             $tracker->fill($data)->save();
+            if ($schedule !== null) {
+                if ($id === null) {
+                    $this->schedules->begin($tracker, $schedule);
+                } else {
+                    $this->schedules->change($tracker, $schedule);
+                }
+            }
             if ($tagIds !== null) {
                 $tracker->tags()->sync($tagIds);
             }
             if ($id === null) {
                 $this->event($tracker, null, 'active');
             }
+
+            $this->schedules->loadFor(collect([$tracker]));
 
             return $tracker->load('category', 'tags');
         });
@@ -103,13 +130,15 @@ class JourneyTrackers
             $tracker->forceFill($changes)->save();
             $this->event($tracker, $old, $tracker->isArchived() ? 'archived' : $tracker->status);
 
+            $this->schedules->loadFor(collect([$tracker]));
+
             return $tracker->load('category', 'tags');
         });
     }
 
     public function owned(User $user, int $id)
     {
-        return $user->trackers()->where('type', 'journey')->whereKey($id);
+        return $user->trackers()->whereIn('type', ['journey', 'habit'])->whereKey($id);
     }
 
     private function lockOwner(User $actor): User
