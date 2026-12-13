@@ -1,8 +1,8 @@
 # Implementation Progress — Taqaddomi Platform
 
 **Last Updated:** 2026-12-06
-**Current Branch:** `feature/22-plans-subscriptions`
-**Base Branch:** `feature/21-marketplace`
+**Current Branch:** `feature/25-audit-security-logs`
+**Base Branch:** `feature/24-notifications`
 
 ---
 
@@ -10,7 +10,7 @@
 
 This document tracks the implementation status of all prompts for the Taqaddomi platform backend.
 
-Persistent development instructions are in [AGENTS.md](AGENTS.md); see the [development workflow](docs/development-workflow.md) for verification selection. Use recorded checkpoints and targeted affected tests by default, with full SQLite/MariaDB regression at Prompts 21, 24, 27, 29, and 31. Mandatory security/database checks and task-specific requirements still apply.
+Persistent development instructions are in [AGENTS.md](AGENTS.md); see the [development workflow](docs/development-workflow.md) for verification selection. Prompts 24–26 use targeted verification, 27 integration verification, 28 Postman validation, 29 essential coverage gaps, 30 OpenAPI validation, and 31 full SQLite/MariaDB regression. Mandatory security/database checks and task-specific requirements still apply.
 
 ## Development workflow optimization — 2026-12-06
 
@@ -316,6 +316,30 @@ Additive migration `2026_12_06_220000_add_subscription_terms_snapshot` adds null
 Actual distinct targeted results: **SQLite 64 total, 63 passed, one justified InnoDB skip, 0 failed/errors, 1,211 assertions. MariaDB 10.4.32: 64 passed, 0 failed/errors/skipped, 1,230 assertions.** New HTTP/entitlement, migration preservation and concurrency tests passed alongside related authorization, recent reauthentication, account moderation, creator, marketplace and dashboard tests. Independent InnoDB actual-service races verified competing grants, cancellation/extension and plan deactivation/grant contention, including post-commit outcomes, fresh proofs, notification deduplication and owned fixture cleanup. The initial validation batch hit the real limiter; coverage now verifies 429 before advancing time. Engines ran sequentially. Full regression was intentionally not repeated; Prompt 21 remains the latest full checkpoint and Prompt 24 is next scheduled. Runtime PHP 8.5.11; independent PHP 8.4/MySQL and prior integration limitations remain outstanding. Isolated MariaDB used port 33329/datadir `backend/storage/p22-mariadb`, tracked PID 2856.
 
 Affected-file Pint, all 15 expanded route protections, Postman JSON/body/route matching, documentation links and whitespace checks passed. Cleanup reverified the isolated port, physical datadir and PID, shut down only PID 2856/port 33329, confirmed exit and removed 16 owned temporary resources (including the completed Postman generator, logs, test ini and datadir). XAMPP port 3306 remained responsive, and the normal ignored SQLite test file was retained. Apply the additive migration before deployment; legacy term reconciliation, future user-service adoption, real billing and AI usage/provider enforcement remain separate work. Ready for Prompt 23; it has not been started.
+
+## Prompt 23 / 23.1 — AI management, usage analytics and configuration
+
+Continued verified base `e441bb950b993b1a87d25fe27795e488e9c7c850` on `feature/23-ai-management`, preserving AGENTS.md, all earlier features and the 70-permission catalog. Twelve administrative APIs implement safe usage analytics/detail, bounded configuration, unverified provider metadata, sanitized failure categories and user-scoped quota observations. Every configuration mutation requires fresh single-use proof, expected shared revision and mandatory audit, with transaction/receipt protection. No migration is required; no historical usage, subscription snapshots or existing seed configuration was rewritten.
+
+The metadata-only Gemini adapter performs no network calls and never implies connectivity. Models require a deployment-approved catalog, empty by default; credentials remain secure environment configuration. Frozen subscription allowances and current account/consent checks are reused. Weekly/monthly recaps share `ai_recaps`; consumption/reservation policy is not invented, so remaining quota stays unknown and execution is unavailable. Journey to Book remains unavailable without an approved usage identifier and quota. See the [guide](docs/backend/admin/12-ai-management.md), AI database documentation and updated Postman collection (12 endpoints and 14 essential negative examples).
+
+Prompt 23.1 recovered actual successful feature logs without restarting or repeating those tests: SQLite 16 passed/one InnoDB-only skip/345 assertions; MariaDB 17 passed/365 assertions, including configuration concurrency. Ran only the missing directly affected subscription, authorization, recent-proof, dashboard and account-moderation checks: 36 passed on each engine (SQLite 672 assertions; MariaDB 671). **Distinct final targeted coverage: SQLite 53 total, 52 passed, 1 justified skip, 0 failed/errors, 1,017 assertions; MariaDB 53 passed, 0 failed/errors/skipped, 1,036 assertions.** Independent actual-service/PDO contention verified no lost configuration updates, stale cross-feature revision conflicts, atomic proofs and fixture cleanup. No full regression was repeated. Runtime PHP 8.5.11; PHP 8.4/MySQL and prior integration limitations remain outstanding. Isolated MariaDB port 33330/datadir `backend/storage/p23-mariadb`, tracked PID 24680, was verified before testing.
+
+Affected-file Pint, all 12 protected routes, Postman JSON/body/route matching, documentation links and whitespace checks passed. Cleanup reverified physical PID file, exact PID 24680, port 33330 and temporary datadir, shut down only that instance, confirmed exit and removed 15 owned temporary resources (including the completed generator, logs, test ini and datadir). XAMPP port 3306 remained responsive; normal development configuration/data/credentials and the ignored SQLite testing file were preserved. No provider connectivity, AI consumption/reservation or Journey to Book quota is claimed. Ready for the separately requested Prompt 24; it has not been started.
+
+## Prompt 24 — Administrative notifications, broadcasts and reminder monitoring
+
+Verified clean Prompt 23 base `8e664c69b4393d2284f335206ef065a224d11160` and remote ancestry. Ten Super Admin APIs expose safe notification and reminder metadata/statistics plus confirmed, idempotent system broadcasts. The existing 70-permission catalog is unchanged. Broadcasts require fresh single-use proof, CSRF, confirmation and an actor-bound key; database notification and recipient receipt commit together. The adult/verified/unrestricted audience resolver is reused for preview and rechecked in bounded queued delivery. Creator and Premium eligibility reuse existing resolvers. Cancellation serializes with delivery and cannot recall stored notifications. No reminder scheduling or external provider is added.
+
+Apply additive migration `2026_12_06_240000_create_admin_broadcasts.php` and run the configured database queue worker. See the [implementation guide](docs/backend/admin/13-notifications-management.md), updated Postman collection and revised [verification workflow](docs/development-workflow.md). Prompt 24–26 now use targeted verification; Prompt 27 integration, 28 Postman, 29 coverage gaps, 30 OpenAPI, and 31 full regression. Mandatory security/database checks remain immediate.
+
+Actual final targeted results: **SQLite 13 total, 12 passed, one justified InnoDB-only skip, 0 failed/errors, 215 assertions. Isolated MariaDB 10.4.32: 13 passed, 0 failed/errors/skipped, 220 assertions.** Included new HTTP, receipt, cancellation and independent two-connection InnoDB contention cases plus directly affected authorization and fresh-proof tests. Full regression was deferred under the new schedule; Prompt 21 remains the latest full checkpoint. Runtime PHP 8.5.11; independent PHP 8.4/MySQL and earlier external integration limitations remain outstanding. Prompt 25 has not started.
+
+## Prompt 25 — Audit logs, security events and security monitoring
+
+Verified clean Prompt 24 base `7316d992cb60cd9a514e7bfd60db02eced0bbf22` and remote ancestry. Eight read-only Super Admin APIs expose bounded audit/security metadata, filtered statistics and trends, a dual-permission security overview, and fixed non-secret security policy. The 70-permission catalog is unchanged. Explicit projections omit before/after audit JSON, reasons, event metadata, network/device fields, credentials and private content; unknown legacy identifiers are reduced to safe categories. Recorded events are not represented as confirmed attacks. No editable security settings are approved, so PATCH is absent (405). Existing audit/event retention and mandatory controls remain unchanged; no migration is required.
+
+See the [guide](docs/backend/admin/14-audit-security-management.md) and Postman examples. **Targeted SQLite: 14 passed, 0 failed/skipped, 304 assertions. Isolated MariaDB 10.4.32: 14 passed, 0 failed/skipped, 304 assertions.** New privacy/authorization/statistics tests and directly affected authorization, fresh-proof and dashboard module tests passed. Full regression was deferred to Prompt 31. Existing `audit_logs.actor_id` is nullified on physical actor deletion, so already lost attribution cannot be reconstructed; inactive actor IDs remain. PHP 8.4/MySQL and earlier external integration limitations remain unverified. Prompt 26 has not started.
 
 ## Historical branch notes
 

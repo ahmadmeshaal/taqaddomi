@@ -60,6 +60,8 @@ class AppServiceProvider extends ServiceProvider
             $limiter->for('admin-creators', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
             $limiter->for('admin-marketplace', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
             $limiter->for('admin-commerce', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-ai', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-ai-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-commerce-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-marketplace-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-creator-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
