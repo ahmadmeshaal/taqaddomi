@@ -17,11 +17,15 @@ class AccountAppeal extends Model
 
     protected $fillable = ['reason'];
 
+    protected $hidden = ['reason', 'resolution', 'escalation_reason'];
+
     protected function casts(): array
     {
         return [
             'reviewed_at' => 'datetime',
             'resolved_at' => 'datetime',
+            'assigned_at' => 'datetime',
+            'escalated_at' => 'datetime',
         ];
     }
 
@@ -38,6 +42,11 @@ class AccountAppeal extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(Admin::class, 'reviewed_by');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'assigned_to_admin_id');
     }
 
     public function scopePending(Builder $query): Builder
