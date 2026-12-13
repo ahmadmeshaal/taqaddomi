@@ -39,3 +39,35 @@
   .journey-ui .filter-tabs { flex-wrap: wrap; }
   .journey-ui .details-edit-button { position: static; margin-block-start: 12px; }
 }
+
+
+/* Calendar geometry and mobile sizing come from the scoped Tracker Details reference. */
+.journey-ui .calendar-weekdays { color: var(--user-muted); }
+.journey-ui .calendar-month-controls > strong { min-width: 96px; color: var(--user-text); }
+.journey-ui .calendar-nav-button { border-color: var(--user-control-border); background: var(--user-elevated); color: var(--user-text); }
+.journey-ui .calendar-nav-button:not(:disabled):hover, .journey-ui .calendar-day:not(:disabled):hover { background: var(--user-hover); color: var(--user-text); }
+.journey-ui .calendar-nav-button:disabled { color: var(--user-muted); border-color: var(--user-border); cursor: default; opacity: 1; }
+.journey-ui .calendar-day { color: var(--user-text); }
+.journey-ui .calendar-day:disabled { color: var(--user-muted); background: transparent; cursor: default; opacity: 1; text-decoration: line-through; }
+.journey-ui .calendar-day.has-entries .calendar-day-number { color: var(--user-on-primary); background: var(--user-primary); }
+.journey-ui .calendar-day.includes-private .calendar-day-number { color: var(--user-accent-text); background: var(--user-accent-surface); border-color: var(--user-accent-border); }
+.journey-ui .calendar-day.is-today:not(.has-entries) .calendar-day-number { color: var(--user-accent-text); background: var(--user-accent-surface); }
+.journey-ui .calendar-day.is-selected { color: var(--user-accent-text); background: var(--user-accent-surface); border: 2px solid var(--user-accent-text); padding: 1px; }
+.journey-ui .calendar-day-count {
+  right: auto; inset-inline-end: calc(50% - 23px); color: var(--user-accent-text); background: var(--user-elevated);
+  border-color: var(--user-control-border); font-variant-numeric: tabular-nums;
+}
+.journey-ui .calendar-day-lock { position: absolute; inset-inline-start: calc(50% - 23px); inset-block-end: 1px; line-height: 1; }
+.journey-ui .calendar-day-lock .icon { font-size: 11px; color: var(--user-accent-text); }
+.journey-ui .calendar-selection-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; color: var(--user-muted); font-size: 12px; }
+.journey-ui .calendar-selection-actions a { color: var(--user-accent-text); font-weight: 800; text-decoration: underline; }
+.journey-ui .calendar-selection-actions button, .journey-ui .calendar-feedback button { padding: 5px 10px; font-size: 12px; }
+.journey-ui .information-grid dd { overflow-wrap: anywhere; }
+.journey-ui #entry-history { scroll-margin-block-start: 85px; }
+.user-app-root .today-tracker-copy { min-width: 0; overflow-wrap: anywhere; }
+.user-app-root .today-tracker-copy a { color: var(--user-text); }
+@media (max-width: 480px) {
+  .journey-ui .calendar-heading { flex-wrap: wrap; }
+  .journey-ui .calendar-month-controls { margin-inline-start: auto; }
+  .journey-ui .calendar-day-count { right: auto; inset-inline-end: 0; }
+}

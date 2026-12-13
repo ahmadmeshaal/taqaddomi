@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
-import { JourneyDetails, MyJourneys } from '../trackers/JourneyPages'
+import { DashboardJourneys, JourneyDetails, MyJourneys } from '../trackers/JourneyPages'
 import { DashboardEntry } from '../trackers/JourneyEntryPanels'
 import { userApi, userMutation } from '../auth/user-api'
 import { VerificationBanner } from '../auth/UserRecovery'
@@ -478,26 +478,9 @@ function Dashboard({ name, ar }: { name: string; ar: boolean }) {
               </span>
               <h2>{ar ? 'تركيزك اليوم' : 'Your focus for today'}</h2>
             </div>
-            <span className="today-progress-badge">—</span>
           </div>
-          <div className="today-progress-track" />
           <div className="today-tracker-list">
-            <div className="today-empty">
-              <Icon>track_changes</Icon>
-              <h3>
-                {ar
-                  ? 'بيانات التقدم غير متاحة بعد'
-                  : 'Progress data is not available yet'}
-              </h3>
-              <p>
-                {ar
-                  ? 'سجّل تقدمك في رحلة نشطة.'
-                  : 'Record progress in an active Journey.'}
-              </p>
-              <Link className="btn-tactile-green" to="/app/add-entry">
-                {ar ? 'إضافة تقدم' : 'Add Entry'}
-              </Link>
-            </div>
+            <DashboardJourneys ar={ar} />
           </div>
         </section>
         <aside className="dashboard-aside">

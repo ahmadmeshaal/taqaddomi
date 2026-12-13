@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import axios from 'axios'
 import { Link, useNavigate } from 'react-router'
 import { profileApi, profileMutation } from '../profile/profile-api'
+import { entryCount } from './journey-format'
 import './entries.css'
 
 export type EntryJourney = { id: number; title: string; start_date: string; local_today: string; day: number | null; can_share_entries?: boolean }
@@ -10,7 +11,7 @@ type Entry = {
   id: number; title: string | null; content: string | null; activity_date: string;
   duration_minutes: number | null; visibility: 'private' | 'public'; editable: boolean; attachments: Attachment[]
 }
-type Page<T> = { data: T[]; meta: { current_page: number; last_page: number } }
+type Page<T> = { data: T[]; meta: { current_page: number; last_page: number; total?: number } }
 type Preview = { id: string; file: File; type: 'image' | 'video'; url: string }
 const icon = (glyph: string) => <span className="icon" aria-hidden="true">{glyph}</span>
 const entryPath = (tracker: number) => '/trackers/' + tracker + '/entries'
@@ -54,9 +55,9 @@ function Media({ item, ar }: { item: Pick<Attachment, 'type' | 'url'>; ar: boole
   return <img loading="lazy" src={item.url} alt={ar ? 'صورة التقدم المرفقة' : 'Attached progress photo'} onError={() => setUnavailable(true)} />
 }
 
-type ComposerProps = { journey: EntryJourney; ar: boolean; entry?: Entry; cancel: () => void; saved: () => void }
+type ComposerProps = { journey: EntryJourney; ar: boolean; entry?: Entry; selectedDate?: string; cancel: () => void; saved: () => void }
 
-function Composer({ journey, ar, entry, cancel, saved }: ComposerProps) {
+function Composer({ journey, ar, entry, selectedDate, cancel, saved }: ComposerProps) {
   const photo = useRef<HTMLInputElement>(null)
   const video = useRef<HTMLInputElement>(null)
   const submitting = useRef(false)
@@ -132,7 +133,7 @@ function Composer({ journey, ar, entry, cancel, saved }: ComposerProps) {
         <textarea name="content" rows={5} maxLength={20000} defaultValue={entry?.content ?? ''} placeholder={ar ? 'ما الذي عملت عليه اليوم؟' : 'What did you work on today?'} /></label>
       <div className="entry-date-row">
         <label className="field-group">{ar ? 'تاريخ التقدم' : 'Entry date'}
-          <input name="activity_date" type="date" required min={journey.start_date} max={journey.local_today} defaultValue={entry?.activity_date ?? journey.local_today} /></label>
+          <input name="activity_date" type="date" required min={journey.start_date} max={journey.local_today} defaultValue={entry?.activity_date ?? (selectedDate || journey.local_today)} /></label>
         <label className="field-group">{ar ? 'المدة بالدقائق (اختيارية)' : 'Minutes (optional)'}
           <input name="duration_minutes" type="number" min={1} max={1440} defaultValue={entry?.duration_minutes ?? ''} /></label>
       </div>
@@ -184,41 +185,47 @@ function EntryDialog({ cancel, ...props }: ComposerProps) {
   }}><Composer {...props} cancel={cancel} /></dialog>
 }
 
-export function JourneyHistory({ journey, ar, writable }: { journey: EntryJourney; ar: boolean; writable: boolean }) {
-  const [result, setResult] = useState<(Page<Entry> & { entry_count: number }) | null>(null)
-  const [date, setDate] = useState('')
-  const [page, setPage] = useState(1)
-  const [refresh, setRefresh] = useState(0)
+type HistoryProps = {
+  journey: EntryJourney; ar: boolean; writable: boolean; visitor?: boolean
+  date: string; chooseDate: (date: string) => void; revision: number; entriesChanged: () => void
+}
+
+export function JourneyHistory({ journey, ar, writable, visitor, date, chooseDate, revision, entriesChanged }: HistoryProps) {
+  const [response, setResponse] = useState<{ key: string; data: Page<Entry> & { entry_count: number } } | null>(null)
+  const [pagination, setPagination] = useState({ date, page: 1 })
+  const page = pagination.date === date ? pagination.page : 1
   const [editor, setEditor] = useState<Entry | 'new' | null>(null)
   const [removing, setRemoving] = useState(false)
   const [error, setError] = useState('')
   const path = entryPath(journey.id)
+  const queryKey = [path, page, date, revision, visitor].join(':')
+  const result = response?.key === queryKey ? response.data : null
   useEffect(() => {
     const controller = new AbortController()
-    profileApi.get(path, { params: { page, date: date || undefined }, signal: controller.signal })
-      .then(({ data }) => { setResult(data); setError('') })
-      .catch(failure => { if (!controller.signal.aborted) { setError(entryError(failure, ar)); setResult(null) } })
+    profileApi.get(path, { params: { page, date: date || undefined, audience: visitor ? 'public' : undefined }, signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) { setResponse({ key: queryKey, data }); setError('') } })
+      .catch(failure => { if (!controller.signal.aborted) { setError(entryError(failure, ar)); setResponse(null) } })
     return () => controller.abort()
-  }, [path, page, date, refresh, ar, journey.can_share_entries, writable])
+  }, [path, page, date, queryKey, ar, visitor, journey.can_share_entries, writable])
 
   async function remove(entry: Entry) {
     if (removing || !window.confirm(ar ? 'هل تريد إزالة هذا السجل من الرحلة؟' : 'Remove this entry from the Journey?')) return
     setRemoving(true); setError('')
     try {
       await profileMutation(path + '/' + entry.id, null, 'DELETE')
-      if (result?.data.length === 1 && page > 1) setPage(page - 1)
-      setResult(null); setRefresh(value => value + 1)
+      if (result?.data.length === 1 && page > 1) setPagination({ date, page: page - 1 })
+      setResponse(null); entriesChanged()
     } catch (failure) { setError(entryError(failure, ar)) }
     finally { setRemoving(false) }
   }
   return <section id="entry-history" className="details-panel entry-ui">
     <div className="panel-heading"><div><span className="panel-eyebrow">{ar ? 'تقدمك' : 'YOUR PROGRESS'}</span>
       <h2>{ar ? 'سجل التقدم' : 'Entry history'}</h2></div>
-      {result && <span className="entry-count-badge" aria-live="polite"><bdi>{result.entry_count}</bdi> {ar ? 'سجل' : 'entries'}</span>}
+      {result && <span className="entry-count-badge" aria-live="polite"><bdi>{entryCount(result.meta.total ?? result.entry_count, ar)}</bdi></span>}
     </div>
     <div className="entry-history-controls">
       <label className="field-group">{ar ? 'عرض يوم محدد' : 'Filter by date'}<input type="date" value={date} min={journey.start_date} max={journey.local_today}
-        onChange={event => { setDate(event.target.value); setPage(1); setResult(null); setError('') }} /></label>
+        onChange={event => { chooseDate(event.target.value); setPagination({ date: event.target.value, page: 1 }); setResponse(null); setError('') }} /></label>
       {writable && <button type="button" className="btn-tactile-green" onClick={() => setEditor('new')}>{icon('edit_note')}{ar ? 'إضافة تقدم' : 'Add Entry'}</button>}
     </div>
     {!result && !error && <p className="empty-entry-history" role="status">{ar ? 'جارٍ التحميل…' : 'Loading entries…'}</p>}
@@ -237,9 +244,9 @@ export function JourneyHistory({ journey, ar, writable }: { journey: EntryJourne
         <button type="button" className="btn-tactile-white" disabled={removing} onClick={() => void remove(entry)}>{icon('delete')}{ar ? 'إزالة' : 'Remove'}</button>
       </div>}
     </article>)}</div>
-    {result && <Pager ar={ar} meta={result.meta} change={value => { setPage(value); setResult(null) }} />}
-    {editor && writable && <EntryDialog journey={journey} ar={ar} entry={editor === 'new' ? undefined : editor} cancel={() => setEditor(null)}
-      saved={() => { setEditor(null); setDate(''); setPage(1); setResult(null); setRefresh(value => value + 1) }} />}
+    {result && <Pager ar={ar} meta={result.meta} change={value => { setPagination({ date, page: value }); setResponse(null) }} />}
+    {editor && writable && <EntryDialog journey={journey} ar={ar} entry={editor === 'new' ? undefined : editor} selectedDate={date} cancel={() => setEditor(null)}
+      saved={() => { setEditor(null); setPagination({ date, page: 1 }); setResponse(null); entriesChanged() }} />}
   </section>
 }
 

@@ -11,7 +11,8 @@ class JourneyEntryResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $owner = $request->user('web')?->id === $this->tracker->user_id;
+        $public = $request->query('audience') === 'public';
+        $owner = ! $public && $request->user('web')?->id === $this->tracker->user_id;
 
         return [
             'id' => $this->id,
@@ -25,7 +26,7 @@ class JourneyEntryResource extends JsonResource
             'duration_minutes' => $this->duration_minutes,
             'visibility' => $this->visibility === 'shared' ? 'public' : 'private',
             'editable' => $owner && $this->tracker->status === 'active' && ! $this->tracker->isArchived(),
-            'attachments' => $this->attachments->map(function (EntryMedia $attachment) {
+            'attachments' => $this->attachments->map(function (EntryMedia $attachment) use ($public) {
                 if ($attachment->external_url !== null
                     && filter_var($attachment->external_url, FILTER_VALIDATE_URL)
                     && in_array(strtolower((string) parse_url($attachment->external_url, PHP_URL_SCHEME)), ['http', 'https'])) {
@@ -35,7 +36,7 @@ class JourneyEntryResource extends JsonResource
                 if ($asset && app(JourneyEntryMedia::class)->deliverable($asset, $this->tracker->user_id)) {
                     return ['id' => $attachment->id, 'type' => str_starts_with($asset->mime_type, 'video/') ? 'video' : 'image',
                         'mime_type' => $asset->mime_type,
-                        'url' => route('user.trackers.entries.media', [$this->tracker_id, $this->id, $attachment->id], false)];
+                        'url' => route('user.trackers.entries.media', [$this->tracker_id, $this->id, $attachment->id], false).($public ? '?audience=public' : '')];
                 }
 
                 return null;

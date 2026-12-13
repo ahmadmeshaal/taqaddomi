@@ -1,10 +1,12 @@
 <?php
 
+use App\Http\Controllers\User\JourneyCalendarController;
 use App\Http\Controllers\User\JourneyController;
 use App\Http\Controllers\User\JourneyEntryController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:user-auth-read')->group(function () {
+    Route::get('/trackers/{id}/calendar', JourneyCalendarController::class)->whereNumber('id')->name('calendar');
     Route::get('/trackers/{id}', [JourneyController::class, 'show'])->whereNumber('id')->name('show');
     Route::get('/profiles/{username}/trackers', [JourneyController::class, 'profile'])->name('profile');
 });

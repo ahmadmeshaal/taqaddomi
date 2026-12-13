@@ -4,6 +4,8 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
 import { profileApi, profileMutation } from '../profile/profile-api'
 import { JourneyHistory, type EntryJourney } from './JourneyEntryPanels'
+import { JourneyCalendar, type JourneyStatistics } from './JourneyCalendar'
+import { entryCount, formatActivityDate } from './journey-format'
 import './journeys.css'
 
 type Category = { id: number; name_en: string; name_ar: string }
@@ -11,7 +13,7 @@ type Tag = { id: number; name: string }
 type Journey = EntryJourney & {
   id: number; title: string; description: string | null; visibility: string;
   status: string; archived: boolean; start_date: string; target_date: string | null;
-  day: number | null; category: Category | null; tags: Tag[]; owner: boolean
+  category: Category | null; tags: Tag[]; owner: boolean; entry_count?: number | null
 }
 type Page = { data: Journey[]; meta: { current_page: number; last_page: number }; counts?: Record<string, number> }
 const statusLabels: Record<string, [string, string]> = {
@@ -38,6 +40,7 @@ function Card({ journey, ar, visitor }: { journey: Journey; ar: boolean; visitor
         <span>{statusLabels[status][Number(ar)]}</span>
         <span>{statusLabels[journey.visibility]?.[Number(ar)]}</span>
         {journey.day !== null && <span>{ar ? 'اليوم' : 'Day'} {journey.day}</span>}
+        {journey.entry_count != null && <span>{entryCount(journey.entry_count, ar)}</span>}
       </div>
   </article>
 }
@@ -159,6 +162,32 @@ export function MyJourneys() {
   </div>
 }
 
+export function DashboardJourneys({ ar }: { ar: boolean }) {
+  const [journeys, setJourneys] = useState<Journey[] | null>(null)
+  const [error, setError] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    profileApi.get<Page>('/trackers', { params: { status: 'active', per_page: 3 }, signal: controller.signal })
+      .then(response => setJourneys(response.data.data)).catch(() => { if (!controller.signal.aborted) setError(true) })
+    return () => controller.abort()
+  }, [])
+  if (error) return <p role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load Journeys.'}</p>
+  if (!journeys) return <p role="status">{ar ? 'جارٍ تحميل الرحلات…' : 'Loading Journeys…'}</p>
+  if (!journeys.length) return <div className="today-empty">{icon('track_changes')}
+    <h3>{ar ? 'لا توجد رحلات نشطة' : 'No active Journeys'}</h3>
+    <Link className="btn-tactile-green" to="/app/my-trackers">{ar ? 'متتبعاتي' : 'My Trackers'}</Link>
+  </div>
+  return <>{journeys.map(journey => <article key={journey.id} className="today-tracker-row">
+    <span className="today-tracker-icon">{icon('track_changes')}</span>
+    <div className="today-tracker-copy"><strong><Link to={'/app/my-trackers/' + journey.id}>{journey.title}</Link></strong>
+      <small>{journey.day !== null && (ar ? 'اليوم ' : 'Day ') + journey.day}
+        {journey.day !== null && journey.entry_count != null && ' · '}
+        {journey.entry_count != null && entryCount(journey.entry_count, ar) + (ar ? ' إجمالًا' : ' total')}</small>
+    </div>
+    <Link className="today-tracker-action" to={'/app/my-trackers/' + journey.id}>{ar ? 'عرض' : 'View'}</Link>
+  </article>)}</>
+}
+
 export function PublicJourney() {
   const { id } = useParams()
   return <div className="user-app-root public-profile-root"><JourneyDetails key={id} id={id ?? ''} visitor /></div>
@@ -170,19 +199,31 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
   const [problem, setProblem] = useState('')
   const [editing, setEditing] = useState(false)
   const [acting, setActing] = useState(false)
+  const [month, setMonth] = useState('')
+  const [date, setDate] = useState('')
+  const [revision, setRevision] = useState(0)
+  const [statistics, setStatistics] = useState<JourneyStatistics | null>(null)
   useEffect(() => {
     const controller = new AbortController()
-    profileApi.get<{ data: Journey }>('/trackers/' + encodeURIComponent(id), { signal: controller.signal })
+    profileApi.get<{ data: Journey }>('/trackers/' + encodeURIComponent(id), { signal: controller.signal, params: { audience: visitor ? 'public' : undefined } })
       .then(response => setJourney(response.data.data)).catch(error => {
         if (!controller.signal.aborted) setProblem(axios.isAxiosError(error) && [403, 404].includes(error.response?.status ?? 0)
           ? (ar ? 'الرحلة غير متاحة أو ليس لديك إذن لعرضها.' : 'Journey unavailable or you do not have permission to view it.')
           : (ar ? 'تعذر تحميل الرحلة.' : 'Could not load the journey.'))
       })
     return () => controller.abort()
-  }, [id, ar])
+  }, [id, ar, visitor])
   if (!journey) return problem ? <p role="alert">{problem}</p> : <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading journey…'}</p>
   const status = journey.archived ? 'archived' : journey.status
   const actions = journey.archived ? ['restore'] : [journey.status === 'completed' ? 'reopen' : 'complete', 'archive']
+  function refreshActivity() {
+    setStatistics(null)
+    setRevision(value => value + 1)
+  }
+  function chooseDate(value: string) {
+    setDate(value)
+    if (value && value.slice(0, 7) !== (month || journey?.local_today.slice(0, 7))) setMonth(value.slice(0, 7))
+  }
   async function transition(action: string) {
     if (acting || !window.confirm(action === 'archive'
       ? (ar ? 'ستصبح الرحلة ومشاركاتها خاصة. هل تريد الأرشفة؟' : 'Archiving makes this journey and its entries private. Continue?')
@@ -191,11 +232,12 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
     try {
       const response = await profileMutation('/trackers/' + id + '/' + action)
       setJourney(response.data.data)
+      refreshActivity()
     } catch { setProblem(ar ? 'تعذر تنفيذ الإجراء.' : 'The lifecycle change could not be saved.') }
     finally { setActing(false) }
   }
   return <div className="journey-ui details-content">
-    {!visitor && <Link className="back-link" to="/app/my-trackers">{ar ? 'العودة إلى متتبعاتي' : 'Back to My Trackers'}</Link>}
+    {!visitor && <Link className="back-link" to="/app/my-trackers">{icon(ar ? 'arrow_forward' : 'arrow_back')}{ar ? 'العودة إلى متتبعاتي' : 'Back to My Trackers'}</Link>}
     <section className="details-hero">
       <div className="details-hero-cover">{icon('track_changes')}</div>
       <div className="details-hero-content">
@@ -208,24 +250,35 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
       </div>
     </section>
     <section className="details-stats" aria-label={ar ? 'ملخص الرحلة' : 'Journey summary'}>
-      <article className="detail-stat">{icon('track_changes')}<div><strong>{ar ? 'رحلة' : 'Journey'}</strong><small>{ar ? 'نوع المتتبع' : 'Tracker type'}</small></div></article>
-      {journey.day !== null && <article className="detail-stat">{icon('event')}<div><strong>{journey.day}</strong><small>{ar ? 'يوم الرحلة' : 'Journey day'}</small></div></article>}
-      <article className="detail-stat">{icon('lock')}<div><strong>{statusLabels[journey.visibility]?.[Number(ar)]}</strong><small>{ar ? 'الظهور' : 'Visibility'}</small></div></article>
+      <article className="detail-stat">{icon('edit_note')}<div><strong>{statistics?.entry_count ?? '—'}</strong><small>{ar ? 'السجلات المضافة' : 'Entries logged'}</small></div></article>
+      <article className="detail-stat">{icon('event')}<div><strong>{statistics?.elapsed_days ?? journey.day ?? '—'}</strong><small>{ar ? 'أيام الرحلة المنقضية' : 'Elapsed Journey days'}</small></div></article>
+      <article className="detail-stat">{icon(journey.visibility === 'public' ? 'public' : 'lock')}<div><strong>{statusLabels[journey.visibility]?.[Number(ar)]}</strong><small>{ar ? 'الظهور' : 'Visibility'}</small></div></article>
     </section>
     <section className="details-panel tracker-information">
       <div className="panel-heading"><h2>{ar ? 'معلومات المتتبع' : 'Tracker information'}</h2>{icon('info')}</div>
       <dl className="information-grid">
         <div><dt>{ar ? 'الظهور' : 'Visibility'}</dt><dd>{statusLabels[journey.visibility]?.[Number(ar)]}</dd></div>
         <div><dt>{ar ? 'اليوم الأول' : 'Day 1'}</dt><dd><bdi>{journey.start_date}</bdi></dd></div>
-        {journey.day !== null && <div><dt>{ar ? 'يوم الرحلة' : 'Journey day'}</dt><dd>{journey.day}</dd></div>}
+        <div><dt>{ar ? 'نوع المتتبع' : 'Tracker type'}</dt><dd>{ar ? 'رحلة' : 'Journey'}</dd></div>
+        {journey.category && <div><dt>{ar ? 'الفئة' : 'Category'}</dt><dd>{ar ? journey.category.name_ar : journey.category.name_en}</dd></div>}
+        {statistics && <>
+          <div><dt>{ar ? 'أيام النشاط المسجل' : 'Recorded activity days'}</dt><dd>{statistics.activity_days}</dd></div>
+          <div><dt>{ar ? 'المدة المسجلة' : 'Recorded duration'}</dt><dd>{statistics.duration_minutes} {ar ? 'دقيقة' : 'min'}</dd></div>
+          <div><dt>{ar ? 'آخر نشاط' : 'Latest activity'}</dt><dd>{statistics.latest_activity_date ? formatActivityDate(statistics.latest_activity_date, ar) : '—'}</dd></div>
+        </>}
         {journey.target_date && <div><dt>{ar ? 'التاريخ المستهدف' : 'Target date'}</dt><dd><bdi>{journey.target_date}</bdi></dd></div>}
         {journey.tags.length > 0 && <div><dt>{ar ? 'الوسوم' : 'Tags'}</dt><dd>{journey.tags.map(tag => tag.name).join(' · ')}</dd></div>}
       </dl>
       {journey.owner && !visitor && <div className="journey-pager">{actions.map(action => <button key={action} className="btn-tactile-white" disabled={acting} onClick={() => void transition(action)}>{actionLabels[action][Number(ar)]}</button>)}</div>}
       {problem && <p role="alert">{problem}</p>}
     </section>
-    <JourneyHistory key={journey.id + ':' + journey.visibility + ':' + status} journey={journey} ar={ar} writable={journey.owner && !visitor && status === 'active'} />
-    {editing && <Editor ar={ar} journey={journey} close={() => setEditing(false)} saved={updated => { setJourney(updated); setEditing(false) }} />}
+    <JourneyCalendar id={journey.id} ar={ar} visitor={visitor} month={month} selected={date} revision={revision}
+      changeMonth={value => { setMonth(value); setDate('') }} choose={chooseDate} statistics={setStatistics} />
+    <JourneyHistory journey={journey} ar={ar} visitor={visitor} date={date} chooseDate={chooseDate} revision={revision}
+      entriesChanged={refreshActivity} writable={journey.owner && !visitor && status === 'active'} />
+    {editing && <Editor ar={ar} journey={journey} close={() => setEditing(false)} saved={updated => {
+      setJourney(updated); setEditing(false); refreshActivity()
+    }} />}
   </div>
 }
 

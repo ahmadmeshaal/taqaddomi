@@ -8,6 +8,7 @@ use App\Http\Resources\User\JourneyEntryResource;
 use App\Services\Tracking\JourneyEntries;
 use App\Services\Tracking\JourneyEntryAccess;
 use App\Services\Tracking\JourneyEntryMedia;
+use App\Services\Tracking\JourneyProgress;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,13 +17,14 @@ class JourneyEntryController extends Controller
 {
     public function __construct(private JourneyEntryAccess $access) {}
 
-    public function index(Request $request, int $id)
+    public function index(Request $request, int $id, JourneyProgress $progress)
     {
         $viewer = $request->user('web');
-        $tracker = $this->access->tracker($id, $viewer);
+        $public = $request->query('audience') === 'public';
+        $tracker = $this->access->tracker($id, $viewer, $public);
         $filters = $request->validate(['date' => ['date_format:Y-m-d'], 'visibility' => ['in:private,public'],
             'page' => ['integer', 'min:1'], 'per_page' => ['integer', 'between:1,30']]);
-        $query = $this->access->visibleTo($tracker, $viewer);
+        $query = $progress->inPeriod($this->access->visibleTo($tracker, $viewer, $public), $tracker);
         $total = (clone $query)->count();
         if (isset($filters['date'])) {
             $query->where('activity_date', '>=', $filters['date'])
@@ -41,8 +43,9 @@ class JourneyEntryController extends Controller
     public function show(Request $request, int $id, int $entry)
     {
         $viewer = $request->user('web');
-        $tracker = $this->access->tracker($id, $viewer);
-        $record = $this->access->visibleTo($tracker, $viewer)->with('attachments.mediaAsset')->findOrFail($entry);
+        $public = $request->query('audience') === 'public';
+        $tracker = $this->access->tracker($id, $viewer, $public);
+        $record = $this->access->visibleTo($tracker, $viewer, $public)->with('attachments.mediaAsset')->findOrFail($entry);
 
         return new JourneyEntryResource($record->setRelation('tracker', $tracker));
     }
@@ -68,8 +71,9 @@ class JourneyEntryController extends Controller
     public function media(Request $request, int $id, int $entry, int $attachment, JourneyEntryMedia $media)
     {
         $viewer = $request->user('web');
-        $tracker = $this->access->tracker($id, $viewer);
-        $record = $this->access->visibleTo($tracker, $viewer)->findOrFail($entry);
+        $public = $request->query('audience') === 'public';
+        $tracker = $this->access->tracker($id, $viewer, $public);
+        $record = $this->access->visibleTo($tracker, $viewer, $public)->findOrFail($entry);
         $asset = $record->attachments()->with('mediaAsset')->findOrFail($attachment)->mediaAsset;
         abort_unless($asset && $media->deliverable($asset, $tracker->user_id), 404);
         $disk = Storage::disk('local');
