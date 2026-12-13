@@ -1,33 +1,27 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { getCsrfToken } from "@/features/admin/api/authApi";
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Route, Routes } from 'react-router'
+import { PreferencesProvider } from '@/providers/PreferencesProvider'
+import { AuthProvider } from '@/features/admin/auth/AuthProvider'
+import { AuthPage, SessionGate } from '@/features/admin/auth/AuthPages'
+import { ProtectedAdmin } from '@/features/admin/auth/ProtectedAdmin'
 
-function App() {
-  const [message, setMessage] = useState("Not connected");
+const Preview = import.meta.env.DEV ? lazy(() => import('@/features/admin/preview/AdminPreview')) : null
+const EnrollmentPage = lazy(() => import('@/features/admin/management/EnrollmentPage'))
+const UserAuth = lazy(() => import('@/features/user/auth/UserAuth').then(module => ({ default: module.UserAuth })))
 
-  async function testConnection() {
-    try {
-      setMessage("Connecting...");
-
-      await getCsrfToken();
-
-      setMessage("Connected successfully");
-    } catch (error) {
-      console.error(error);
-
-      setMessage("Connection failed");
-    }
-  }
-
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4">
-      <h1 className="text-3xl font-bold">Taqaddomi Admin</h1>
-
-      <p>{message}</p>
-
-      <Button onClick={testConnection}>Test API Connection</Button>
-    </div>
-  );
+function AdminRoutes() {
+  return <AuthProvider><SessionGate><Routes>
+    <Route path="login" element={<AuthPage key="login" />} />
+    <Route path="2fa" element={<AuthPage key="2fa" secondFactor />} />
+    <Route path="*" element={<ProtectedAdmin />} />
+  </Routes></SessionGate></AuthProvider>
 }
 
-export default App;
+export default function App({ enrollmentSecret = { read: () => '', clear: () => {} } }: { enrollmentSecret?: { read: () => string; clear: () => void } }) {
+  return <PreferencesProvider><BrowserRouter><Routes>
+    <Route path="/admin/enrollment" element={<Suspense><EnrollmentPage secret={enrollmentSecret} /></Suspense>} />
+    <Route path="/admin/*" element={<AdminRoutes />} />
+    {Preview && <Route path="/admin-preview/*" element={<Suspense><Preview /></Suspense>} />}
+    <Route path="*" element={<Suspense><UserAuth /></Suspense>} />
+  </Routes></BrowserRouter></PreferencesProvider>
+}

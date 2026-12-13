@@ -37,7 +37,21 @@ Preserve the existing local RTK requirement: prefix shell commands with `rtk`; u
 - Use additive migrations when necessary; never modify previously applied migrations.
 - Do not silently change approved business rules.
 
+### Administrative management table UI
+
+- Reuse `frontend/src/components/shared/data-table-controls.tsx`, `filter-menus.tsx` and `date-range-filter.tsx` for current and future management lists: compact toolbar, faceted quick filters, contextual Add Filter, editable chips, Sort menu and pagination footer.
+- Use the existing shadcn/Base UI Popover, DropdownMenu and styled Select primitives; do not use visible native selects in management list filters/sorting/page size. Quick filters use dashed faceted buttons with semantic option icons and single selected-state checks. Add secondary filters on demand; do not restore always-visible forms or desktop advanced-filter sheets.
+- Show removable chips for applied non-default filters and a clear-all action. Keep page size, displayed range, total and navigation in the footer. Preserve every supported backend filter, sort, page size and permission gate.
+- Debounce search, cancel obsolete reads, and reset pagination when effective filters, sorting or page size change. Preserve single-value server parameters. Keep date ranges staged until applied, with calendar keyboard navigation and unchanged YYYY-MM-DD semantics; closing discards unsubmitted dates.
+- Keep controls compact, bilingual, keyboard accessible and responsive in RTL/LTR and all themes. Use viewport-bounded popovers without background blur. Wrap management table content/actions on mobile where practical. See [the shared table convention](docs/frontend/admin/04.2-modern-filters.md).
+
 ## 4. Security rules
+
+### User Platform visual source of truth
+
+- Follow [USER-DESIGN.md](USER-DESIGN.md). The original User Platform reference UI is mandatory visual source of truth: replicate existing reference screens accurately; do not redesign, reinterpret or substitute default component styling.
+- Before each user feature, inspect and reuse its original HTML, CSS, shared components and assets. Convert presentation to React while retaining production APIs and security; never copy prototype authentication or localStorage business data.
+- Only design screens absent from the reference, using its exact visual language. Resolve fonts/icons/styles locally and compare original and implemented pages at identical viewport sizes. Document necessary security/business additions and unavoidable differences.
 
 - Preserve authentication, authorization, CSRF, mandatory administrative TOTP, and session isolation.
 - Reuse the existing permission catalog and enforce resource-level authorization.
@@ -103,6 +117,8 @@ Run MariaDB-specific tests whenever new behavior depends on database locks, tran
 
 ## 6. Database safety
 
+- D01 demo generation uses `demo:generate` only with uncached `APP_ENV=demo`, explicit `taqaddomi_demo` confirmation and a dedicated demo DB account. Never reset an existing demo database or reuse development credentials. Keep `.env.demo` private; use the documented trusted Super Admin bootstrap and never enqueue historical broadcasts. See `docs/demo/01-realistic-demo-data.md`.
+
 - MySQL/MariaDB remains the normal application database.
 - Never perform destructive testing against development or production databases.
 - Verify the effective testing database before executing destructive test setup.
@@ -164,3 +180,18 @@ Avoid long file-by-file explanations unless necessary.
 - Do not silently ignore failed tests; report blockers accurately.
 - Prioritize correctness and security over satisfying endpoint counts.
 - Task-specific requirements may require additional verification beyond this default strategy.
+
+## 11. Code structure and readability
+
+- For User Platform work, follow [USER-DESIGN.md](USER-DESIGN.md) and [U00 reference architecture](docs/frontend/user/00-reference-design-and-architecture.md); preserve the reference identity and keep user routes, sessions, layouts and scoped styles separate from Admin.
+
+- Before deleting apparently unused code, check framework discovery, route/lazy imports, providers, policies, events, jobs, factories and generator configuration. Defer non-critical cleanup when usage cannot be established safely.
+
+- Keep reusable formatting independent of feature modules; retain decimal money strings and their API precision rather than converting them to floating-point numbers.
+
+- Prefer explicit control flow, descriptive domain names and focused functions over compact expressions.
+- Keep frontend feature state local; put reusable transport hooks in the administrative API folder and visual components in shared components. Do not add generic frameworks for one caller.
+- Keep controllers focused on HTTP concerns. Preserve transactional workflows, locks, policies, idempotency and privacy projections even when they add complexity.
+- Introduce interfaces or patterns only for a demonstrated need; do not add repository layers over Eloquent by default.
+- Preserve behavior when moving code; use existing affected tests and explain non-obvious security decisions rather than obvious syntax.
+- Follow [code structure and conventions](docs/architecture/code-structure-and-conventions.md) for future Admin and User Platform work.

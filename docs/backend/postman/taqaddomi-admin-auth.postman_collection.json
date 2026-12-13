@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Taqaddomi Admin Authentication",
-    "description": "Administrative login, two-factor authentication, permissions, and session security. Use an isolated test account and a private local Postman environment. base_url includes /api/v1/admin. Run Get CSRF Token first and leave the Postman cookie jar enabled. Password login and 2FA rotate the cookie and return the next CSRF token. For two-client checks, use separate cookie jars and separate local environments. Prompt 14 adds Super Admin management and invitation enrollment. Remote recovery is closed until independent identity verification is approved.",
+    "description": "Administrative login, two-factor authentication, permissions, and session security. Use an isolated test account and a private local Postman environment. base_url includes /api/v1/admin. Run Get CSRF Token first and leave the Postman cookie jar enabled. Password login and 2FA rotate the cookie and return the next CSRF token. For two-client checks, use separate cookie jars and separate local environments. Prompt 14 adds Super Admin management and invitation enrollment. Remote recovery is closed until independent identity verification is approved. F04 connects existing users, administrators and enrollment requests without API changes; see docs/frontend/admin/04-users-administrators-management.md for browser flows, permissions and verification limitations. F04.2 modernizes shared browser filter components; requests and single-value filter contracts remain unchanged. F05 connects all fourteen existing Categories/Tags requests; see docs/frontend/admin/05-categories-tags-management.md. The F05 migration checkpoint had no pending migrations; U01.3 requires its new user-device ledger migration before deployment. F06 connects the existing 32 tracking/social content endpoints with exact report context; see docs/frontend/admin/06-progress-content-management.md. F07 connects the existing 31 reports/moderation-actions/account-appeals endpoints without contract changes; see docs/frontend/admin/07-moderation-appeals-management.md for exact review ownership, evidence disposal and decision/proof workflows. F08 connects all 37 creator/book/marketplace requests without changing contracts; see docs/frontend/admin/08-creators-marketplace-management.md for exact version/chapter review, commercial eligibility and demo decimal/proof boundaries. F09 connects all 27 existing plans/subscriptions/AI endpoints; see docs/frontend/admin/09-subscriptions-ai-management.md for frozen terms, Free fallback, single-use proofs, shared AI revisions and observations-only unknown quotas. Frontend F10 connects the 25 existing notification, broadcast, reminder, audit, security and platform-settings APIs. See docs/frontend/admin/10-system-operations-management.md for permission/privacy rules and mocked frontend verification; contracts unchanged. D01 adds guarded isolated demo scenario generation and real seeded-data API verification; see docs/demo/01-realistic-demo-data.md. Existing API contracts are unchanged.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "taqaddomi"
   },
@@ -199,6 +199,39 @@
     {
       "key": "ai_revision",
       "value": "0",
+      "type": "string"
+    },
+    {
+      "key": "user_auth_base_url",
+      "value": "http://localhost:8000/api/v1/user/auth"
+    },
+    {
+      "key": "user_csrf_token",
+      "value": ""
+    },
+    {
+      "key": "user_identity",
+      "value": ""
+    },
+    {
+      "key": "user_password",
+      "value": ""
+    },
+    {
+      "key": "user_verification_token",
+      "value": ""
+    },
+    {
+      "key": "user_reset_token",
+      "value": ""
+    },
+    {
+      "key": "user_current_password",
+      "value": ""
+    },
+    {
+      "key": "user_device_ref",
+      "value": "",
       "type": "string"
     }
   ],
@@ -11547,6 +11580,616 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "System Settings and Platform Configuration",
+      "item": [
+        {
+          "name": "GET /settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings"
+          }
+        },
+        {
+          "name": "GET /settings/groups",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings/groups"
+          }
+        },
+        {
+          "name": "GET /settings/history",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings/history"
+          }
+        },
+        {
+          "name": "GET /settings/dashboard.timezone",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/settings/dashboard.timezone"
+          }
+        },
+        {
+          "name": "GET /system/status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/system/status"
+          }
+        },
+        {
+          "name": "GET /system/capabilities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/system/capabilities"
+          }
+        },
+        {
+          "name": "Update reporting timezone",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/settings/dashboard.timezone",
+            "description": "Obtain fresh reauthentication and replace expected_revision with the current revision before sending.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": \"Europe/Paris\",\n  \"expected_revision\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Authentication U01.1",
+      "description": "Use an isolated user environment and cookie jar. Do not store real passwords in the collection. Registration mutates data: run only against an authorized target. Fetch user CSRF before each mutation; never reuse Admin CSRF.",
+      "item": [
+        {
+          "name": "Get User CSRF (separate from Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/csrf-token"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"user_csrf_token\", pm.response.json().data.csrf_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Example User\",\n  \"username\": \"example.user\",\n  \"email\": \"example@example.test\",\n  \"date_of_birth\": \"2000-01-01\",\n  \"password\": \"{{user_password}}\",\n  \"password_confirmation\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identity\": \"{{user_identity}}\",\n  \"password\": \"{{user_password}}\",\n  \"remember\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "User Identity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/me"
+          }
+        },
+        {
+          "name": "Logout User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "url": "{{user_auth_base_url}}/logout"
+          }
+        }
+      ],
+      "auth": {
+        "type": "noauth"
+      }
+    },
+    {
+      "name": "User Verification and Recovery U01.2",
+      "auth": {
+        "type": "noauth"
+      },
+      "description": "Use isolated accounts, local-capture mail and private local token variables only. Get user CSRF before mutations.",
+      "item": [
+        {
+          "name": "verification-status",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/verification-status",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verification-resend",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/verification-resend",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "verify-email",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/verify-email",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"{{user_id}}\",\n  \"token\": \"{{user_verification_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "forgot-password",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/forgot-password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_identity}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "reset-password/validate",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/reset-password/validate",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_identity}}\",\n  \"token\": \"{{user_reset_token}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "reset-password",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/reset-password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{user_identity}}\",\n  \"token\": \"{{user_reset_token}}\",\n  \"password\": \"{{user_password}}\",\n  \"password_confirmation\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "change-password",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/change-password",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{user_current_password}}\",\n  \"password\": \"{{user_password}}\",\n  \"password_confirmation\": \"{{user_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Google Authentication and Sessions U01.3",
+      "description": "Use the existing user CSRF handshake and a separate user cookie jar. Google authorization/callback must run in the same browser; never save provider codes/tokens or secrets in this collection. POST google/redirect also accepts intent=link plus current_password after local sign-in. Callback without a valid browser state safely redirects to the fixed frontend error page. Google-only users must establish a password through recovery before disconnecting. Session references are public opaque device IDs, never cookie identifiers. Mutations act on the signed-in account only.",
+      "item": [
+        {
+          "name": "google/redirect",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/google/redirect",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"intent\": \"login\",\n  \"remember\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "google/callback",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/google/callback",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "google/pending",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/google/pending",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "google/complete",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/google/complete",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Example User\",\n  \"username\": \"example.user\",\n  \"date_of_birth\": \"2000-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "google/connection",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/google/connection",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "google/disconnect",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/google/disconnect",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"{{user_current_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "sessions",
+          "request": {
+            "method": "GET",
+            "url": "{{user_auth_base_url}}/sessions",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "sessions/revoke-others",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/sessions/revoke-others",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "sessions/{{user_device_ref}}/revoke",
+          "request": {
+            "method": "POST",
+            "url": "{{user_auth_base_url}}/sessions/{{user_device_ref}}/revoke",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     }

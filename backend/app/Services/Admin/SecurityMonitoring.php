@@ -25,11 +25,12 @@ class SecurityMonitoring
         'plan.created', 'plan.updated', 'plan.activated', 'plan.deactivated',
         'subscription.created', 'subscription.cancelled', 'subscription.extended',
         'user.warning_issued', 'user.suspended', 'user.suspension_restored', 'user.permanently_banned', 'user.permanent_ban_reversed',
+        'settings.updated',
     ];
 
-    private const ACTION_PREFIXES = ['admin', 'user', 'report', 'appeal', 'creator', 'creator_application', 'book', 'product', 'purchase', 'marketplace', 'subscription', 'plan', 'ai', 'notifications', 'category', 'tag', 'tracker', 'entry', 'post', 'comment'];
+    private const ACTION_PREFIXES = ['admin', 'user', 'report', 'appeal', 'creator', 'creator_application', 'book', 'product', 'purchase', 'marketplace', 'subscription', 'plan', 'ai', 'notifications', 'category', 'tag', 'tracker', 'entry', 'post', 'comment', 'settings'];
 
-    private const TARGET_TYPES = ['admin', 'user', 'report', 'account_appeal', 'creator_application', 'creator_profile', 'book', 'product', 'purchase', 'subscription', 'plan', 'ai_configuration', 'admin_broadcast', 'tracker', 'entry', 'post', 'comment', 'category', 'tag'];
+    private const TARGET_TYPES = ['admin', 'user', 'report', 'account_appeal', 'creator_application', 'creator_profile', 'book', 'product', 'purchase', 'subscription', 'plan', 'ai_configuration', 'admin_broadcast', 'tracker', 'entry', 'post', 'comment', 'category', 'tag', 'system_setting'];
 
     private const EVENT_TYPES = [
         'admin_login_failed', 'admin_password_verified', 'admin_2fa_failed', 'admin_login_success', 'admin_logout',
