@@ -29,7 +29,7 @@ class UserModerationTest extends AdminAuthTestCase
         $reporter = User::factory()->create();
         $tracker = Tracker::factory()->create(['user_id' => $target->id]);
         $related = Report::factory()->create(['reporter_id' => $reporter->id, 'reportable_type' => 'tracker',
-            'reportable_id' => $tracker->id, 'evidence' => ['note' => 'private-evidence-sentinel']]);
+            'reportable_id' => $tracker->id, 'status' => 'under_review', 'assigned_to_admin_id' => $actor->id, 'evidence' => ['note' => 'private-evidence-sentinel']]);
         $unrelated = Report::factory()->create(['reporter_id' => $reporter->id, 'reportable_id' => $reporter->id]);
 
         $this->apply($target, 'warn', $session, ['reason' => '  '])->assertUnprocessable();
@@ -44,7 +44,7 @@ class UserModerationTest extends AdminAuthTestCase
         $this->assertDatabaseCount('moderation_actions', 1);
         $this->assertDatabaseHas('moderation_actions', ['id' => $action, 'report_id' => $related->id, 'admin_id' => $actor->id]);
         $this->assertDatabaseHas('audit_logs', ['actor_id' => $actor->id, 'target_id' => $target->id, 'action' => 'user.warning_issued']);
-        $this->assertSame('pending', $related->refresh()->status);
+        $this->assertSame('under_review', $related->refresh()->status);
         $this->assertSame(1, $target->notifications()->where('type', 'user.warning_issued')->count());
         $history = $this->adminRequest('GET', 'users/'.$target->id.'/moderation-history?action_type=warning&per_page=1', $session)
             ->assertOk()->assertJsonPath('data.items.0.id', $action)->assertJsonPath('data.items.0.report_id', $related->id)
