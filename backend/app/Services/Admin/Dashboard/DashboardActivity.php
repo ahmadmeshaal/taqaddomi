@@ -50,6 +50,10 @@ class DashboardActivity
             ['urgent_reports', 'reports.view', 'urgent', 'moderation', fn () => DB::table('reports')
                 ->where('priority', 'urgent')->whereIn('status', ['pending', 'under_review'])->count()],
             ['pending_reports', 'reports.view', 'normal', 'moderation', fn () => DB::table('reports')->where('status', 'pending')->count()],
+            ['unassigned_reports', 'reports.view', 'normal', 'moderation', fn () => DB::table('reports')
+                ->whereNull('assigned_to_admin_id')->whereIn('status', ['pending', 'under_review'])->count()],
+            ['escalated_reports', 'reports.view', 'urgent', 'moderation', fn () => DB::table('reports')
+                ->whereNotNull('escalated_at')->whereIn('status', ['pending', 'under_review'])->count()],
             ['pending_appeals', 'appeals.view', 'normal', 'moderation', fn () => DB::table('account_appeals')->where('status', 'pending')->count()],
             ['pending_creator_applications', 'creators.view', 'normal', 'creators', fn () => DB::table('creator_applications')->where('status', 'pending')->count()],
             ['pending_product_reviews', 'marketplace.products.review', 'normal', 'marketplace', fn () => DB::table('product_versions')
