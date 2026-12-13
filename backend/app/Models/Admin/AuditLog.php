@@ -11,17 +11,9 @@ class AuditLog extends Model
 
     public $timestamps = false;
 
-    protected $fillable = [
-        'actor_id',
-        'action',
-        'target_type',
-        'target_id',
-        'before_data',
-        'after_data',
-        'reason',
-        'request_id',
-        'occurred_at',
-    ];
+    protected $guarded = ['*'];
+
+    protected $hidden = ['before_data', 'after_data'];
 
     protected function casts(): array
     {

@@ -12,7 +12,6 @@ class SystemSetting extends Model
     protected $fillable = [
         'key',
         'value',
-        'updated_by',
     ];
 
     protected function casts(): array
