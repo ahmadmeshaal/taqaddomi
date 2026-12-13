@@ -1,28 +1,31 @@
 import { useState } from "react";
-import api from "./lib/api";
+import { Button } from "@/components/ui/button";
+import { getCsrfToken } from "@/features/admin/api/authApi";
 
 function App() {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState("Not connected");
 
   async function testConnection() {
     try {
-      const response = await api.get("/api/v1/health");
-      setMessage(response.data.message);
+      setMessage("Connecting...");
+
+      await getCsrfToken();
+
+      setMessage("Connected successfully");
     } catch (error) {
       console.error(error);
+
       setMessage("Connection failed");
     }
   }
 
   return (
-    <div>
-      <h1>Taqaddomi</h1>
-
-      <button onClick={testConnection}>
-        Test API Connection
-      </button>
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4">
+      <h1 className="text-3xl font-bold">Taqaddomi Admin</h1>
 
       <p>{message}</p>
+
+      <Button onClick={testConnection}>Test API Connection</Button>
     </div>
   );
 }
