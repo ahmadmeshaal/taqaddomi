@@ -6,7 +6,9 @@ use App\Models\Account\User;
 use App\Models\Media\MediaAsset;
 use App\Models\Messaging\Conversation;
 use App\Models\Moderation\ModerationAction;
+use App\Models\Tracking\Entry;
 use App\Services\Admin\ModerationContentAccess;
+use App\Services\Tracking\JourneyEntryAccess;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -88,9 +90,32 @@ class PersonalExportScope
             ->where('storage_disk', 'local')->where('processing_status', 'ready')->get();
     }
 
-    public function permitsManifest(User $user, array $messageIds, array $mediaIds): bool
+    public function trackingEntries(User $user): Collection
     {
-        return (! $messageIds || array_diff($messageIds, $this->authoredMessages($user)->pluck('id')->all()) === [])
+        if (! app(AccountAccess::class)->permits($user)) {
+            return collect();
+        }
+        $restrictions = app(ModerationContentAccess::class);
+        $access = app(JourneyEntryAccess::class);
+
+        return $user->trackers()->with(['entries' => fn ($query) => $query
+            ->whereNotIn('entries.id', $access->restrictedEntries())->with('attachments')])->get()
+            ->reject(fn ($tracker) => $restrictions->restricted($tracker))
+            ->flatMap(fn ($tracker) => $tracker->entries)->map(fn (Entry $entry) => $entry->only([
+                'id', 'tracker_id', 'title', 'content', 'activity_date', 'original_local_date',
+                'activity_timezone', 'duration_minutes', 'visibility', 'streak_eligible', 'created_at', 'updated_at',
+            ]) + ['links' => $entry->attachments->pluck('external_url')->filter()->values()->all()]);
+    }
+
+    public function entryManifest(Collection $entries): array
+    {
+        return $entries->mapWithKeys(fn ($entry) => [$entry['id'] => hash('sha256', json_encode($entry, JSON_THROW_ON_ERROR))])->all();
+    }
+
+    public function permitsManifest(User $user, array $messageIds, array $mediaIds, ?array $entries = null): bool
+    {
+        return (! $entries || array_diff_assoc($entries, $this->entryManifest($this->trackingEntries($user))) === [])
+            && (! $messageIds || array_diff($messageIds, $this->authoredMessages($user)->pluck('id')->all()) === [])
             && (! $mediaIds || array_diff($mediaIds, $this->media($user)->pluck('id')->all()) === []);
     }
 }

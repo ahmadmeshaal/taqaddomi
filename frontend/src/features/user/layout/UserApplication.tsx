@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
 import { JourneyDetails, MyJourneys } from '../trackers/JourneyPages'
+import { DashboardEntry } from '../trackers/JourneyEntryPanels'
 import { userApi, userMutation } from '../auth/user-api'
 import { VerificationBanner } from '../auth/UserRecovery'
 import { ProfilePage } from '../profile/ProfilePage'
@@ -333,6 +334,8 @@ export function UserApplication({
               <OnboardingPage />
             ) : current === 'my-trackers' ? (
               pathname.split('/')[3] ? <JourneyDetails key={pathname} id={pathname.split('/')[3]} /> : <MyJourneys />
+            ) : current === 'add-entry' ? (
+              <DashboardEntry ar={ar} />
             ) : current === 'dashboard' ? (
               <Dashboard name={user.full_name} ar={ar} />
             ) : (
@@ -488,11 +491,11 @@ function Dashboard({ name, ar }: { name: string; ar: boolean }) {
               </h3>
               <p>
                 {ar
-                  ? 'ستظهر المتتبعات والنشاط هنا عند توفر الميزة.'
-                  : 'Your progress entries will appear here when entry logging is available.'}
+                  ? 'سجّل تقدمك في رحلة نشطة.'
+                  : 'Record progress in an active Journey.'}
               </p>
-              <Link className="btn-tactile-green" to="/app/my-trackers">
-                {ar ? 'متتبعاتي' : 'My Trackers'}
+              <Link className="btn-tactile-green" to="/app/add-entry">
+                {ar ? 'إضافة تقدم' : 'Add Entry'}
               </Link>
             </div>
           </div>

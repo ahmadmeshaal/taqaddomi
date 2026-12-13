@@ -54,25 +54,30 @@ class PersonalExportController extends Controller
             $user = User::lockForUpdate()->findOrFail($request->user('web')->id);
             abort_unless(app(UserSessions::class)->check($request), 401);
             $proof->verify($request, $user);
-            $export = DataExport::where('user_id', $user->id)->whereKey($id)->firstOrFail();
+            abort_unless(app(AccountAccess::class)->permits($user, $request->user('web')->auth_version), 403);
+            $export = DataExport::where('user_id', $user->id)->whereKey($id)->lockForUpdate()->firstOrFail();
             abort_unless($export->status === 'completed' && $export->expires_at?->isFuture(), 410);
             $asset = $export->fileMedia;
             abort_unless($asset && $asset->uploaded_by === $user->id && $asset->storage_disk === 'local'
                 && str_starts_with($asset->storage_path, 'exports/'.$user->id.'/') && ! str_contains($asset->storage_path, '..')
                 && Storage::disk('local')->exists($asset->storage_path), 404);
 
+            $manifest = json_decode($export->selection, true);
+            abort_unless(is_array($manifest) && isset($manifest['categories']), 403);
+            if ((in_array('tracking', $manifest['categories'], true) && ! isset($manifest['entries']))
+                || ! app(PersonalExportScope::class)->permitsManifest($user, $manifest['message_ids'] ?? [], $manifest['media_ids'] ?? [], $manifest['entries'] ?? null)) {
+                $export->forceFill(['status' => 'expired', 'expires_at' => now()])->save();
+
+                return [null, $export];
+            }
+            DB::table('security_events')->insert(['user_id' => $user->id, 'event_type' => 'personal_export_downloaded', 'occurred_at' => now()]);
+
             return [$asset, $export];
         });
-        $manifest = json_decode($export->selection, true);
-        abort_unless(is_array($manifest) && isset($manifest['categories']), 403);
-        $user = $request->user('web')->fresh();
-        abort_unless($user && app(AccountAccess::class)->permits($user, $request->user('web')->auth_version), 403);
-        if (! app(PersonalExportScope::class)->permitsManifest($user, $manifest['message_ids'] ?? [], $manifest['media_ids'] ?? [])) {
-            $export->forceFill(['status' => 'expired', 'expires_at' => now()])->save();
+        if ($asset === null) {
             app(PersonalExportFiles::class)->remove($export);
             abort(410);
         }
-        DB::table('security_events')->insert(['user_id' => $user->id, 'event_type' => 'personal_export_downloaded', 'occurred_at' => now()]);
 
         return Storage::disk('local')->download($asset->storage_path, 'taqaddomi-personal-data.zip', ['Cache-Control' => 'no-store, private', 'X-Content-Type-Options' => 'nosniff']);
     }

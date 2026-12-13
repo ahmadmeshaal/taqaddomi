@@ -86,7 +86,7 @@ class ReportAccess
             $table = match ($report->reportable_type) {
                 'tracker' => 'trackers', 'entry' => 'entries', 'post' => 'posts', 'comment' => 'comments'
             };
-            if (! DB::table($table)->where('id', $report->reportable_id)->when($table === 'comments', fn ($q) => $q->whereNull('deleted_at'))->exists()) {
+            if (! DB::table($table)->where('id', $report->reportable_id)->when(in_array($table, ['comments', 'entries'], true), fn ($q) => $q->whereNull('deleted_at'))->exists()) {
                 return [];
             }
             $existing = app(ModerationContentAccess::class)->actions($report->reportable_type, $report->reportable_id)

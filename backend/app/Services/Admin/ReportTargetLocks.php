@@ -19,7 +19,7 @@ class ReportTargetLocks
             return User::query()->lockForUpdate()->findOrFail($id);
         }
         if (in_array($type, ['entry', 'tracker'], true)) {
-            $entry = $type === 'entry' ? Entry::findOrFail($id) : null;
+            $entry = $type === 'entry' ? Entry::withTrashed()->findOrFail($id) : null;
             $trackerId = $entry?->tracker_id ?? $id;
             $owner = Tracker::whereKey($trackerId)->value('user_id');
             User::query()->lockForUpdate()->findOrFail($owner);
@@ -28,7 +28,7 @@ class ReportTargetLocks
             if (! $entry) {
                 return $tracker;
             }
-            $locked = Entry::query()->lockForUpdate()->findOrFail($id);
+            $locked = Entry::withTrashed()->lockForUpdate()->findOrFail($id);
             abort_unless($locked->tracker_id === $tracker->id, 409);
 
             return $locked;

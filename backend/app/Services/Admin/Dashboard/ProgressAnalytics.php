@@ -12,8 +12,8 @@ class ProgressAnalytics
     public function overview(AnalyticsPeriod $period): array
     {
         return $this->trackerCounts() + [
-            'total_entries' => DB::table('entries')->count(),
-            'entries_in_period' => AnalyticsQuery::inPeriod(DB::table('entries'), 'created_at', $period)->count(),
+            'total_entries' => DB::table('entries')->whereNull('entries.deleted_at')->count(),
+            'entries_in_period' => AnalyticsQuery::inPeriod(DB::table('entries')->whereNull('entries.deleted_at'), 'created_at', $period)->count(),
             'wapm' => $this->wapm($period),
         ];
     }
@@ -43,7 +43,7 @@ class ProgressAnalytics
                 'average_entries_per_progress_maker' => $summary['makers'] === 0 ? null : round($summary['total_entries'] / $summary['makers'], 2),
             ],
             'wapm' => $wapm,
-            'entries_comparison' => AnalyticsQuery::compare(DB::table('entries'), 'created_at', $period),
+            'entries_comparison' => AnalyticsQuery::compare(DB::table('entries')->whereNull('entries.deleted_at'), 'created_at', $period),
             'entries_series' => AnalyticsQuery::series($entries, 'entries.created_at', $period, $metrics),
             'wapm_series' => AnalyticsQuery::series($entries, 'entries.created_at', $period,
                 ['progress_makers' => 'COUNT(DISTINCT trackers.user_id)'], 'week'),
@@ -104,7 +104,7 @@ class ProgressAnalytics
 
     private function entries(): Builder
     {
-        return DB::table('entries')->join('trackers', 'trackers.id', '=', 'entries.tracker_id');
+        return DB::table('entries')->whereNull('entries.deleted_at')->join('trackers', 'trackers.id', '=', 'entries.tracker_id');
     }
 
     private function wapm(AnalyticsPeriod $period): array
