@@ -89,10 +89,11 @@ class ModerationContentAccess
         Gate::forUser($actor)->authorize('reports.view');
         Gate::forUser($actor)->authorize('reports.review');
         $query = Report::query()->where('reportable_type', $type)->where('reportable_id', $resource->id)
-            ->whereIn('status', ['pending', 'under_review'])->whereNull('resolved_at')
-            ->where(fn ($q) => $q->whereNull('reviewed_by')->orWhere('reviewed_by', $actor->id));
+            ->where('status', 'under_review')->whereNull('resolved_at')
+            ->where('assigned_to_admin_id', $actor->id);
         $report = ($lock ? $query->lockForUpdate() : $query)->find($request->integer('report_id'));
         abort_unless($report, 404);
+        app(ReportAccess::class)->reviewer($actor, $report);
 
         return $report;
     }

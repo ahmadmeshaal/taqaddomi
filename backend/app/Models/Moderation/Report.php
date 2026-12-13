@@ -28,6 +28,8 @@ class Report extends Model
             'evidence' => 'array',
             'reviewed_at' => 'datetime',
             'resolved_at' => 'datetime',
+            'assigned_at' => 'datetime',
+            'escalated_at' => 'datetime',
         ];
     }
 
@@ -39,6 +41,11 @@ class Report extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(Admin::class, 'reviewed_by');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'assigned_to_admin_id');
     }
 
     public function reportable(): MorphTo
