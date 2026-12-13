@@ -72,7 +72,7 @@ For every implementation prompt:
 
 ### Full regression schedule
 
-Run complete SQLite and isolated MariaDB regression suites at **Prompts 21, 24, 27, 29, and 31**.
+Run targeted verification for Prompts 24–26, integration verification at Prompt 27, Postman validation at Prompt 28, essential coverage gaps at Prompt 29, OpenAPI contract validation at Prompt 30, and complete SQLite and isolated MariaDB regression at Prompt 31. Prompt 21 remains the latest completed full-regression checkpoint.
 
 For other prompts, use targeted testing unless the changes justify broader regression verification.
 
