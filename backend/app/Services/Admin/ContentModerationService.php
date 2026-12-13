@@ -5,6 +5,7 @@ namespace App\Services\Admin;
 use App\Models\Account\User;
 use App\Models\Admin\AuditLog;
 use App\Models\Moderation\ModerationAction;
+use App\Models\Social\Comment;
 use App\Models\Tracking\Entry;
 use App\Models\Tracking\Tracker;
 use App\Notifications\AccountModerationNotification;
@@ -17,6 +18,7 @@ class ContentModerationService
 {
     public function apply(Request $request, string $type, int $id, string $operation): array
     {
+        abort_unless(in_array($type, ['tracker', 'entry', 'post', 'comment'], true) && in_array($operation, ['restrict', 'restore'], true), 404);
         $data = $request->validate(['reason' => ['required', 'string', 'min:10', 'max:1000'],
             'report_id' => ['sometimes', 'integer', 'min:1'],
             'moderation_action_id' => [$operation === 'restore' ? 'required' : 'prohibited', 'integer', 'min:1']]);
@@ -28,14 +30,19 @@ class ContentModerationService
         return DB::transaction(function () use ($request, $type, $id, $operation, $data, $key) {
             $sessions = app(AdminSessionService::class);
             $actor = $sessions->lockCurrentActor($request);
-            Gate::forUser($actor)->authorize($type === 'entry' ? 'entries.moderate' : 'trackers.moderate');
-            $entry = $type === 'entry' ? Entry::findOrFail($id) : null;
-            $trackerId = $entry?->tracker_id ?? $id;
-            $ownerId = Tracker::whereKey($trackerId)->value('user_id');
-            $owner = User::query()->lockForUpdate()->findOrFail($ownerId);
-            $tracker = Tracker::query()->lockForUpdate()->findOrFail($trackerId);
-            $target = $entry ? Entry::query()->lockForUpdate()->findOrFail($id) : $tracker;
-            abort_if($entry && $target->tracker_id !== $tracker->id, 409);
+            Gate::forUser($actor)->authorize(app(ModerationContentAccess::class)->permissionPrefix($type).'.moderate');
+            if (in_array($type, ['post', 'comment'], true)) {
+                [$target, $owner] = app(SocialContentLocks::class)->lock($type, $id);
+                abort_if($target instanceof Comment && $target->trashed(), 409);
+            } else {
+                $entry = $type === 'entry' ? Entry::findOrFail($id) : null;
+                $trackerId = $entry?->tracker_id ?? $id;
+                $ownerId = Tracker::whereKey($trackerId)->value('user_id');
+                $owner = User::query()->lockForUpdate()->findOrFail($ownerId);
+                $tracker = Tracker::query()->lockForUpdate()->findOrFail($trackerId);
+                $target = $entry ? Entry::query()->lockForUpdate()->findOrFail($id) : $tracker;
+                abort_if($entry && $target->tracker_id !== $tracker->id, 409);
+            }
             $access = app(ModerationContentAccess::class);
             Gate::forUser($actor)->authorize('moderate', [$target, $request]);
             $report = $access->report($request, $target, true);
@@ -83,9 +90,13 @@ class ContentModerationService
                     'before_data' => ['restricted' => $before],
                     'after_data' => ['moderation_action_id' => $action->id, 'restricted' => $access->restricted($target),
                         'report_id' => $report?->id], 'request_id' => Str::uuid()->toString(), 'occurred_at' => now()]);
-                $owner->notify(new AccountModerationNotification($event, $action->id, null));
+                $owner?->notify(new AccountModerationNotification($event, $action->id, null, $type, $id, $data['reason']));
             }
             $response = ['moderation_action_id' => $action->id, 'restricted' => $access->restricted($target)];
+            if (in_array($type, ['post', 'comment'], true)) {
+                $response += ['directly_restricted' => $access->directlyRestricted($target),
+                    'distribution_eligible' => $access->publicContent($target)];
+            }
             if ($key !== null) {
                 DB::table('content_moderation_requests')->insert($scope + ['request_hash' => $signature, 'response' => json_encode($response, JSON_THROW_ON_ERROR)]);
             }
