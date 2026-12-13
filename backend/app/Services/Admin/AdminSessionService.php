@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\DB;
 class AdminSessionService
 {
     public const IDLE_MINUTES = 30;
+
     public const REAUTH_SECONDS = 300;
 
     public static function metadata(Store $session, int $adminId): array
@@ -37,13 +38,19 @@ class AdminSessionService
     public function list(Request $request, int $perPage, int $page): array
     {
         $this->initializeLegacyMetadata($request);
-        $sessions = $this->active($request->user('admin'))->orderByDesc('last_activity')->orderBy('session_ref')
+
+        return $this->listFor($request->user('admin'), $perPage, $page, $request->session()->getId());
+    }
+
+    public function listFor(Admin $admin, int $perPage, int $page, ?string $currentId = null): array
+    {
+        $sessions = $this->active($admin)->orderByDesc('last_activity')->orderBy('session_ref')
             ->paginate($perPage, ['id', 'session_ref', 'ip_address', 'user_agent', 'authenticated_at', 'last_activity', 'expires_at'], 'page', $page);
 
         return [
             'items' => $sessions->getCollection()->map(fn (object $session) => [
                 'session_ref' => $session->session_ref,
-                'is_current' => $session->id === $request->session()->getId(),
+                'is_current' => $currentId !== null && $session->id === $currentId,
                 'device' => $this->device($session->user_agent ?? ''),
                 'ip_address' => $session->ip_address,
                 'authenticated_at' => Carbon::parse($session->authenticated_at, 'UTC')->toIso8601String(),
@@ -55,6 +62,39 @@ class AdminSessionService
                 'total' => $sessions->total(), 'last_page' => $sessions->lastPage(),
             ],
         ];
+    }
+
+    public function revokeFor(Request $request, Admin $target, string $reference): void
+    {
+        DB::transaction(function () use ($request, $target, $reference) {
+            $actor = $this->lockCurrentActor($request);
+            $locked = Admin::query()->lockForUpdate()->findOrFail($target->id);
+            abort_unless($actor->isSuperAdmin() && $locked->isAdmin(), 403);
+            $session = $this->active($locked)->where('session_ref', $reference)->lockForUpdate()->first(['id']);
+            abort_unless($session, 404);
+            $this->consumeReauthentication($request);
+            $this->active($locked)->where('id', $session->id)->update(self::revokedValues());
+            AdminSecurityEvents::mutation($request, $actor, 'admin_session_revoked', 'admin.session_revoked', $locked, [
+                'revoked_sessions_count' => 1,
+            ]);
+        });
+    }
+
+    public function revokeAllFor(Request $request, Admin $target): int
+    {
+        return DB::transaction(function () use ($request, $target) {
+            $actor = $this->lockCurrentActor($request);
+            $locked = Admin::query()->lockForUpdate()->findOrFail($target->id);
+            abort_unless($actor->isSuperAdmin() && $locked->isAdmin(), 403);
+            $this->consumeReauthentication($request);
+            $count = $this->active($locked, includeLegacy: true)->count();
+            app(AdminAccountSecurity::class)->invalidateLocked($locked);
+            AdminSecurityEvents::mutation($request, $actor, 'admin_sessions_invalidated', 'admin.all_sessions_revoked', $locked, [
+                'revoked_sessions_count' => $count,
+            ]);
+
+            return $count;
+        });
     }
 
     public function reauthenticatedAt(Request $request): ?int
@@ -138,7 +178,7 @@ class AdminSessionService
     public function lockCurrentActor(Request $request): Admin
     {
         $actor = Admin::query()->lockForUpdate()->find($request->user('admin')->id);
-        if (! $actor || ! $actor->isActive() || ! AdminAuthorizationService::supportsRole($actor->role)
+        if (! $actor || ! $actor->isActive() || $actor->recovery_required || ! AdminAuthorizationService::supportsRole($actor->role)
             || $actor->auth_version !== $request->session()->get('admin_auth_version')) {
             abort(401);
         }
