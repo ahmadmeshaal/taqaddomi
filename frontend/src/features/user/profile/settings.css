@@ -1,0 +1,181 @@
+.user-app-root .profile-avatar-large img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.user-app-root .profile-about {
+  font-size: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.user-app-root .profile-identity :is(h2, p),
+.user-app-root .profile-page-heading h1 {
+  overflow-wrap: anywhere;
+}
+.user-app-root .interest-chip {
+  display: inline-block;
+  padding: 6px 10px;
+  margin: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-soft);
+  font-size: 12px;
+}
+.user-app-root .settings-stack {
+  display: grid;
+  gap: 16px;
+}
+.user-app-root .settings-stack h1 {
+  font-size: 25px;
+  font-weight: 900;
+}
+.user-app-root .settings-stack h2 {
+  font-size: 18px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.user-app-root .settings-stack form {
+  display: grid;
+  gap: 14px;
+}
+.user-app-root .settings-stack label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.user-app-root
+  .settings-stack
+  :is(input:not([type='checkbox']), select, textarea) {
+  padding: 10px 12px;
+  background: var(--color-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text);
+  width: 100%;
+  font: inherit;
+}
+.user-app-root .settings-stack button {
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.user-app-root .settings-stack :is(p, li) {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.user-app-root .settings-stack a {
+  color: var(--color-green-text);
+  text-decoration: underline;
+}
+.user-app-root .settings-stack .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.user-app-root .settings-stack .checkbox-row input {
+  accent-color: var(--color-green-dark);
+}
+.user-app-root .profile-feedback {
+  padding: 12px;
+  margin-block: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.user-app-root .profile-editor-dialog a {
+  color: var(--color-green-text);
+  text-decoration: underline;
+  font-size: 11px;
+}
+
+/* New U03 controls keep reference geometry while correcting known contrast defects. */
+.user-app-root :is(.profile-content, .settings-stack) .btn-tactile-green {
+  color: var(--user-on-primary);
+}
+.user-app-root :is(.profile-content, .settings-stack) :is(.btn-tactile-white, .editor-close, .cover-change-button, .avatar-change-button, input:not([type='checkbox']), textarea, select) {
+  border-color: var(--user-control-border);
+}
+.user-app-root :is(.profile-content, .settings-stack) button:disabled {
+  cursor: not-allowed;
+}
+.user-auth-root.reference-login .account-recovery-card .user-tactile-primary {
+  color: var(--user-on-primary);
+}
+.user-auth-root.reference-login .account-recovery-card .tactile-button-white {
+  border-color: var(--user-control-border);
+}
+.user-auth-root.reference-login .account-recovery-card input {
+  box-shadow: inset 0 0 0 1px var(--user-control-border);
+}
+.user-app-root .public-profile-root {
+  width: 100%;
+}
+.user-app-root.public-profile-root {
+  width: min(100%, 1080px);
+  background: transparent;
+}
+.user-app-root .settings-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.user-app-root .export-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+  border-top: 1px solid var(--color-border);
+}
+.dark
+  .user-app-root
+  :is(.profile-hero, .profile-stat, .profile-panel, .profile-editor-dialog) {
+  background: var(--user-surface);
+  color: var(--user-text);
+  border-color: var(--user-border);
+}
+.dark .user-app-root :is(.stat-icon, .progress-summary) {
+  background: var(--user-accent-surface);
+  color: var(--user-accent-text);
+}
+.dark .user-app-root :is(.cover-change-button, .avatar-change-button) {
+  background: var(--user-elevated);
+  color: var(--user-text);
+  border-color: var(--user-control-border);
+}
+.dark .user-app-root .profile-avatar-large {
+  border-color: var(--user-surface);
+  color: var(--user-on-primary);
+}
+.dark .user-app-root .profile-cover:not([style]) {
+  background: linear-gradient(130deg, #365529, #26371f 48%, #3c3520);
+}
+.dark .user-app-root [role='alert'] {
+  color: var(--user-error);
+}
+[dir='rtl'] .user-app-root .profile-stat {
+  text-align: right;
+}
+[dir='rtl'] .user-app-root .cover-change-button {
+  right: auto;
+  left: 14px;
+}
+.user-app-root .profile-editor-dialog::backdrop {
+  background: #0009;
+  backdrop-filter: none;
+}
+.dark .user-app-root .editor-close {
+  background: var(--user-elevated);
+  color: var(--user-text);
+  border-color: var(--user-control-border);
+}
+@media (max-width: 560px) {
+  .user-app-root .profile-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

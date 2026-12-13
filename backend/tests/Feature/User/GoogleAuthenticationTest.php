@@ -11,6 +11,8 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\GoogleProvider;
 use Tests\Concerns\UserBrowser;
@@ -224,5 +226,50 @@ class GoogleAuthenticationTest extends TestCase
         DB::transaction(fn () => app(AccountAccess::class)->invalidateLocked(User::lockForUpdate()->findOrFail($user->id)));
         $this->finishOAuth($jar, $state)->assertRedirect('https://app.example.test/google/error');
         $this->assertSame(0, $user->identities()->count());
+    }
+
+    public function test_google_only_sensitive_proof_is_subject_bound_and_single_use(): void
+    {
+        Queue::fake();
+        $this->google();
+        $user = User::factory()->create(['password' => null]);
+        DB::table('user_identities')->insert(['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'google-subject-1']);
+        $jar = [];
+        $state = $this->begin($jar);
+        $this->finishOAuth($jar, $state)->assertRedirect('https://app.example.test/app');
+        $state = $this->begin($jar, ['intent' => 'prove']);
+        $this->finishOAuth($jar, $state)->assertRedirect('https://app.example.test/app/settings?identity=confirmed');
+        $this->browser($jar, 'POST', '/api/v1/user/me/exports', ['selection' => ['account']])->assertAccepted();
+        $this->browser($jar, 'POST', '/api/v1/user/me/exports', ['selection' => ['account']])->assertUnprocessable();
+    }
+
+    public function test_google_only_recovery_requires_explicit_confirmation_and_does_not_log_in(): void
+    {
+        Notification::fake();
+        $this->google();
+        $user = User::factory()->create(['password' => null, 'account_status' => 'deactivated', 'deactivated_at' => now()]);
+        DB::table('user_identities')->insert(['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'google-subject-1']);
+        $jar = [];
+        $state = $this->begin($jar, ['intent' => 'recover']);
+        $this->finishOAuth($jar, $state)->assertRedirect('https://app.example.test/account/recover');
+        $this->assertSame('deactivated', $user->refresh()->account_status);
+        $this->browser($jar, 'POST', '/api/v1/user/lifecycle/restore', ['confirmation' => 'REACTIVATE', 'reviewed_visibility' => true])->assertOk();
+        $this->browser($jar, 'GET', '/api/v1/user/auth/me')->assertUnauthorized();
+        $this->assertSame('active', $user->refresh()->account_status);
+    }
+
+    public function test_sensitive_google_proof_expires_after_five_minutes(): void
+    {
+        Queue::fake();
+        $this->google();
+        $user = User::factory()->create(['password' => null]);
+        DB::table('user_identities')->insert(['user_id' => $user->id, 'provider' => 'google', 'provider_user_id' => 'google-subject-1']);
+        $jar = [];
+        $state = $this->begin($jar);
+        $this->finishOAuth($jar, $state)->assertRedirect('https://app.example.test/app');
+        $state = $this->begin($jar, ['intent' => 'prove']);
+        $this->finishOAuth($jar, $state)->assertRedirect('https://app.example.test/app/settings?identity=confirmed');
+        $this->travel(5)->minutes();
+        $this->browser($jar, 'POST', '/api/v1/user/me/exports', ['selection' => ['account']])->assertUnprocessable();
     }
 }

@@ -18,6 +18,7 @@ class UserSetting extends Model
         'timezone',
         'messaging_privacy',
         'notification_preferences',
+        'onboarding_state',
     ];
 
     protected function casts(): array

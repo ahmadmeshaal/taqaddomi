@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\Account\DataExport;
+use App\Services\Account\PersonalExportFiles;
 use App\Services\Admin\UserModerationService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -26,3 +28,14 @@ Artisan::command('admin:prune-invitations', function () {
 Schedule::command('admin:prune-invitations')->daily()->withoutOverlapping();
 
 Schedule::command('users:remind-verification')->everyMinute()->withoutOverlapping();
+
+Artisan::command('users:prune-personal-exports', function () {
+    $exports = DataExport::whereNotNull('expires_at')->where('expires_at', '<=', now())
+        ->where(fn ($query) => $query->whereNotNull('file_media_id')->orWhere('status', '!=', 'expired'))->limit(100)->get();
+    foreach ($exports as $export) {
+        $export->forceFill(['status' => 'expired'])->save();
+        app(PersonalExportFiles::class)->remove($export);
+    }
+    $this->info('Pruned '.$exports->count().' expired personal exports.');
+})->purpose('Remove expired private personal export archives; never delete user accounts');
+Schedule::command('users:prune-personal-exports')->hourly()->withoutOverlapping();

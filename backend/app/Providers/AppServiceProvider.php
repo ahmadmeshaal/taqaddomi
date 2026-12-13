@@ -48,6 +48,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->afterResolving(RateLimiter::class, function (RateLimiter $limiter): void {
             $limiter->for('user-auth-read', fn (Request $request) => Limit::perMinute(60)->by((string) $request->ip()));
+            $limiter->for('user-profile-write', fn (Request $request) => Limit::perMinute(10)->by((string) ($request->user('web')?->id ?? $request->ip())));
             $limiter->for('user-email-actions', function (Request $request) {
                 $email = $request->input('email');
                 $identity = $request->user('web')?->id ?? (is_string($email) ? strtolower(trim($email)) : 'invalid');
