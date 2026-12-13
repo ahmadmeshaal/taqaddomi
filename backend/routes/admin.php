@@ -5,11 +5,15 @@ use App\Http\Controllers\Admin\AdminEnrollmentController;
 use App\Http\Controllers\Admin\Administrators\AdministratorController;
 use App\Http\Controllers\Admin\Administrators\AdministratorSessionController;
 use App\Http\Controllers\Admin\AdminSessionController;
+use App\Http\Controllers\Admin\AiManagementController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CommerceController;
 use App\Http\Controllers\Admin\CreatorManagementController;
 use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\MarketplaceController;
+use App\Http\Controllers\Admin\NotificationManagementController;
 use App\Http\Controllers\Admin\ReportManagementController;
+use App\Http\Controllers\Admin\SecurityMonitoringController;
 use App\Http\Controllers\Admin\SocialManagementController;
 use App\Http\Controllers\Admin\TaxonomyController;
 use App\Http\Controllers\Admin\TrackingManagementController;
@@ -19,6 +23,82 @@ use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('audit-logs')->name('audit-logs.')->middleware(['admin.auth', 'admin.permission:audit_logs.view', 'throttle:admin-api'])->group(function () {
+    Route::get('/', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'audit_list')->block(10, 10)->name('index');
+    Route::get('/statistics', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'audit_statistics')->block(10, 10)->name('statistics');
+    Route::get('/{auditLog}', [SecurityMonitoringController::class, 'read'])->whereNumber('auditLog')->defaults('operation', 'audit_detail')->block(10, 10)->name('show');
+});
+
+Route::prefix('security-events')->name('security-events.')->middleware(['admin.auth', 'admin.permission:security_events.view', 'throttle:admin-api'])->group(function () {
+    Route::get('/', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'event_list')->block(10, 10)->name('index');
+    Route::get('/statistics', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'event_statistics')->block(10, 10)->name('statistics');
+    Route::get('/{event}', [SecurityMonitoringController::class, 'read'])->whereNumber('event')->defaults('operation', 'event_detail')->block(10, 10)->name('show');
+});
+
+Route::prefix('security')->name('security.')->middleware(['admin.auth', 'throttle:admin-api'])->group(function () {
+    Route::get('/overview', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'overview')
+        ->middleware('admin.permission:audit_logs.view,security_events.view')->block(10, 10)->name('overview');
+    Route::get('/settings', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'settings')
+        ->middleware('admin.permission:security.settings.manage')->block(10, 10)->name('settings');
+});
+
+Route::prefix('notifications')->name('notifications.')->middleware(['admin.auth', 'admin.permission:notifications.view', 'throttle:admin-api'])->group(function () {
+    Route::get('/', [NotificationManagementController::class, 'read'])->defaults('operation', 'notifications')->block(10, 10)->name('index');
+    Route::get('/statistics', [NotificationManagementController::class, 'read'])->defaults('operation', 'notification_statistics')->block(10, 10)->name('statistics');
+    Route::get('/broadcasts', [NotificationManagementController::class, 'read'])->defaults('operation', 'broadcasts')->block(10, 10)->name('broadcasts.index');
+    Route::get('/broadcasts/{broadcast}', [NotificationManagementController::class, 'read'])->whereNumber('broadcast')->defaults('operation', 'broadcast')->block(10, 10)->name('broadcasts.show');
+    Route::post('/broadcasts/preview', [NotificationManagementController::class, 'preview'])->middleware('admin.permission:notifications.broadcast')->block(10, 10)->name('broadcasts.preview');
+    Route::post('/broadcasts', [NotificationManagementController::class, 'create'])->middleware(['admin.permission:notifications.broadcast', 'admin.reauth'])->block(10, 10)->name('broadcasts.create');
+    Route::post('/broadcasts/{broadcast}/cancel', [NotificationManagementController::class, 'cancel'])->whereNumber('broadcast')
+        ->middleware(['admin.permission:notifications.manage', 'admin.reauth'])->block(10, 10)->name('broadcasts.cancel');
+    Route::get('/{notification}', [NotificationManagementController::class, 'read'])->whereUuid('notification')->defaults('operation', 'notification')->block(10, 10)->name('show');
+});
+
+Route::prefix('reminders')->name('reminders.')->middleware(['admin.auth', 'admin.permission:notifications.view', 'throttle:admin-api'])->group(function () {
+    Route::get('/', [NotificationManagementController::class, 'read'])->defaults('operation', 'reminders')->block(10, 10)->name('index');
+    Route::get('/statistics', [NotificationManagementController::class, 'read'])->defaults('operation', 'reminder_statistics')->block(10, 10)->name('statistics');
+});
+
+Route::prefix('ai')->name('ai.')->middleware(['admin.auth', 'throttle:admin-ai'])->group(function () {
+    foreach (['overview' => 'overview', 'statistics' => 'statistics', 'usage' => 'usage', 'usage/{id}' => 'show',
+        'features' => 'features', 'features/{feature}' => 'feature', 'settings' => 'settings', 'providers' => 'providers', 'errors' => 'errors', 'users/{id}/usage' => 'user'] as $path => $operation) {
+        $permission = match ($operation) {
+            'settings' => 'ai.settings.manage', 'usage', 'show', 'user' => 'ai.usage.view', default => 'ai.analytics.view'
+        };
+        $route = Route::get('/'.$path, [AiManagementController::class, 'read'])->whereNumber('id')->defaults('operation', $operation)
+            ->middleware('admin.permission:'.$permission)->block(10, 10)->name($operation);
+        if ($operation === 'user') {
+            $route->middleware('admin.permission:users.view');
+        }
+    }
+    foreach (['settings', 'features/{feature}'] as $path) {
+        Route::patch('/'.$path, [AiManagementController::class, 'mutate'])->middleware(['admin.permission:ai.settings.manage', 'admin.reauth', 'throttle:admin-ai-mutations'])
+            ->block(10, 10)->name($path === 'settings' ? 'settings.update' : 'feature.update');
+    }
+});
+
+foreach (['plans' => 'plan', 'subscriptions' => 'subscription'] as $prefix => $kind) {
+    Route::prefix($prefix)->name($prefix.'.')->middleware(['admin.auth', 'admin.permission:'.$prefix.'.view', 'throttle:admin-commerce'])->group(function () use ($kind, $prefix) {
+        foreach (['' => 'index', 'statistics' => 'statistics', '{id}' => 'show'] as $path => $operation) {
+            Route::get('/'.$path, [CommerceController::class, 'read'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', $operation)->block(10, 10)->name($operation);
+        }
+        if ($kind === 'subscription') {
+            Route::get('/{id}/history', [CommerceController::class, 'read'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', 'history')->block(10, 10)->name('history');
+        }
+        Route::middleware(['admin.permission:'.$prefix.'.manage', 'throttle:admin-commerce-mutations', 'admin.reauth'])->group(function () use ($kind) {
+            Route::post('/', [CommerceController::class, 'mutate'])->defaults('kind', $kind)->defaults('operation', 'create')->block(10, 10)->name('create');
+            if ($kind === 'plan') {
+                Route::patch('/{id}', [CommerceController::class, 'mutate'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', 'update')->block(10, 10)->name('update');
+            }
+            foreach ($kind === 'plan' ? ['activate', 'deactivate'] : ['cancel', 'extend'] as $operation) {
+                Route::post('/{id}/'.$operation, [CommerceController::class, 'mutate'])->whereNumber('id')->defaults('kind', $kind)->defaults('operation', $operation)->block(10, 10)->name($operation);
+            }
+        });
+    });
+}
+Route::get('/users/{id}/subscription', [CommerceController::class, 'read'])->whereNumber('id')->defaults('kind', 'subscription')->defaults('operation', 'user')
+    ->middleware(['admin.auth', 'admin.permission:users.view', 'admin.permission:subscriptions.view', 'throttle:admin-commerce'])->block(10, 10)->name('users.subscription');
 
 foreach (['books' => 'book', 'marketplace/products' => 'product', 'marketplace/versions' => 'product_version', 'marketplace/purchases' => 'purchase'] as $prefix => $kind) {
     Route::prefix($prefix)->name(str_replace('/', '.', $prefix).'.')->middleware(['admin.auth', 'throttle:admin-marketplace'])->group(function () use ($kind) {
