@@ -2,6 +2,11 @@
 
 return [
 
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'allowed_models' => array_filter(explode(',', (string) env('GEMINI_ALLOWED_MODELS', ''))),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services
