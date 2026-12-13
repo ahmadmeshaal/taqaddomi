@@ -1,0 +1,23 @@
+#!/usr/bin/env node
+const fs = require('node:fs')
+const { execFileSync } = require('node:child_process')
+
+// Check metadata only. Never edit source notices, licenses or human attribution.
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' })
+const message = fs.readFileSync(process.argv[2], 'utf8')
+const trailers = execFileSync('git', ['interpret-trailers', '--parse'], {
+  input: message,
+  encoding: 'utf8',
+})
+const aiIdentity = value =>
+  /<(?:noreply@anthropic\.com|noreply@openai\.com|[^<>]*\b(?:claude|copilot|codex)(?:\[bot\])?@users\.noreply\.github\.com)>/i.test(value) ||
+  /^(?:Claude(?:\s+(?:Code|Fable|Opus|Sonnet|Haiku)(?:\s+[\d.]+)?)?|Codex|ChatGPT|GitHub Copilot|Copilot|Gemini|Cursor)\s*</i.test(value.trim())
+const identities = [git('var', 'GIT_AUTHOR_IDENT'), git('var', 'GIT_COMMITTER_IDENT')]
+for (const line of trailers.split(/\r?\n/)) {
+  const match = line.match(/^Co-authored-by:\s*(.*)$/i)
+  if (match) identities.push(match[1])
+}
+if (identities.some(aiIdentity)) {
+  console.error('AI author/committer/co-author attribution is disabled for this repository. Preserve the correct human identity and remove only the AI metadata.')
+  process.exit(1)
+}
