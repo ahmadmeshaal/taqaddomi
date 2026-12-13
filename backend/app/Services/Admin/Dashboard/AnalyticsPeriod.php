@@ -2,7 +2,9 @@
 
 namespace App\Services\Admin\Dashboard;
 
+use App\Models\Admin\SystemSetting;
 use Carbon\CarbonImmutable;
+use DateTimeZone;
 use Illuminate\Validation\ValidationException;
 
 final class AnalyticsPeriod
@@ -22,6 +24,13 @@ final class AnalyticsPeriod
         public readonly CarbonImmutable $previousStart,
         public readonly CarbonImmutable $previousEnd,
     ) {}
+
+    public static function platformTimezone(): string
+    {
+        $timezone = SystemSetting::query()->where('key', 'dashboard.timezone')->first()?->value;
+
+        return is_string($timezone) && in_array($timezone, DateTimeZone::listIdentifiers(), true) ? $timezone : 'Asia/Amman';
+    }
 
     public static function resolve(array $filters, CarbonImmutable $now): self
     {

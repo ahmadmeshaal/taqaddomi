@@ -47,6 +47,8 @@ Indexes are `(account_status, account_visibility)`, `(account_visibility)`, and 
 
 Application values for status are `active`, `suspended`, `banned`, `deactivated`, and `pending_deletion`. Visibility values are `private` and `public`. The registration and privacy workflows will enforce minimum age 13, a 2–80 character name, a 3–24 character lowercase ASCII username using letters, digits, periods, or underscores, and private visibility for minors aged 13–17 and unverified users. Public resources must omit birth dates and authentication fields. Set and check the verification purpose with the token hash and expiry. Controlled deletion and Creator eligibility belong to later application work.
 
+Prompt 13 adds `users.auth_version` as a non-null unsigned integer with default 1. Suspension and ban increment this regular-user generation while revoking the target's regular sessions, Sanctum tokens, and remembered authentication. Protected regular-user routes can compare their web session generation through `user.access`. Administrative credential generations remain in `admins`.
+
 ## A02 · admins
 
 Administrative accounts, authenticated by a separate provider.
@@ -244,3 +246,7 @@ Used `migrate:status`, `db:show --json`, `db:table <table> --json`, and schema m
 A disposable MariaDB schema verified a clean install, an upgrade with legacy usernames and sessions, orphan and username conflict rejection, registry rollback and repeatability, unique and foreign-key constraints, nullable guest and pending sessions, cascades, event history, settings and account defaults, protected TOTP serialization, and Laravel broker token hashing. Rolling back the 11 new migrations on that schema restored the 13-entry baseline and kept the normalized usernames. The schema was removed after testing. `php artisan test` passed all five existing tests and 14 assertions.
 
 HTTP regression in the disposable schema returned health 200, admin CSRF 200, unauthenticated `auth/me` 401, password login 200 with pending authentication, TOTP verification 200, and authenticated `auth/me` 200. A generated fixture was used for admin authentication. Verification with the owner's existing Super Admin remains with the owner. Runtime checks used PHP 8.5.11 and MariaDB 10.4.32. The MySQL production runtime and PHP 8.4 runtime were outside this verification.
+
+## Prompt 14 additive administrator lifecycle schema
+
+`2026_12_05_140000_create_admin_invitations.php` adds `admins.recovery_required` (false by default) and `admin_invitations`. Invitations contain ordinary administrator and issuer FKs, purpose, SHA-256 token hash, auth-version and recipient-email snapshots, expiry, consumption and revocation times. Unique token-hash and target-state indexes support lookup and account-locked reissue. Existing administrator passwords, roles, activation flags and confirmed TOTP records are preserved. See [administrator management](../admin/03-administrators-management.md).

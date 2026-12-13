@@ -14,6 +14,8 @@ class DashboardActivity
             ['tracker_created', 'trackers.view_moderation', 'trackers', 'created_at', ['visibility' => 'shared']],
             ['report_submitted', 'reports.view', 'reports', 'created_at'],
             ['report_resolved', 'reports.view', 'reports', 'resolved_at', ['status' => 'resolved']],
+            ['user_moderation_action_created', 'moderation.actions.view', 'moderation_actions', 'created_at', ['target_type' => 'user']],
+            ['user_moderation_action_revoked', 'moderation.actions.view', 'moderation_actions', 'revoked_at', ['target_type' => 'user']],
             ['creator_application_submitted', 'creators.view', 'creator_applications', 'created_at'],
             ['creator_application_reviewed', 'creators.view', 'creator_applications', 'reviewed_at'],
             ['product_submitted_for_review', 'marketplace.products.view', 'product_versions', 'submitted_at'],
@@ -48,6 +50,10 @@ class DashboardActivity
             ['urgent_reports', 'reports.view', 'urgent', 'moderation', fn () => DB::table('reports')
                 ->where('priority', 'urgent')->whereIn('status', ['pending', 'under_review'])->count()],
             ['pending_reports', 'reports.view', 'normal', 'moderation', fn () => DB::table('reports')->where('status', 'pending')->count()],
+            ['unassigned_reports', 'reports.view', 'normal', 'moderation', fn () => DB::table('reports')
+                ->whereNull('assigned_to_admin_id')->whereIn('status', ['pending', 'under_review'])->count()],
+            ['escalated_reports', 'reports.view', 'urgent', 'moderation', fn () => DB::table('reports')
+                ->whereNotNull('escalated_at')->whereIn('status', ['pending', 'under_review'])->count()],
             ['pending_appeals', 'appeals.view', 'normal', 'moderation', fn () => DB::table('account_appeals')->where('status', 'pending')->count()],
             ['pending_creator_applications', 'creators.view', 'normal', 'creators', fn () => DB::table('creator_applications')->where('status', 'pending')->count()],
             ['pending_product_reviews', 'marketplace.products.review', 'normal', 'marketplace', fn () => DB::table('product_versions')
