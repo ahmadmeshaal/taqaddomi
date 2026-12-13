@@ -4,6 +4,7 @@ namespace App\Services\Admin;
 
 use App\Models\Admin\Admin;
 use App\Models\Admin\AuditLog;
+use App\Models\Security\SecurityEvent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -33,5 +34,13 @@ class AdminSecurityEvents
             'after_data' => $details,
             'occurred_at' => now(),
         ]);
+        if ($actor->id !== $target->id) {
+            SecurityEvent::create([
+                'admin_id' => $target->id,
+                'event_type' => $event,
+                'metadata' => ['actor_admin_id' => $actor->id],
+                'occurred_at' => now(),
+            ]);
+        }
     }
 }

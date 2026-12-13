@@ -4,14 +4,29 @@ namespace App\Providers;
 
 use App\Models\Account\User;
 use App\Models\Admin\Admin;
+use App\Models\Commerce\Plan;
 use App\Models\Commerce\Product;
 use App\Models\Commerce\ProductVersion;
+use App\Models\Commerce\Purchase;
+use App\Models\Commerce\Subscription;
+use App\Models\Creator\Book;
+use App\Models\Creator\CreatorApplication;
 use App\Models\Creator\CreatorProfile;
 use App\Models\Messaging\Message;
+use App\Models\Moderation\AccountAppeal;
+use App\Models\Moderation\Report;
 use App\Models\Social\Comment;
 use App\Models\Social\Post;
 use App\Models\Tracking\Entry;
 use App\Models\Tracking\Tracker;
+use App\Policies\Admin\AccountAppealPolicy;
+use App\Policies\Admin\AdminAccountPolicy;
+use App\Policies\Admin\CommercePolicy;
+use App\Policies\Admin\CreatorManagementPolicy;
+use App\Policies\Admin\MarketplacePolicy;
+use App\Policies\Admin\ReportPolicy;
+use App\Policies\Admin\SocialModerationPolicy;
+use App\Policies\Admin\TrackingModerationPolicy;
 use App\Policies\Admin\UserManagementPolicy;
 use App\Services\Admin\AdminAuthorizationService;
 use App\Session\AdminDatabaseSessionHandler;
@@ -37,6 +52,28 @@ class AppServiceProvider extends ServiceProvider
             $limiter->for('admin-dashboard', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
             $limiter->for('admin-user-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             $limiter->for('admin-session-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-management', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-taxonomy', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-tracking', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-reports', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-appeals', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-creators', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-marketplace', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-commerce', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-ai', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            $limiter->for('admin-ai-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-commerce-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-marketplace-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-creator-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-appeal-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-report-workflows', fn (Request $request) => Limit::perMinute(20)->by($key($request)));
+            $limiter->for('admin-report-evidence', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-content-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-taxonomy-mutations', fn (Request $request) => Limit::perMinute(20)->by($key($request)));
+            $limiter->for('admin-management-mutations', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            $limiter->for('admin-enrollment', fn (Request $request) => Limit::perMinute(20)->by((string) $request->ip()));
+            $limiter->for('admin-enrollment-confirm', fn (Request $request) => Limit::perMinutes(15, 5)
+                ->by((string) ($request->session()->get('admin_enrollment.invitation_id') ?? $request->ip())));
         });
     }
 
@@ -46,6 +83,20 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(User::class, UserManagementPolicy::class);
+        Gate::policy(Post::class, SocialModerationPolicy::class);
+        Gate::policy(Comment::class, SocialModerationPolicy::class);
+        Gate::policy(Tracker::class, TrackingModerationPolicy::class);
+        Gate::policy(Entry::class, TrackingModerationPolicy::class);
+        Gate::policy(Admin::class, AdminAccountPolicy::class);
+        Gate::policy(Report::class, ReportPolicy::class);
+        Gate::policy(AccountAppeal::class, AccountAppealPolicy::class);
+        Gate::policy(CreatorApplication::class, CreatorManagementPolicy::class);
+        Gate::policy(CreatorProfile::class, CreatorManagementPolicy::class);
+        Gate::policy(Plan::class, CommercePolicy::class);
+        Gate::policy(Subscription::class, CommercePolicy::class);
+        foreach ([Book::class, Product::class, ProductVersion::class, Purchase::class] as $marketplaceModel) {
+            Gate::policy($marketplaceModel, MarketplacePolicy::class);
+        }
         Event::listen(Login::class, function (Login $event): void {
             if ($event->guard === 'web' && $event->user instanceof User && request()->hasSession()) {
                 request()->session()->put('user_auth_version', $event->user->auth_version ?? 1);
@@ -74,6 +125,7 @@ class AppServiceProvider extends ServiceProvider
             'creator_profile' => CreatorProfile::class,
             'product' => Product::class,
             'product_version' => ProductVersion::class,
+            'book' => Book::class,
             'admin' => Admin::class,
         ]);
     }
