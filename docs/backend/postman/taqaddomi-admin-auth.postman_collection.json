@@ -11190,6 +11190,365 @@
           ]
         }
       ]
+    },
+    {
+      "name": "Notification Broadcasts and Reminder Monitoring",
+      "item": [
+        {
+          "name": "List notification metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Notification statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications/statistics",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Inspect notification metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications/{{notification_id}}",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "List broadcasts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Broadcast status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts/{{broadcast_id}}",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Preview adult audience",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts/preview",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"audience\": \"adult_users\",\n  \"title\": \"Service notice\",\n  \"body\": \"A scheduled service notice for members.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Create confirmed broadcast",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "broadcast-example-001"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"audience\": \"adult_users\",\n  \"title\": \"Service notice\",\n  \"body\": \"A scheduled service notice for members.\",\n  \"confirm\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cancel pending broadcast",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/notifications/broadcasts/{{broadcast_id}}/cancel",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "List reminder metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/reminders",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        },
+        {
+          "name": "Reminder statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/reminders/statistics",
+            "description": "Super Admin only. Mutations require fresh single-use reauthentication and CSRF."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit Logs and Security Monitoring",
+      "item": [
+        {
+          "name": "List audit metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/audit-logs?period=last_30_days",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Audit statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/audit-logs/statistics?period=last_30_days",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Inspect audit metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/audit-logs/{{audit_log_id}}",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "List security events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security-events?period=last_30_days",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Security event statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security-events/statistics?period=last_30_days",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Inspect security event",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security-events/{{security_event_id}}",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Security overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security/overview",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Read fixed security settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security/settings",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Reject security settings mutation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/security/settings",
+            "description": "No editable security settings are approved; expected HTTP 405.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"admin_totp_required\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 405', function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "auth": {
