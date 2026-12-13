@@ -14,6 +14,7 @@ import { UserApplication } from '../layout/UserApplication'
 import { AccountSecurity, GoogleComplete, GoogleError } from './GoogleAndSessions'
 import '../user-theme.css'
 import { PublicProfilePage } from '../profile/ProfilePage'
+import { PublicJourney } from '../trackers/JourneyPages'
 import { AccountRecovery } from '../profile/AccountRecovery'
 
 type User = { id: number; full_name: string; username: string; email: string; email_verified: boolean }
@@ -39,7 +40,7 @@ const ar: typeof en = {
 }
 export function UserAuth() {
   const { pathname } = useLocation()
-  const publicRecovery = pathname.startsWith('/users/') || ['/forgot-password', '/reset-password', '/verify-email', '/google/complete', '/google/error', '/account/recover'].includes(pathname)
+  const publicRecovery = pathname.startsWith('/users/') || pathname.startsWith('/trackers/') || ['/forgot-password', '/reset-password', '/verify-email', '/google/complete', '/google/error', '/account/recover'].includes(pathname)
   const { language } = usePreferences(), m = language === 'ar' ? ar : en
   const [user, setUser] = useState<User | null>(null), [loading, setLoading] = useState(true), [unavailable, setUnavailable] = useState(false)
   const [revision, setRevision] = useState(0)
@@ -67,6 +68,7 @@ export function UserAuth() {
     <main className={register ? 'auth-page-signup flex flex-col items-center justify-center w-full' : 'auth-page-login flex-1 flex flex-col items-center justify-center w-full px-4 sm:px-6 py-8 sm:py-10'}>{loading ? <p role="status">{m.busy}</p> : unavailable && !publicRecovery ? <div role="alert"><p>{m.unavailable}</p><button onClick={() => { setLoading(true); setUnavailable(false); setRevision(v => v + 1) }}>{m.retry}</button></div> : <Routes>
       <Route path="forgot-password" element={<RecoveryPage mode="forgot" />} />
       <Route path="users/:username" element={<PublicProfilePage />} />
+      <Route path="trackers/:id" element={<PublicJourney />} />
       <Route path="account/recover" element={user ? <Navigate to="/app/settings" replace /> : <AccountRecovery />} />
       <Route path="reset-password" element={<RecoveryPage mode="reset" resetComplete={email => { if (user?.email.toLowerCase() === email.toLowerCase()) setUser(null); setUnavailable(false) }} />} />
       <Route path="verify-email" element={<RecoveryPage mode="verify" />} />

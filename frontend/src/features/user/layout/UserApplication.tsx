@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
+import { JourneyDetails, MyJourneys } from '../trackers/JourneyPages'
 import { userApi, userMutation } from '../auth/user-api'
 import { VerificationBanner } from '../auth/UserRecovery'
 import { ProfilePage } from '../profile/ProfilePage'
@@ -330,6 +331,8 @@ export function UserApplication({
               <AccountSettings signedOut={signedOut} />
             ) : current === 'onboarding' ? (
               <OnboardingPage />
+            ) : current === 'my-trackers' ? (
+              pathname.split('/')[3] ? <JourneyDetails key={pathname} id={pathname.split('/')[3]} /> : <MyJourneys />
             ) : current === 'dashboard' ? (
               <Dashboard name={user.full_name} ar={ar} />
             ) : (
@@ -486,7 +489,7 @@ function Dashboard({ name, ar }: { name: string; ar: boolean }) {
               <p>
                 {ar
                   ? 'ستظهر المتتبعات والنشاط هنا عند توفر الميزة.'
-                  : 'Your trackers and activity will appear here when tracking is available.'}
+                  : 'Your progress entries will appear here when entry logging is available.'}
               </p>
               <Link className="btn-tactile-green" to="/app/my-trackers">
                 {ar ? 'متتبعاتي' : 'My Trackers'}

@@ -1,0 +1,41 @@
+@import './reference.css';
+
+.journey-ui .tracker-filters { flex-wrap: wrap; }
+.journey-ui .filter-tabs { background: var(--user-elevated); border-color: var(--user-border); }
+.journey-ui .filter-tab { color: var(--user-text); }
+.journey-ui .filter-tab span { color: inherit; opacity: 1; }
+.journey-ui .journey-filter-options { color: var(--user-text); }
+.journey-ui .journey-filter-options[open] { flex-basis: 100%; }
+.journey-ui .journey-filter-options summary { color: var(--user-accent-text); cursor: pointer; font-weight: 700; padding: 10px 0; }
+.journey-ui .journey-filters { display: flex; flex-wrap: wrap; gap: 12px; }
+.journey-ui .journey-filters > label { flex: 1 1 120px; }
+.journey-ui .journey-fields { display: grid; gap: 15px; }
+.journey-ui label { color: var(--user-text); font-weight: 700; }
+.journey-ui input:not([type='checkbox']), .journey-ui select, .journey-ui textarea {
+  display: block; width: 100%; min-height: 42px; margin-block-start: 5px; padding: 8px 12px;
+  background: var(--user-elevated); color: var(--user-text); border: 1px solid var(--user-control-border); border-radius: 12px;
+}
+.journey-ui :where(button, a, input, select, textarea):focus-visible { outline: 2px solid var(--user-accent-text); outline-offset: 3px; }
+.journey-ui .journey-tag { display: inline-flex; margin: 4px 12px 4px 0; gap: 6px; align-items: center; }
+.journey-ui .journey-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block-start: 16px; }
+.journey-ui .journey-pager button { padding: 8px 14px; }
+.journey-ui .tracker-card-cover, .journey-ui .details-hero-cover { background: var(--user-accent-surface); color: var(--user-accent-text); }
+.journey-ui .details-panel, .journey-ui .details-hero, .journey-ui .tracker-dialog, .journey-ui .tracker-form-card,
+.journey-ui .stat-card, .journey-ui .tracker-card, .journey-ui .detail-stat { background: var(--user-surface); color: var(--user-text); border-color: var(--user-border); }
+.journey-ui .tracker-dialog { max-height: 90dvh; overscroll-behavior: contain; }
+.journey-ui .tracker-dialog::backdrop { background: #0009; backdrop-filter: none; }
+.journey-ui .dialog-close { background: var(--user-elevated); color: var(--user-text); }
+.journey-ui .tracker-card h2 { overflow-wrap: anywhere; }
+.journey-ui .tracker-card-content > p, .journey-ui .details-hero-content > p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.journey-ui .tracker-card-footer { flex-wrap: wrap; gap: 8px; background: var(--user-elevated); border-color: var(--user-border); color: var(--user-muted); }
+.journey-ui :is(.tracker-card-category,.details-category,.details-status,.empty-icon,.filter-tab.is-active) { background: var(--user-accent-surface); color: var(--user-accent-text); border-color: var(--user-control-border); }
+.journey-ui .information-grid > div { background: var(--user-elevated); padding: 12px; border-radius: 12px; }
+.journey-ui .information-grid dd { margin: 0; font-weight: 800; }
+.journey-ui .details-edit-button { left: auto; right: auto; inset-inline-end: 24px; }
+.user-app-root .journey-ui .btn-tactile-green { color: var(--user-on-primary) !important; }
+.journey-ui :is(.tracker-card-cover,.details-hero-cover,.detail-stat) .icon { background: var(--user-elevated); color: var(--user-accent-text); border-color: var(--user-border); }
+.journey-ui[role='alert'], .journey-ui [role='alert'] { color: var(--user-error); }
+@media (max-width: 640px) {
+  .journey-ui .filter-tabs { flex-wrap: wrap; }
+  .journey-ui .details-edit-button { position: static; margin-block-start: 12px; }
+}
