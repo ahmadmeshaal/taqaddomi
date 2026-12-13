@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\RateLimiter;
 
 class AuthenticationThrottle
 {
-    public static function limit(string $key): ?JsonResponse
+    public static function limit(string $key, int $maxAttempts = 5, int $decayMinutes = 15): ?JsonResponse
     {
-        if (! RateLimiter::tooManyAttempts($key, 5)) {
+        if (! RateLimiter::tooManyAttempts($key, $maxAttempts)) {
             return null;
         }
 
