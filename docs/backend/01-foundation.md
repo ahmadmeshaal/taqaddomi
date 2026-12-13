@@ -93,7 +93,7 @@ The inventory comes from the configured schema's migration ledger and read-only 
 | `users` | Base users + remove role | Yes | Yes | Matches. Add avatar and cover foreign keys after media exists if required by that schema. |
 | `admins` | Create admins + Super Admin constraint | Yes | Yes | Matches, including the unique virtual column. |
 | `sessions` | Restore sessions | Yes | Yes | Matches the Laravel session columns. Evaluate additional session metadata in Prompt 02. |
-| `admin_sessions` | Create admin sessions | Yes | Yes | Matches. The stock session handler stores authentication timestamps in the payload. The nullable metadata columns are currently unused. |
+| `admin_sessions` | Create admin sessions | Yes | Yes | Prompt 11 persists verified authentication timestamps and generation metadata through the administrative database session handler. |
 | `admin_two_factor` | Create admin two factors | Yes | Yes | Matches. The physical name is singular. |
 | `security_events` | Create security events | Yes | Yes | Matches. |
 | `audit_logs` | Create audit logs | Yes | Yes | Matches. |

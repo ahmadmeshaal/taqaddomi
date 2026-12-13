@@ -17,13 +17,14 @@ class CreatorApplication extends Model
 
     protected $fillable = ['expertise', 'experience', 'evidence'];
 
-    protected $hidden = ['evidence'];
+    protected $hidden = ['evidence', 'experience', 'rejection_reason'];
 
     protected function casts(): array
     {
         return [
             'evidence' => 'array',
             'reviewed_at' => 'datetime',
+            'assigned_at' => 'datetime',
         ];
     }
 
@@ -35,6 +36,11 @@ class CreatorApplication extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(Admin::class, 'reviewed_by');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'assigned_to_admin_id');
     }
 
     public function scopePending(Builder $query): Builder

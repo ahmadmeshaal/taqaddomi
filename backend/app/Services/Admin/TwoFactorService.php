@@ -10,6 +10,8 @@ use PragmaRX\Google2FA\Google2FA;
 
 class TwoFactorService
 {
+    public function __construct(private AdminAccountSecurity $accountSecurity) {}
+
     public function verify(int $adminId, string $code): bool
     {
         $result = $this->verifyWithResult($adminId, $code);
@@ -30,7 +32,7 @@ class TwoFactorService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$admin || !$admin->isActive() || ($authVersion !== null && $admin->auth_version !== $authVersion)) {
+            if (! $admin || ! $admin->isActive() || $admin->recovery_required || ($authVersion !== null && $admin->auth_version !== $authVersion)) {
                 return ['verified' => false, 'method' => 'failed'];
             }
 
@@ -38,7 +40,7 @@ class TwoFactorService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$twoFactor || !$twoFactor->isConfirmed()) {
+            if (! $twoFactor || ! $twoFactor->isConfirmed()) {
                 return ['verified' => false, 'method' => 'failed'];
             }
 
@@ -68,9 +70,8 @@ class TwoFactorService
     private function verifyTotp(
         AdminTwoFactor $twoFactor,
         string $code
-    ): bool
-    {
-        $google2fa = new Google2FA();
+    ): bool {
+        $google2fa = new Google2FA;
 
         $timeStep = $google2fa->verifyKeyNewer(
             $twoFactor->encrypted_secret,
@@ -93,8 +94,7 @@ class TwoFactorService
     private function verifyRecoveryCode(
         AdminTwoFactor $twoFactor,
         string $code
-    ): bool
-    {
+    ): bool {
         $hashes = $twoFactor->recovery_code_hashes;
 
         foreach ($hashes as $index => $hash) {
@@ -122,9 +122,7 @@ class TwoFactorService
      */
     public function generateEnrollmentData(): array
     {
-        $google2fa = new Google2FA();
-
-        $secret = $google2fa->generateSecretKey(32);
+        $secret = $this->generateSecret();
 
         $recoveryCodes = [];
         $recoveryHashes = [];
@@ -143,12 +141,17 @@ class TwoFactorService
         ];
     }
 
+    public function generateSecret(): string
+    {
+        return (new Google2FA)->generateSecretKey(32);
+    }
+
     /**
      * Verify a TOTP code against a secret without saving (for enrollment confirmation).
      */
     public function verifyTotpForEnrollment(string $secret, string $code): int|false
     {
-        $google2fa = new Google2FA();
+        $google2fa = new Google2FA;
 
         return $google2fa->verifyKeyNewer($secret, $code, 0, 1);
     }
@@ -168,18 +171,17 @@ class TwoFactorService
                 ->first();
 
             if (
-                !$lockedAdmin ||
-                !$lockedAdmin->isActive() ||
+                ! $lockedAdmin ||
+                ! $lockedAdmin->isActive() ||
                 $lockedAdmin->twoFactor()->exists()
             ) {
                 throw new \RuntimeException('Unable to complete enrollment.');
             }
 
             // Increment auth_version to invalidate existing sessions
-            $lockedAdmin->auth_version = $lockedAdmin->auth_version + 1;
-            $lockedAdmin->save();
+            $this->accountSecurity->invalidateLocked($lockedAdmin);
 
-            $twoFactor = new AdminTwoFactor();
+            $twoFactor = new AdminTwoFactor;
 
             $twoFactor->admin_id = $lockedAdmin->id;
             $twoFactor->encrypted_secret = $secret;
@@ -205,7 +207,7 @@ class TwoFactorService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$admin || !$admin->isActive() || ($authVersion !== null && $admin->auth_version !== $authVersion)) {
+            if (! $admin || ! $admin->isActive() || ($authVersion !== null && $admin->auth_version !== $authVersion)) {
                 throw new \RuntimeException('Administrator not found or inactive.');
             }
 
@@ -213,7 +215,7 @@ class TwoFactorService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$twoFactor || !$twoFactor->isConfirmed()) {
+            if (! $twoFactor || ! $twoFactor->isConfirmed()) {
                 throw new \RuntimeException('Two-factor authentication not confirmed.');
             }
 
@@ -231,8 +233,7 @@ class TwoFactorService
             $twoFactor->save();
 
             // Increment auth_version to invalidate existing sessions
-            $admin->auth_version = $admin->auth_version + 1;
-            $admin->save();
+            $this->accountSecurity->invalidateLocked($admin);
 
             return [
                 'recovery_codes' => $recoveryCodes,
@@ -256,21 +257,20 @@ class TwoFactorService
                 ->lockForUpdate()
                 ->first();
 
-            if (!$admin || !$admin->isActive()) {
+            if (! $admin || ! $admin->isActive()) {
                 throw new \RuntimeException('Administrator not found or inactive.');
             }
 
             // Increment auth_version to invalidate all existing sessions
-            $admin->auth_version = $admin->auth_version + 1;
             $admin->password = $newPassword;
-            $admin->save();
+            $this->accountSecurity->invalidateLocked($admin);
 
             $twoFactor = AdminTwoFactor::where('admin_id', $adminId)
                 ->lockForUpdate()
                 ->first();
 
-            if (!$twoFactor) {
-                $twoFactor = new AdminTwoFactor();
+            if (! $twoFactor) {
+                $twoFactor = new AdminTwoFactor;
                 $twoFactor->admin_id = $adminId;
             }
 

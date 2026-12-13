@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Admin\Admin;
 use App\Models\Admin\AdminTwoFactor;
+use App\Services\Admin\AdminAccountSecurity;
 use App\Models\Security\SecurityEvent;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -175,10 +176,8 @@ class SetupAdminTwoFactor extends Command
                 $existingTwoFactor->delete();
             }
 
-            // Increment auth_version to invalidate existing sessions
-            $lockedAdmin->auth_version = $lockedAdmin->auth_version + 1;
             $lockedAdmin->password = $password;
-            $lockedAdmin->save();
+            app(AdminAccountSecurity::class)->invalidateLocked($lockedAdmin);
 
             $twoFactor = new AdminTwoFactor();
 
@@ -189,11 +188,6 @@ class SetupAdminTwoFactor extends Command
             $twoFactor->last_used_time_step = $timeStep;
 
             $twoFactor->save();
-
-            // Targeted session invalidation: only this admin's sessions
-            DB::table('admin_sessions')
-                ->where('user_id', $lockedAdmin->id)
-                ->delete();
 
             return true;
         });
