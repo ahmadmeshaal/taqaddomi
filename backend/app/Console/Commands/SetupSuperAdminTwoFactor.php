@@ -4,6 +4,8 @@ namespace App\Console\Commands;
 
 use App\Models\Admin\Admin;
 use App\Models\Admin\AdminTwoFactor;
+use App\Services\Admin\AdminAccountSecurity;
+use App\Models\Security\SecurityEvent;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -79,9 +81,10 @@ class SetupSuperAdminTwoFactor extends Command
         $secret = $google2fa->generateSecretKey(32);
 
         $this->info('Add a new account in Google Authenticator.');
-        $this->line('Account name: Taqaddomi Super Admin');
-        $this->line('Setup key: ' . $secret);
+        $this->line('Issuer: Taqaddomi Admin');
+        $this->line('Account: ' . $admin->email);
         $this->line('Key type: Time based');
+        $this->line('Setup key: ' . $secret);
 
         // Verify the first authenticator code
         $code = trim((string) $this->secret(
@@ -135,13 +138,19 @@ class SetupSuperAdminTwoFactor extends Command
                 !$lockedAdmin ||
                 !$lockedAdmin->isActive() ||
                 !$lockedAdmin->isSuperAdmin() ||
-                $lockedAdmin->twoFactor()->exists()
+                $lockedAdmin->twoFactor()->whereNotNull('confirmed_at')->exists()
             ) {
                 return false;
             }
 
+            // Handle any unconfirmed/partial 2FA record
+            $existingTwoFactor = $lockedAdmin->twoFactor()->first();
+            if ($existingTwoFactor && !$existingTwoFactor->isConfirmed()) {
+                $existingTwoFactor->delete();
+            }
+
             $lockedAdmin->password = $password;
-            $lockedAdmin->save();
+            app(AdminAccountSecurity::class)->invalidateLocked($lockedAdmin);
 
             $twoFactor = new AdminTwoFactor();
 
@@ -153,9 +162,6 @@ class SetupSuperAdminTwoFactor extends Command
 
             $twoFactor->save();
 
-            // Revoke existing administrative sessions
-            DB::table('admin_sessions')->delete();
-
             return true;
         });
 
@@ -164,6 +170,15 @@ class SetupSuperAdminTwoFactor extends Command
 
             return self::FAILURE;
         }
+
+        // Record security event
+        SecurityEvent::create([
+            'admin_id' => $admin->id,
+            'event_type' => 'admin_2fa_enabled',
+            'ip_address' => request()->ip() ?? 'cli',
+            'metadata' => ['method' => 'cli_enrollment'],
+            'occurred_at' => now(),
+        ]);
 
         $this->info('Password changed successfully.');
         $this->info('Two-factor authentication enabled.');

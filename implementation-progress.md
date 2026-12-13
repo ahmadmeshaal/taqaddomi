@@ -1,134 +1,346 @@
-# Implementation Progress - Taqaddomi Platform
+# Implementation Progress — Taqaddomi Platform
 
-## Feature 09: Admin Authentication REST APIs ✅ COMPLETE
+**Last Updated:** 2026-12-06
+**Current Branch:** `feature/25-audit-security-logs`
+**Base Branch:** `feature/24-notifications`
 
-**Branch**: `feature/09-admin-authentication`  
-**Status**: Implementation complete, tests created, documentation ready  
-**Date Completed**: 2026-12-05
+---
 
-### Summary
+## Summary
 
-Implemented complete Admin Authentication REST APIs per Prompt 09 specifications with six endpoints:
-1. **GET /api/v1/admin/csrf-token** - CSRF token retrieval
-2. **POST /api/v1/admin/auth/login** - Password verification → Pending state
-3. **POST /api/v1/admin/auth/2fa/verify** - TOTP/Recovery code verification → Authenticated state
-4. **GET /api/v1/admin/auth/me** - Current admin profile (requires full auth)
-5. **POST /api/v1/admin/auth/logout** - Session termination
-6. **POST /api/v1/admin/auth/reauth** - Reauthentication for sensitive operations
+This document tracks the implementation status of all prompts for the Taqaddomi platform backend.
 
-### Files Created/Modified
+Persistent development instructions are in [AGENTS.md](AGENTS.md); see the [development workflow](docs/development-workflow.md) for verification selection. Prompts 24–26 use targeted verification, 27 integration verification, 28 Postman validation, 29 essential coverage gaps, 30 OpenAPI validation, and 31 full SQLite/MariaDB regression. Mandatory security/database checks and task-specific requirements still apply.
+
+## Development workflow optimization — 2026-12-06
+
+Documentation-only follow-up to Prompt 18 commit `c2532ae3c66071df6402a3388c3a87b45f3e136d`. Added root `AGENTS.md` with persistent context-efficiency, implementation, security, test-selection, database-safety, documentation, Git, and reporting rules, preserving the local RTK instruction. Added the workflow guide and linked the progress records. Validation covers documentation content, relative links, changed-file scope, and whitespace. No application tests or full regression were run for this documentation-only task; the recorded Prompt 18 results and unresolved limitations remain unchanged. Prompt 19 has not been started.
+
+---
+
+## Prompt 01-08: Foundation & Core Features
+
+| Prompt | Title | Status | Branch | Notes |
+|--------|-------|--------|--------|-------|
+| 01 | Laravel 12 Project Setup | ✅ Complete | main | PHP 8.4, Laravel 12, MariaDB |
+| 02 | Database Schema (Core) | ✅ Complete | main | Users, roles, permissions, sessions |
+| 03 | User Authentication | ✅ Complete | main | Web guard, email verification, password reset |
+| 04 | Admin Models & Relationships | ✅ Complete | main | Admin, AdminTwoFactor, AdminSession models |
+| 05 | Admin Authentication REST APIs | ✅ Complete | main | Login, 2FA verify, me, logout, reauth |
+| 06 | Admin Session Management | ✅ Complete | main | Separate admin_sessions table, CSRF rotation |
+| 07 | Security Events & Rate Limiting | ✅ Complete | main | security_events table, configurable throttle |
+| 08 | Admin Middleware & Guards | ✅ Complete | main | EnsureAdminAuthenticated, auth_version check |
+
+---
+
+## Prompt 09: Admin Authentication REST APIs (Completed)
+
+**Branch:** `main` (merged)
+
+### Completed Features
+- ✅ POST `/api/v1/admin/auth/login` — Password validation, creates pending state
+- ✅ POST `/api/v1/admin/auth/2fa/verify` — TOTP + recovery code verification
+- ✅ GET `/api/v1/admin/auth/me` — Current admin + session info
+- ✅ POST `/api/v1/admin/auth/logout` — Session destruction, CSRF rotation
+- ✅ POST `/api/v1/admin/auth/reauth` — Reauthentication for sensitive actions
+- ✅ TOTP replay protection via `last_used_time_step`
+- ✅ Rate limiting: 5 attempts / 15 min per admin
+- ✅ Security events: login_success, 2fa_failed, reauth_success/failed
+
+### Tests (28 passing)
+- AdminLoginTest (7 tests)
+- AdminTwoFactorVerificationTest (13 tests)
+- AdminReauthenticationTest (5 tests)
+- AdminMeTest (3 tests)
+- AdminLogoutTest (2 tests)
+
+---
+
+## Prompt 10: Admin Two-Factor Enrollment & Recovery (CURRENT)
+
+**Branch:** `feature/10-admin-two-factor`
+
+### Completed Features
+
+#### Database Migration
+- ✅ `2026_12_05_090921_add_auth_version_to_admins_table.php`
+  - Added `auth_version` BIGINT UNSIGNED DEFAULT 1
+  - Enables targeted session invalidation on credential rotation
+
+#### Model Updates
+- ✅ `Admin.php` — Added `auth_version` to `$fillable` and `$casts`
+- ✅ `AdminTwoFactor.php` — Added `admin_id` to `$fillable`
+
+#### Service Layer
+- ✅ `TwoFactorService.php` — Complete rewrite with:
+  - `verifyWithResult()` — Returns enum: TOTP / RECOVERY_CODE / INVALID
+  - `generateEnrollmentData()` — Creates secret + 10 recovery codes
+  - `verifyTotpForEnrollment()` — Validates TOTP during enrollment
+  - `saveEnrollment()` — Transactional save with row locks
+  - `regenerateRecoveryCodes()` — API endpoint logic with reauth
+  - `resetTwoFactor()` — Emergency reset logic
+  - Generates TOTP secret (32 Base32 chars)
+  - Generates recovery codes (20 hex chars, 80 bits each)
+  - Individual bcrypt hashing of recovery codes
+  - Single-use consumption with array reindexing
 
 #### Controllers
-- `backend/app/Http/Controllers/Admin/AuthController.php` - All 5 auth endpoints
-- `backend/app/Http/Controllers/Admin/TwoFactorController.php` - 2FA verification
+- ✅ `AuthController.php`
+  - `login()` — Checks 2FA enrollment, returns `two_factor_required`
+  - `reauthenticate()` — Uses `verifyWithResult()`, tracks method
+- ✅ `TwoFactorController.php`
+  - `status()` — Returns 2FA status, recovery codes remaining, low indicator
+  - `regenerateRecoveryCodes()` — Requires recent reauth, rate limited (3/24hr)
 
 #### Middleware
-- `backend/app/Http/Middleware/Admin/ConfigureAdminSession.php` - Admin session config (testing-aware)
-- `backend/app/Http/Middleware/Admin/EnsureAdminAuthenticated.php` - Auth state validation
-
-#### Requests
-- `backend/app/Http/Requests/Admin/LoginRequest.php` - Login validation
-- `backend/app/Http/Requests/Admin/VerifyTwoFactorRequest.php` - 2FA validation
-- `backend/app/Http/Requests/Admin/ReauthenticateRequest.php` - Reauth validation
-
-#### Services
-- `backend/app/Services/Admin/TwoFactorService.php` - TOTP + recovery codes
-- `backend/app/Services/Admin/AuthenticationThrottle.php` - Rate limiting
-- `backend/app/Services/Admin/AuthenticationEvents.php` - Security logging
-
-#### Models
-- `backend/app/Models/Admin/Admin.php` - Admin model with hidden sensitive fields
-- `backend/app/Models/Admin/AdminTwoFactor.php` - 2FA config (fixed fillable)
+- ✅ `EnsureAdminAuthenticated.php`
+  - Validates `admin_auth_version` matches current `admin.auth_version`
+  - Rejects stale sessions after credential rotation
 
 #### Routes
-- `backend/routes/admin.php` - All 6 endpoints with proper middleware
+- ✅ `GET /api/v1/admin/auth/2fa/status`
+- ✅ `POST /api/v1/admin/auth/2fa/recovery-codes/regenerate`
 
-#### Migrations Fixed (SQLite CHECK constraint compatibility)
-- `2026_12_04_000021_create_entry_media_table.php`
-- `2026_12_04_000023_create_user_follows_table.php`
-- `2026_12_04_000026_create_post_media_table.php`
-- `2026_12_04_000030_create_blocks_table.php`
-- `2026_12_04_000035_create_ai_insights_table.php`
-- `2026_12_04_000037_create_plans_table.php`
-- `2026_12_04_000038_create_subscriptions_table.php`
-- `2026_12_04_000044_create_product_versions_table.php`
-- `2026_12_04_000045_create_purchases_table.php`
+#### Artisan Commands
+- ✅ `admin:setup-super-2fa` — Enhanced with:
+  - Security event logging (`admin_2fa_enabled`)
+  - Targeted session invalidation
+  - Unconfirmed record cleanup
+  - Password strength validation
+  - TOTP verification with replay protection
+  - Recovery code generation (10 codes)
+  - Preserves existing Super Admin enrollment
 
-#### Test Infrastructure
-- `backend/phpunit.xml` - SQLite in-memory database enabled
+- ✅ `admin:setup-2fa {email?}` — New command for ordinary admins:
+  - Validates admin role (not super_admin)
+  - Trusted operator confirmation
+  - Secure password prompt
+  - TOTP enrollment with verification
+  - Targeted invalidation
+  - Security event with metadata
 
-#### Tests Created (6 test files, 60+ test methods)
-- `backend/tests/Feature/Admin/Auth/AdminLoginTest.php` (12 tests)
-- `backend/tests/Feature/Admin/Auth/AdminTwoFactorLoginTest.php` (11 tests)
-- `backend/tests/Feature/Admin/Auth/AdminMeTest.php` (12 tests)
-- `backend/tests/Feature/Admin/Auth/AdminLogoutTest.php` (11 tests)
-- `backend/tests/Feature/Admin/Auth/AdminReauthenticationTest.php` (12 tests)
-- `backend/tests/Feature/Admin/Auth/AdminSessionIsolationTest.php` (13 tests)
+- ✅ `admin:reset-2fa {email?}` — New emergency recovery command:
+  - Ordinary admins only (Super Admin separate procedure)
+  - Explicit confirmation + reason required
+  - Full credential rotation (secret + password + recovery codes)
+  - TOTP verification of new secret
+  - Increments auth_version
+  - Security event + audit log
+  - Displays new recovery codes once
 
-#### Documentation
-- `docs/backend/auth/01-admin-authentication.md` - Complete API documentation
-- `docs/backend/postman/taqaddomi-admin-auth.postman_collection.json` - Postman collection
+#### Security Events
+- ✅ `admin_2fa_enabled` — Successful enrollment (CLI)
+- ✅ `admin_2fa_failed` — Invalid TOTP/recovery code
+- ✅ `admin_login_success` — Full authentication (method tracked)
+- ✅ `admin_recovery_code_used` — Code consumed (remaining count)
+- ✅ `admin_recovery_codes_regenerated` — API regeneration
+- ✅ `admin_2fa_reset` — Emergency reset (reason, sessions invalidated)
+- ✅ `admin_reauth_success` / `admin_reauth_failed`
 
-### Key Technical Decisions
+#### Audit Logs
+- ✅ `admin.2fa_enrolled` — CLI operator enrolls admin
+- ✅ `admin.2fa_reset` — CLI operator resets admin 2FA
+- ✅ `admin.recovery_codes_regenerated` — Admin regenerates own codes
 
-1. **Session Driver in Tests**: Modified `ConfigureAdminSession` middleware to use configured driver (array) in testing environment while maintaining database sessions in production. This allows test execution while noting that full session persistence tests are skipped with clear comments.
+#### Rate Limiting
+- ✅ `admin-login` — 5/15min (IP+email)
+- ✅ `admin-2fa` — 5/15min (admin_id)
+- ✅ `admin-reauth` — 5/15min (admin_id)
+- ✅ `admin-recovery-regeneration` — 3/24hr (admin_id)
+- ✅ `admin-routes` — 20/15min (IP)
 
-2. **SQLite CHECK Constraints**: Wrapped all `ALTER TABLE ADD CONSTRAINT CHECK` statements in `DB::getDriverName() !== 'sqlite'` guards to prevent migration failures in test environment.
+### Prompt 10.1 verification
 
-3. **Google2FA Method**: Fixed `getCurrentCode()` → `getCurrentOtp()` for PragmaRX/Google2FA compatibility.
+Administrative HTTP tests now carry the encrypted session cookie across requests and check its replacement on authentication and logout. Administrative sessions use `admin_sessions` in both testing and application environments. Duplicate or placeholder cases were consolidated into assertions against HTTP responses, database rows, and independent clients.
 
-4. **Mass Assignment**: Added `admin_id` to `AdminTwoFactor::$fillable` array.
+The test suite covers reauthentication, recovery-code reuse, TOTP replay, session isolation and expiration, credential reset, and `auth_version` invalidation. It also verifies that failed reauthentication does not consume the second factor and that the TOTP used for enrollment cannot be replayed.
 
-5. **Three Auth States**: Implemented Guest → Pending (5 min) → Authenticated (8hr absolute, 30min idle) with proper middleware enforcement.
+The dedicated MariaDB run verifies InnoDB lock timeouts with two independent connections, replay rejection after the first transaction commits, and credential-reset serialization. See the [authentication verification guide](docs/backend/auth/02-admin-two-factor.md#automated-tests) for the test setup.
 
-### Test Results
+| Regression run | Total | Passed | Failed | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|
+| SQLite | 100 | 93 | 0 | 7 | 726 |
+| MariaDB 10.4.32 | 100 | 100 | 0 | 0 | 1,011 |
 
-```bash
-# Run all admin auth tests
-cd backend && ./vendor/bin/phpunit --filter=Admin
+The SQLite skips are the InnoDB row-lock test, five demo-data tests that require a dedicated migrated MariaDB schema, and one MariaDB domain-relationship test.
 
-# Expected: All tests pass (skipped tests marked with clear reason)
-# - Tests requiring session persistence across requests are skipped
-# - Tests that can run in isolation (validation, rate limiting, config) pass
-```
-
-### Security Features Implemented
-
-- ✅ Separate admin guard (`admin`) with `admins` provider
-- ✅ Database-backed sessions in `admin_sessions` table
-- ✅ Isolated cookie: `taqaddomi_admin_session` (path: `/api/v1/admin`)
-- ✅ CSRF double-submit with token rotation on auth state changes
-- ✅ TOTP with replay protection (`last_used_time_step`)
-- ✅ Single-use recovery codes with bcrypt hashing
-- ✅ Rate limiting: 5/15min (auth), 20/15min (routes)
-- ✅ Security event logging (7 event types)
-- ✅ Absolute 8-hour session expiration (non-extendable)
-- ✅ 30-minute idle timeout
-- ✅ Account deactivation check on every request
-- ✅ Sensitive fields never serialized (`password`, `remember_token`, 2FA secrets)
-
-### Pending (Post-Merge)
-
-- [ ] Merge to `main` branch via PR
-- [ ] Deploy to staging
-- [ ] Run integration tests in staging environment
-- [ ] Update API versioning documentation
+### Documentation
+- ✅ `docs/backend/auth/02-admin-two-factor.md` — Complete reference
+- ✅ `docs/backend/postman/taqaddomi-admin-auth.postman_collection.json` — 12 test scenarios
 
 ---
 
-## Previous Features (Completed)
+## Prompt 11 — Administrative authorization and session security
 
-| Feature | Branch | Status |
-|---------|--------|--------|
-| 01: Project Setup & Configuration | `feature/01-project-setup` | ✅ Merged |
-| 02: Database Schema & Migrations | `feature/02-database-schema` | ✅ Merged |
-| 03: User Authentication | `feature/03-user-auth` | ✅ Merged |
-| 04: Admin Panel Foundation | `feature/04-admin-foundation` | ✅ Merged |
-| 05: Content Management | `feature/05-content-management` | ✅ Merged |
-| 06: Social Features | `feature/06-social-features` | ✅ Merged |
-| 07: AI & Analytics | `feature/07-ai-analytics` | ✅ Merged |
-| 08: Commerce & Subscriptions | `feature/08-commerce` | ✅ Merged |
+Branch: `feature/11-admin-authorization`. The Prompt 10.1 baseline at `6af7467` reproduced 100 passing MariaDB tests and 1,011 assertions. SQLite reproduced 93 passing tests, seven skips, and 726 assertions. The prior security scenarios remain in the regression suite.
+
+Prompt 11 adds fixed role capabilities and Gates, administrative authorization middleware, session-scoped recent verification with atomic single-use consumption, and owned-session listing and revocation. An additive migration publishes safe session metadata and protects revocation against stale writes. Account-wide invalidation uses the existing credential generation. See the [authorization guide](docs/backend/auth/03-admin-authorization-security.md) and the [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json).
+
+| Regression run | Total | Passed | Failed | Errors | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|---:|
+| SQLite | 114 | 106 | 0 | 0 | 8 | 1,006 |
+| MariaDB 10.4.32 | 114 | 114 | 0 | 0 | 0 | 1,299 |
+
+The two MariaDB concurrency tests passed with 22 assertions across independent InnoDB connections. They exercised credential reset, TOTP and recovery-code replay, atomic consumption of recent proof, and stale-session writes after revocation. SQLite skips those two engine-specific tests, five demo-data cases that need a dedicated migrated MariaDB schema, and one MariaDB domain-relationship test. All eight run on MariaDB.
+
+`php artisan route:list --path=api/v1/admin -vv` confirmed the 12 routes and the administrative middleware stack. Prompt 12 awaits a separate request.
+
+## Prompt 12 — Dashboard overview and analytics
+
+Branch: `feature/12-dashboard-overview`, based on Prompt 11 commit `f27cbb47bc7506e5da596bb3ebf7a3457c363580`. Before running tests, verified `2026_12_05_120000_add_admin_session_security_metadata` in the migration ledger of the dedicated `taqaddomi_testing` MariaDB instance. The Prompt 11 checkpoint reproduced on both isolated engines.
+
+Twelve read-only administrative APIs return KPI summaries, comparisons, zero-filled series, authorized activity, and queue counts. WAPM counts distinct tracker owners by documentation creation time in Sunday-based reporting weeks. The existing 70-permission catalog governs access. The scope-aware cache never substitutes for route authorization. Chart queries and commerce/AI decimal aggregates passed with both engines. No dashboard migration or index was added.
+
+| Regression run | Total | Passed | Failed | Errors | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|---:|
+| SQLite | 123 | 115 | 0 | 0 | 8 | 1,316 |
+| MariaDB 10.4.32 | 123 | 123 | 0 | 0 | 0 | 1,609 |
+
+The nine dashboard tests contributed 310 assertions in the final regression. SQLite skipped two InnoDB concurrency tests, five demo-data tests requiring a dedicated migrated MariaDB schema, and one MariaDB-dependent domain relationship test. MariaDB exercised all eight. Laravel listed all 12 dashboard routes with the administrative middleware, and Pint passed for the affected PHP files.
+
+See the [dashboard API guide](docs/backend/admin/01-dashboard-overview-analytics.md) and the updated [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json). Prompt 13 awaits a separate request.
+
+## Prompt 13 — Administrative users management
+
+Branch: `feature/13-users-management`, based on Prompt 12 commit `9ae67a6251e6378de78f198d356c86205b0ec3a3`. The prior checkpoint reproduced on SQLite and on the isolated MariaDB instance.
+
+Ten administrative endpoints provide user lookup, statistics, allowlisted details, activity and moderation history, warnings, suspensions, bans, and specific restorations. The additive migration adds a regular-user credential generation, recorded issuing authority, and durable idempotency receipts. The scheduled expiry command reconciles elapsed suspensions every minute. The existing 70-permission catalog is used throughout.
+
+| Regression run | Total | Passed | Failed | Errors | Skipped | Assertions |
+|---|---:|---:|---:|---:|---:|---:|
+| SQLite | 134 | 125 | 0 | 0 | 9 | 1,525 |
+| MariaDB 10.4.32 | 134 | 134 | 0 | 0 | 0 | 1,836 |
+
+The new InnoDB test used two connections and 18 assertions to verify that duplicate and conflicting account actions wait on the account lock, do not overwrite a committed ban, and safely resolve expiry versus reversal. SQLite skips that test and the eight engine-dependent cases from Prompt 12. MariaDB ran all nine. Pint passed for affected PHP files. Laravel listed all ten user routes and the every-minute schedule.
+
+The [user management API guide](docs/backend/admin/02-users-management.md) and [Postman collection](docs/backend/postman/taqaddomi-admin-auth.postman_collection.json) describe the endpoint, role, privacy, and scheduler requirements. Regular-user sign-in and restricted access to notices and appeals depend on future APIs.
+
+## Prompt 14 — Administrator management and enrollment
+
+Branch `feature/14-admins-management` starts at Prompt 13 commit `2cfafbef2e60680fd29d4265cec1673e7d66f65a`. The unmodified baseline reproduced on isolated MariaDB 10.4.32 (134 passed, 1,836 assertions) and SQLite (125 passed, 9 engine/schema skips, 1,525 assertions).
+
+The module registers 13 Super Admin management routes and three restricted enrollment routes. It adds `admin_invitations` and `admins.recovery_required`, hashes 256-bit invitation tokens, confirms mandatory TOTP and returns ten one-time recovery codes. Deactivation and bulk session revocation invalidate the target's credential generation. See the [administrator API guide](docs/backend/admin/03-administrators-management.md).
+
+Remote security recovery remains closed (`RECOVERY_VERIFICATION_UNAVAILABLE`, 503) until an independent recipient identity-verification procedure is approved. Trusted operator recovery through `admin:reset-2fa` remains available. Do not represent remote recovery as completed.
+
+Final isolated SQLite regression: **137 passed, 0 failed, 10 skipped, 1,691 assertions**. The ten skips are two pre-existing administrative MariaDB lock tests, one administrator-invitation InnoDB lock test, one user-moderation InnoDB lock test, five MariaDB demo-schema tests, and one MariaDB domain-relationship test. Each engine-specific scenario passed in the dedicated MariaDB suite. Final isolated MariaDB 10.4.32 regression: **147 passed, 0 failed, 0 skipped, 2,007 assertions**. The new invitation issuance test used separate InnoDB connections, observed a bounded lock timeout, and confirmed that reissue left one effective invitation. Remote identity verification and real production mail delivery remain external dependencies.
+
+## Prompt 15 — Categories and tags management
+
+Based on verified Prompt 14 commit `f5d435caaf5a2dc0f1e29085748305a84f8ec3ce`. Both previous baselines reproduced: MariaDB 147/147 with 2,007 assertions; SQLite 137 passed, ten skips and 1,691 assertions.
+
+Fourteen administrative taxonomy endpoints implement bilingual categories, normalized tag display names, immutable unique slugs, conservative icon identifiers, pagination, aggregate usage, metadata updates and reversible lifecycle changes. Existing permissions grant both administrative roles access. Mutations and mandatory audits share transactions; no-op lifecycle retries add no duplicate audit. Category, interest and tracker-tag relationships remain intact. Existing active scopes are reserved for future association APIs. No schema migration, frontend or Prompt 16 work was added.
+
+Final regression: **MariaDB 10.4.32: 153 passed, 0 failed, 0 errors, 0 skipped, 2,097 assertions. SQLite: 153 total, 142 passed, 0 failed, 0 errors, 11 skipped, 1,773 assertions.** SQLite skips the ten prior engine/schema cases documented under Prompt 14 plus the new taxonomy unique-index and row-lock contention test. All eleven ran successfully on isolated MariaDB at port 33322, schema `taqaddomi_testing`. Independent connections verified duplicate-slug contention and lifecycle row-lock waiting for both tables. Existing security and seeder regression coverage passed. The category listing count query uses one database query; MariaDB EXPLAIN uses existing taxonomy/tracker/pivot indexes. No new index is required by those plans.
+
+The [taxonomy guide](docs/backend/admin/04-categories-tags-management.md) and existing Postman collection document all routes, validation, duplicate creation returning 422, idempotent lifecycle, cache freshness and future integration requirements. Existing Prompt 14 remote recovery and external delivery limitations remain unresolved. No optimistic stale-edit detection or creation receipt replay is claimed. The taxonomy controller consolidates equivalent category/tag behavior and reuses existing permission Gates instead of duplicating policy classes.
+
+## Prompt 16 — Tracker and entry moderation
+
+Based on verified Prompt 15 commit `91d54014e186208d230c799d2c18421533e6ebce`. Baselines reproduced before implementation: MariaDB 153 passed/2,097 assertions; SQLite 142 passed/eleven skips/1,773 assertions. All testing uses a dedicated SQLite file or isolated MariaDB 10.4.32 instance on port 33323, schema `taqaddomi_testing`.
+
+Sixteen routes implement privacy-aware tracker/entry metadata, retained aggregate statistics, authorized lifecycle/habit history, safe media metadata, report-scoped inspection and reversible distribution restrictions. Resource policies and exact-target open-report checks apply to both roles. Private-content disclosure requires mandatory audit; no Super Admin privacy bypass exists. Owner lifecycle, content, activity dates, streak eligibility, taxonomy and media remain intact. Shared-list metadata excludes private candidates and rejects text search and private owner/activity filtering. Numeric-ID search is supported. Full public feeds, private browsing, block/follow/membership access and protected media delivery remain future integration points; this module must not be described as a complete user-facing visibility engine.
+
+The additive content-receipt migration reuses Prompt 13 actor/target/fingerprint semantics. Repeated active restrictions create no duplicate action or notification. Restorations preserve inherited restrictions; higher-authority reversals require fresh single-use proof. Independent MariaDB connections exercise the actual service with competing restrictions, restoration and parent/child operations. Listing query counts remain bounded. Existing indexes support representative tracker, entry and moderation lookup plans.
+
+Final regression: **MariaDB 164 passed, 0 failed, 0 errors, 0 skipped, 2,251 assertions. SQLite 164 total: 152 passed, 0 failed, 0 errors, 12 skipped, 1,918 assertions.** SQLite skips the eleven prior engine/schema cases documented under Prompt 15 plus the new content-service concurrency test, which needs independent InnoDB connections. All twelve passed on isolated MariaDB. Pint and whitespace checks passed. All nine tracker and seven entry routes were inspected. The receipt migration was confirmed applied to the isolated test database. See [tracker/entry guide](docs/backend/admin/05-trackers-entries-management.md). Prior CAPTCHA, remote recovery, production invitation delivery, React enrollment, invitation double-confirmation, user.access adoption, restricted notice/appeal access, PHP 8.4/MySQL runtime verification and taxonomy stale-edit limitations remain unresolved. Prompt 17 is not started.
+
+## Prompt 17 — Posts and comments management
+
+Based on verified Prompt 16 commit `8708fc728272abfb4f8416f4cb0923ddc2467e7b`. Both baselines reproduced before implementation: MariaDB 164 passed/2,251 assertions; SQLite 152 passed/twelve skips/1,918 assertions. Testing uses isolated SQLite or dedicated MariaDB 10.4.32 at port 33324, schema `taqaddomi_testing`.
+
+Nine post and seven comment APIs extend the existing shared access, moderation, exact-target report, receipt and notification services. Standalone and source-linked publication eligibility remain separate from direct moderation. Private/minor authors are excluded before ordinary pagination; restricted post/root branches are excluded from comment candidate totals. Reports do not grant private source progress or sibling access. Soft-deleted roots remain tombstones, surviving eligible replies retain their own paths, and malformed one-level relationships fail closed. Reversal cannot revive deleted content or remove inherited restrictions.
+
+No new schema or permission is introduced. Content notifications add safe resource references/reason to the existing after-commit payload. The inherited linked-post helper now checks actual publication status; its previous synthetic fixture was corrected to explicitly create a published post. Existing tracker/entry behavior remains covered. Direct/effective restriction aggregates do not claim full future feed visibility. Numeric ID search only; private text and owner-history searching remain unavailable.
+
+Targeted HTTP tests cover all sixteen routes, audit failure preventing disclosure, mutation rollback, private/minor scopes, source inheritance, tombstones, malformed replies, media, engagement preservation, CSRF, receipts, notifications, authority and bounded query counts. Independent InnoDB connections exercise actual service contention for posts/comments, source-entry versus post restoration, post versus comment restoration, parent/reply actions and receipt retries. Existing indexes support representative post, root/reply, reaction and moderation plans. The actual privacy-filtered post/comment EXPLAIN plans have 16/33 rows respectively and use existing primary, publication and moderation indexes; no unsupported scale guarantee or new index is claimed.
+
+Final regression: **MariaDB 176 passed, 0 failed, 0 errors, 0 skipped, 2,450 assertions. SQLite 176 total: 163 passed, 0 failed, 0 errors, 13 skipped, 2,103 assertions.** SQLite skips seven independent InnoDB concurrency cases (two admin-authentication, one invitation, one user moderation, one taxonomy, one tracking-content and one social-content), five MariaDB demo-schema cases and one MariaDB domain-relationship case. All thirteen passed on isolated MariaDB. Pint and whitespace checks passed; Laravel listed nine post and seven comment routes, and the Postman collection contains all sixteen requests plus eleven negative scenarios.
+
+See [social management guide](docs/backend/admin/06-posts-comments-management.md) and updated secret-free Postman folders. Existing CAPTCHA, independent recovery verification, production invitation delivery, React enrollment, simultaneous invitation-confirmation testing, user.access adoption, restricted notices/appeals, feed/follow/block/membership integration, protected media delivery, taxonomy stale-edit detection and independent PHP 8.4/MySQL execution remain unresolved. Prompt 18 is not started.
+
+## Upcoming Prompts
+
+| Prompt | Title | Status | Dependencies |
+|--------|-------|--------|--------------|
+| 14 | Administrator Management REST APIs | ⏳ Pending | 13 |
 
 ---
 
-*Last Updated: 2026-12-05*
+## Prompt 18 — Reports and centralized moderation
+
+Continues verified Prompt 17 commit `595b699808878482f990e4cb0b6cf0759e2bf5d2` on `feature/18-reports-moderation`. Before implementation, isolated MariaDB reproduced 176 passed / 2,450 assertions. An independent temporary archive of the exact base commit also reproduced SQLite 163 passed / 13 skips / 2,103 assertions; its first baseline terminal result had not been retained.
+
+Twenty administrative endpoints implement safe report metadata, queue ordering, assignment/claim/release, priority, protected escalation, audited exact-target evidence, append-only case history, existing-service moderation dispatch, resolution/dismissal, controlled reopening, cross-target action metadata/statistics and authorized reversal. The 70-permission catalog is unchanged. Current assignment uses additive fields rather than reinterpreting historical reviewer fields. Earlier report-context moderation APIs now enforce explicit current assignment. Messages and future commerce targets expose safe references only; arbitrary evidence JSON and private downloads remain unavailable.
+
+The additive assignment/escalation migration preserves existing records and introduces only the measured reviewer/status index. Workflow history and receipts reuse existing audit/receipt tables. Permanent account receipt retries now require fresh single-use proof; current assignment and issuer authority are checked before replay. Failed mandatory audits roll back mutations or block disclosure. Database notifications are queued after commit without duplicating domain moderation notices.
+
+See the [complete API, security, concurrency, deployment and verification guide](docs/backend/admin/07-reports-moderation-management.md). Existing unresolved remote recovery, invitation delivery and simultaneous confirmation, CAPTCHA, regular-user access, public feeds, follow/block/membership, protected media and independent PHP 8.4/MySQL requirements remain unchanged. Prompt 19 Account Appeals is not started.
+
+Final regression: **MariaDB 10.4.32: 193 passed, zero failed/errors/skipped, 2,785 assertions. SQLite: 193 total, 179 passed, zero failed/errors, 14 justified skips, 2,418 assertions.** The 13 previous SQLite engine/schema skips remain, plus the new report-workflow contention case; all 14 run successfully on MariaDB. Runtime is PHP 8.5.11. Independent PDO connections exercised real workflows, assignment/evidence races, closure/action races, direct/report moderation and duplicate escalation/receipts. Separate disposable migration harnesses passed clean setup, historical-record upgrade preservation, rollback and reapplication on both engines. Pint, route listings, Postman JSON and whitespace checks passed. No Super Admin credentials or production/test environment configuration were changed.
+
+## Prompt 19 — Account appeals management
+
+Verified ancestry includes Prompt 18 `c2532ae3c66071df6402a3388c3a87b45f3e136d` and workflow `f1fe13b5f27d26d6a05bc59fb5f2973022593bc1`. Eleven administrative appeal APIs implement scoped metadata/statistics, audited current-reviewer statement inspection, assignment/release/escalation, durable history and authorized approval/rejection. Approval uses the existing reversal dispatcher/service; inactive actions conflict, other restrictions and voluntary account states remain protected, and permanent approval receipts require fresh single-use proof. No permission-catalog change or user-facing appeals API was introduced.
+
+The additive assignment/escalation migration preserves historical reviewer fields and owner/action uniqueness. Upgrade/rollback, historical-field preservation and assignment FK enforcement passed on both test engines. See [appeals guide](docs/backend/admin/08-account-appeals-management.md) and updated Postman examples for contracts and deployment requirements.
+
+Final distinct targeted coverage: **SQLite: 58 tests, 57 passed, one justified InnoDB skip, zero failed/errors, 998 assertions. MariaDB 10.4.32: 58 passed, zero failed/errors/skipped, 1,018 assertions.** Includes new appeal tests plus directly affected user moderation, report, authorization, reauthentication and dashboard tests. Independent InnoDB service races cover competing claims, approval/rejection and approval versus direct restoration in both orders. Full baseline/regression was not rerun; scheduled full regression remains due at Prompt 21. Prior unresolved limitations are retained. Prompt 20 is not started.
+
+## Prompt 20 — Creators and creator applications
+
+Verified base `bd91bd4317a8111803d38f1db1019932c163960f` includes the preceding implementation and AGENTS.md. Fifteen Super Admin-authorized APIs implement creator application metadata, explicit review ownership with unchanged pending/approved/rejected/withdrawn statuses, audited private experience inspection, atomic approval/rejection, creator lifecycle, statistics and safe commercial aggregates. The 70-permission catalog is unchanged. New `CreatorEligibility` reuses account/age verification for application approval, restoration and future commercial APIs; stored creator status, account restrictions and publication/entitlement states remain independent. Revocation requires fresh single-use proof, including receipt retries. No existing profile can be revived by application approval, and books/products/purchases are preserved.
+
+The additive review-assignment migration preserves historical reviewer fields and profile ownership uniqueness. Upgrade, rollback, constraints and history preservation passed on both engines. See [creator management guide](docs/backend/admin/09-creators-management.md) and updated Postman collection for all contracts and Prompt 21 integration requirements.
+
+Final distinct targeted verification: **SQLite 63 cases: 62 passed, one justified InnoDB skip, zero failed/errors, 1,167 assertions. MariaDB 10.4.32: 63 passed, zero failed/errors/skipped, 1,184 assertions.** Actual services and independent connections exercised competing approvals, approval/rejection, approval/account suspension and restore/revoke races. Related account moderation, authorization, reauthentication, dashboard, report and appeal tests passed. Full baseline/regression was intentionally deferred; full regression remains due at Prompt 21. Runtime PHP 8.5.11; independent PHP 8.4/MySQL and prior integration limitations remain outstanding. Prompt 21 is not started.
+
+Prompt 20.1 finalized the existing work without repeating verified application tests. Route/middleware, Pint, Postman JSON, documentation links and whitespace checks passed. The completed temporary Postman generator and isolated MariaDB/test-ini resources were removed after verified shutdown of port 33327/PID 13980; XAMPP port 3306 remained responsive.
+
+## Prompt 21 — Books and marketplace management
+
+Verified base includes Prompt 20 commit `ee7edb7ccc9cba8702cac16152fd717345ed72de` and AGENTS.md checkpoint `f1fe13b5f27d26d6a05bc59fb5f2973022593bc1`. Implemented 22 administrative endpoints on `feature/21-marketplace`, preserving the 70-permission catalog and all previous authentication/security functionality. Books keep independent generation/export/moderation state; private authored inspection requires exact current review ownership and mandatory audit. Source trackers/manifests and file paths remain protected. Version decisions preserve immutable snapshots and purchase references; product restoration preserves publication intent and rechecks commercial eligibility. Demo-only revocation consumes fresh proof even on receipt retries; monetary totals remain decimal-safe and currency-separated.
+
+Additive migration `2026_12_06_210000_add_marketplace_review_integrity` is required before deployment. It adds current assignment, approval integrity stamps and pre-suspension publication intent without inferring historical evidence. Upgrade/rollback, retained rows and constraints are tested. See the [implementation guide](docs/backend/admin/10-books-marketplace-management.md), updated commerce database documentation and Postman collection (22 endpoints, 22 negative examples).
+
+Final verification: focused marketplace and directly affected security/moderation/creator/dashboard suites passed on both engines. Independent MariaDB actual-service contention verifies approval/rejection, approval/creator suspension in both orders, product restore/new restriction, purchase revocation and approval/product suspension. Initial full runs identified implicit owner/reviewer fixtures leaked by new tests outside rollback and a retained security event in the prior creator-concurrency fixture; owned-record cleanup and assertions were corrected. The seven cases covering the final creator-cleanup/demo failure passed on MariaDB. **Complete SQLite: 239 total, 222 passed, 0 failed/errors, 17 justified engine skips, 3,279 assertions. Complete MariaDB: 239 passed, 0 failed/errors/skipped, 3,709 assertions.** A diagnostic engine overlap cleared shared fake-storage files; final engine verification was sequential. The guide explains all engine-specific skips; every case passed on MariaDB. Runtime PHP 8.5.11, isolated MariaDB 10.4.32 port 33328/datadir `backend/storage/p21-mariadb`, tracked PID 12460; independent PHP 8.4/MySQL and prior integration limitations remain outstanding. No Prompt 22 work has started.
+
+Pint, all 22 protected routes, Postman JSON/body/route matching (22 endpoint requests plus 22 negative examples), documentation links and whitespace checks passed. Cleanup reverified the isolated server's physical directory, port and PID, shut down only PID 12460/port 33328, confirmed exit and removed 29 owned temporary resources, including the completed Postman generator, logs, test ini and datadir. XAMPP port 3306 remained responsive. The ordinary ignored SQLite test database was retained. Apply the new additive migration before deployment; storefront, real payments, payouts, protected delivery and full PDF/malware inspection remain outside this phase. Ready for Prompt 22; it has not been started.
+
+## Prompt 22 — Plans, subscriptions and feature entitlements
+
+Verified clean base and remote ancestry at `4790b7744b1aae2baa7f9a53802cc77c9de505ca`, including AGENTS.md, without rerunning the full baseline. Fifteen administrative APIs implement guarded Free/Premium configuration, demo grants, immediate cancellation, bounded extension, statistics/history and user entitlement inspection. The 70-permission catalog is unchanged; all plan/subscription permissions remain Super Admin-only. Every mutation consumes fresh single-use proof, including receipt retries. The exact six-key feature schema is validated, Free cannot be disabled or made paid, slugs are stable, and decimal prices use strings/Brick Math.
+
+Additive migration `2026_12_06_220000_add_subscription_terms_snapshot` adds nullable frozen terms and capture time. No historical terms are invented; unknown legacy records are retained and fall back to Free. Existing snapshots/periods survive plan edits/deactivation, and expiry is enforced at resolution time. The shared regular-user lock prevents overlapping paid grants and serializes plan/subscription mutations; account/Creator eligibility and subscription entitlements remain independent. No billing, user checkout, quota consumption or provider execution is added. See the [guide](docs/backend/admin/11-plans-subscriptions-management.md), commerce database documentation and Postman collection (15 endpoints, 15 essential negative examples).
+
+Actual distinct targeted results: **SQLite 64 total, 63 passed, one justified InnoDB skip, 0 failed/errors, 1,211 assertions. MariaDB 10.4.32: 64 passed, 0 failed/errors/skipped, 1,230 assertions.** New HTTP/entitlement, migration preservation and concurrency tests passed alongside related authorization, recent reauthentication, account moderation, creator, marketplace and dashboard tests. Independent InnoDB actual-service races verified competing grants, cancellation/extension and plan deactivation/grant contention, including post-commit outcomes, fresh proofs, notification deduplication and owned fixture cleanup. The initial validation batch hit the real limiter; coverage now verifies 429 before advancing time. Engines ran sequentially. Full regression was intentionally not repeated; Prompt 21 remains the latest full checkpoint and Prompt 24 is next scheduled. Runtime PHP 8.5.11; independent PHP 8.4/MySQL and prior integration limitations remain outstanding. Isolated MariaDB used port 33329/datadir `backend/storage/p22-mariadb`, tracked PID 2856.
+
+Affected-file Pint, all 15 expanded route protections, Postman JSON/body/route matching, documentation links and whitespace checks passed. Cleanup reverified the isolated port, physical datadir and PID, shut down only PID 2856/port 33329, confirmed exit and removed 16 owned temporary resources (including the completed Postman generator, logs, test ini and datadir). XAMPP port 3306 remained responsive, and the normal ignored SQLite test file was retained. Apply the additive migration before deployment; legacy term reconciliation, future user-service adoption, real billing and AI usage/provider enforcement remain separate work. Ready for Prompt 23; it has not been started.
+
+## Prompt 23 / 23.1 — AI management, usage analytics and configuration
+
+Continued verified base `e441bb950b993b1a87d25fe27795e488e9c7c850` on `feature/23-ai-management`, preserving AGENTS.md, all earlier features and the 70-permission catalog. Twelve administrative APIs implement safe usage analytics/detail, bounded configuration, unverified provider metadata, sanitized failure categories and user-scoped quota observations. Every configuration mutation requires fresh single-use proof, expected shared revision and mandatory audit, with transaction/receipt protection. No migration is required; no historical usage, subscription snapshots or existing seed configuration was rewritten.
+
+The metadata-only Gemini adapter performs no network calls and never implies connectivity. Models require a deployment-approved catalog, empty by default; credentials remain secure environment configuration. Frozen subscription allowances and current account/consent checks are reused. Weekly/monthly recaps share `ai_recaps`; consumption/reservation policy is not invented, so remaining quota stays unknown and execution is unavailable. Journey to Book remains unavailable without an approved usage identifier and quota. See the [guide](docs/backend/admin/12-ai-management.md), AI database documentation and updated Postman collection (12 endpoints and 14 essential negative examples).
+
+Prompt 23.1 recovered actual successful feature logs without restarting or repeating those tests: SQLite 16 passed/one InnoDB-only skip/345 assertions; MariaDB 17 passed/365 assertions, including configuration concurrency. Ran only the missing directly affected subscription, authorization, recent-proof, dashboard and account-moderation checks: 36 passed on each engine (SQLite 672 assertions; MariaDB 671). **Distinct final targeted coverage: SQLite 53 total, 52 passed, 1 justified skip, 0 failed/errors, 1,017 assertions; MariaDB 53 passed, 0 failed/errors/skipped, 1,036 assertions.** Independent actual-service/PDO contention verified no lost configuration updates, stale cross-feature revision conflicts, atomic proofs and fixture cleanup. No full regression was repeated. Runtime PHP 8.5.11; PHP 8.4/MySQL and prior integration limitations remain outstanding. Isolated MariaDB port 33330/datadir `backend/storage/p23-mariadb`, tracked PID 24680, was verified before testing.
+
+Affected-file Pint, all 12 protected routes, Postman JSON/body/route matching, documentation links and whitespace checks passed. Cleanup reverified physical PID file, exact PID 24680, port 33330 and temporary datadir, shut down only that instance, confirmed exit and removed 15 owned temporary resources (including the completed generator, logs, test ini and datadir). XAMPP port 3306 remained responsive; normal development configuration/data/credentials and the ignored SQLite testing file were preserved. No provider connectivity, AI consumption/reservation or Journey to Book quota is claimed. Ready for the separately requested Prompt 24; it has not been started.
+
+## Prompt 24 — Administrative notifications, broadcasts and reminder monitoring
+
+Verified clean Prompt 23 base `8e664c69b4393d2284f335206ef065a224d11160` and remote ancestry. Ten Super Admin APIs expose safe notification and reminder metadata/statistics plus confirmed, idempotent system broadcasts. The existing 70-permission catalog is unchanged. Broadcasts require fresh single-use proof, CSRF, confirmation and an actor-bound key; database notification and recipient receipt commit together. The adult/verified/unrestricted audience resolver is reused for preview and rechecked in bounded queued delivery. Creator and Premium eligibility reuse existing resolvers. Cancellation serializes with delivery and cannot recall stored notifications. No reminder scheduling or external provider is added.
+
+Apply additive migration `2026_12_06_240000_create_admin_broadcasts.php` and run the configured database queue worker. See the [implementation guide](docs/backend/admin/13-notifications-management.md), updated Postman collection and revised [verification workflow](docs/development-workflow.md). Prompt 24–26 now use targeted verification; Prompt 27 integration, 28 Postman, 29 coverage gaps, 30 OpenAPI, and 31 full regression. Mandatory security/database checks remain immediate.
+
+Actual final targeted results: **SQLite 13 total, 12 passed, one justified InnoDB-only skip, 0 failed/errors, 215 assertions. Isolated MariaDB 10.4.32: 13 passed, 0 failed/errors/skipped, 220 assertions.** Included new HTTP, receipt, cancellation and independent two-connection InnoDB contention cases plus directly affected authorization and fresh-proof tests. Full regression was deferred under the new schedule; Prompt 21 remains the latest full checkpoint. Runtime PHP 8.5.11; independent PHP 8.4/MySQL and earlier external integration limitations remain outstanding. Prompt 25 has not started.
+
+## Prompt 25 — Audit logs, security events and security monitoring
+
+Verified clean Prompt 24 base `7316d992cb60cd9a514e7bfd60db02eced0bbf22` and remote ancestry. Eight read-only Super Admin APIs expose bounded audit/security metadata, filtered statistics and trends, a dual-permission security overview, and fixed non-secret security policy. The 70-permission catalog is unchanged. Explicit projections omit before/after audit JSON, reasons, event metadata, network/device fields, credentials and private content; unknown legacy identifiers are reduced to safe categories. Recorded events are not represented as confirmed attacks. No editable security settings are approved, so PATCH is absent (405). Existing audit/event retention and mandatory controls remain unchanged; no migration is required.
+
+See the [guide](docs/backend/admin/14-audit-security-management.md) and Postman examples. **Targeted SQLite: 14 passed, 0 failed/skipped, 304 assertions. Isolated MariaDB 10.4.32: 14 passed, 0 failed/skipped, 304 assertions.** New privacy/authorization/statistics tests and directly affected authorization, fresh-proof and dashboard module tests passed. Full regression was deferred to Prompt 31. Existing `audit_logs.actor_id` is nullified on physical actor deletion, so already lost attribution cannot be reconstructed; inactive actor IDs remain. PHP 8.4/MySQL and earlier external integration limitations remain unverified. Prompt 26 has not started.
+
+## Historical branch notes
+
+Prompt 10.1 is recorded on `feature/10-admin-two-factor`. Prompt 11 is recorded on `feature/11-admin-authorization`. Prompt 12 is recorded on `feature/12-dashboard-overview`. Prompt 13 is recorded on `feature/13-users-management`.
