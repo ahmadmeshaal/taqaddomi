@@ -44,7 +44,9 @@ type Connection = { connected: boolean; has_password: boolean }
 export function AccountSecurity({ signedOut }: { signedOut: () => void }) {
   const { language } = usePreferences(), ar = language === 'ar'
   const [connection, setConnection] = useState<Connection | null>(null), [sessions, setSessions] = useState<DeviceSession[]>([])
-  const [loading, setLoading] = useState(true), [error, setError] = useState(''), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0), [success, setSuccess] = useState('')
+  const [loading, setLoading] = useState(true), [error, setError] = useState(''), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0)
+  const [success, setSuccess] = useState<'revoked' | 'disconnected' | ''>('')
+  const successMessage = success === 'revoked' ? ar ? 'أُلغيت الجلسات المحددة.' : 'Selected sessions revoked.' : ar ? 'أُلغي ربط Google والجلسات الأخرى.' : 'Google disconnected and other sessions revoked.'
   useEffect(() => {
     const controller = new AbortController()
     Promise.all([userApi.get('/google/connection', { signal: controller.signal }), userApi.get('/sessions', { signal: controller.signal })]).then(([google, devices]) => { setConnection(google.data.data); setSessions(devices.data.data.items) }).catch(failure => {
@@ -59,13 +61,13 @@ export function AccountSecurity({ signedOut }: { signedOut: () => void }) {
     try {
       const result = await userMutation(id ? `/sessions/${id}/revoke` : '/sessions/revoke-others')
       if (result.data.data?.signed_out) signedOut()
-      else { refresh(); setSuccess(ar ? 'أُلغيت الجلسات المحددة.' : 'Selected sessions revoked.') }
+      else { refresh(); setSuccess('revoked') }
     } catch { setError(ar ? 'تعذر إلغاء الجلسة. حدّث القائمة وحاول مجددًا.' : 'Session revocation failed. Refresh the list and try again.') }
     finally { setBusy(false) }
   }
   const format = (date: string) => new Intl.DateTimeFormat(ar ? 'ar' : 'en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date))
   return <section className="user-auth-card user-security-card"><h1>{ar ? 'أمان الحساب' : 'Account security'}</h1><p className="user-auth-intro">{ar ? 'طرق الدخول والأجهزة المتصلة بحسابك.' : 'Manage your sign-in methods and connected devices.'}</p>
-    {error && <p role="alert" className="user-form-error">{error}</p>}{success && <p role="status" className="demo-login-note">{success}</p>}
+    {error && <p role="alert" className="user-form-error">{error}</p>}{success && <p role="status" className="demo-login-note">{successMessage}</p>}
     {loading ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading…'}</p> : !connection ? <button className="user-tactile-primary" onClick={() => { setError(''); setRevision(value => value + 1) }}>{ar ? 'حاول مجددًا' : 'Try again'}</button> : <>
       <section className="user-security-section"><h2>{ar ? 'حساب Google' : 'Google account'}</h2><p>{connection.connected ? ar ? 'مرتبط بحسابك.' : 'Connected to your account.' : ar ? 'غير مرتبط.' : 'Not connected.'}</p>
         {!connection.has_password ? <p>{ar ? 'Google هو طريقة دخولك الوحيدة. أنشئ كلمة مرور عبر رابط الاستعادة قبل إلغاء الربط.' : 'Google is your only sign-in method. Establish a password through recovery before disconnecting.'} <Link to="/forgot-password">{ar ? 'إنشاء كلمة مرور' : 'Set a password'}</Link></p> : <form onSubmit={async event => {
@@ -73,7 +75,7 @@ export function AccountSecurity({ signedOut }: { signedOut: () => void }) {
           const form = event.currentTarget, password = String(new FormData(form).get('current_password'))
           setBusy(true); setError(''); setSuccess('')
           try {
-            if (connection.connected) { await userMutation('/google/disconnect', { current_password: password }); form.reset(); setRevision(value => value + 1); setSuccess(ar ? 'أُلغي ربط Google والجلسات الأخرى.' : 'Google disconnected and other sessions revoked.') }
+            if (connection.connected) { await userMutation('/google/disconnect', { current_password: password }); form.reset(); setRevision(value => value + 1); setSuccess('disconnected') }
             else {
               const result = await userMutation('/google/redirect', { intent: 'link', current_password: password })
               const url = new URL(result.data.data.url)
