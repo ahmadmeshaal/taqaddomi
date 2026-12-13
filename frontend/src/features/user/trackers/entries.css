@@ -216,6 +216,7 @@
   .day-badge { background: var(--user-note-surface); color: var(--user-note-text); border-color: var(--user-note-border); }
   .tracker-picker strong { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; text-align: start; }
   button.tracker-picker { color: var(--user-text); }
+  button.tracker-picker:disabled { background: var(--user-elevated); color: var(--user-muted); cursor: default; }
   .tracker-choices { display: grid; gap: 8px; }
   .entry-date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .attachment-buttons button {

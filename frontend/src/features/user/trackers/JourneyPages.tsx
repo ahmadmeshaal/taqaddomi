@@ -7,7 +7,7 @@ import { JourneyHistory, type EntryJourney } from './JourneyEntryPanels'
 import { JourneyCalendar, type JourneyStatistics } from './JourneyCalendar'
 import { entryCount, formatActivityDate } from './journey-format'
 import { days, describeSchedule, scheduleFields, type Schedule } from './habit-schedules'
-import { HabitActivity, HabitCheckIn } from './HabitActivity'
+import { HabitActivity, HabitCardProgress, HabitCheckIn, type HabitProgress } from './HabitActivity'
 import './journeys.css'
 
 type Category = { id: number; name_en: string; name_ar: string }
@@ -16,7 +16,7 @@ type Journey = EntryJourney & {
   id: number; title: string; description: string | null; visibility: string;
   status: string; archived: boolean; start_date: string; target_date: string | null;
   category: Category | null; tags: Tag[]; owner: boolean; entry_count?: number | null
-  type: 'journey' | 'habit'; schedule?: Schedule | null; pending_schedule?: Schedule | null; timezone?: string; can_check_in?: boolean
+  type: 'journey' | 'habit'; schedule?: Schedule | null; pending_schedule?: Schedule | null; timezone?: string; can_check_in?: boolean; habit_progress?: HabitProgress | null
 }
 type Page = { data: Journey[]; meta: { current_page: number; last_page: number }; counts?: Record<string, number> }
 const statusLabels: Record<string, [string, string]> = {
@@ -30,7 +30,7 @@ const actionLabels: Record<string, [string, string]> = {
 }
 const icon = (value: string) => <span className="icon" aria-hidden="true">{value}</span>
 
-function Card({ journey, ar, visitor }: { journey: Journey; ar: boolean; visitor?: boolean }) {
+function Card({ journey, ar, visitor, refresh }: { journey: Journey; ar: boolean; visitor?: boolean; refresh?: () => void }) {
   const status = journey.archived ? 'archived' : journey.status
   return <article className="tracker-card">
     <div className="tracker-card-cover">{icon(journey.type === 'habit' ? 'spa' : journey.category?.name_en === 'Reading' ? 'menu_book' : 'track_changes')}</div>
@@ -38,8 +38,9 @@ function Card({ journey, ar, visitor }: { journey: Journey; ar: boolean; visitor
       {journey.category && <span className="tracker-card-category">{ar ? journey.category.name_ar : journey.category.name_en}</span>}
       <h2><Link to={(visitor ? '/trackers/' : '/app/my-trackers/') + journey.id}>{journey.title}</Link></h2>
       {journey.description && <p>{journey.description}</p>}
+      {!visitor && journey.habit_progress && <HabitCardProgress progress={journey.habit_progress} ar={ar} />}
       {journey.type === 'habit' && journey.owner && !visitor && journey.can_check_in &&
-        <HabitCheckIn id={journey.id} ar={ar} />}
+        <HabitCheckIn id={journey.id} ar={ar} onSaved={refresh} />}
     </div>
       <div className="tracker-card-footer">
         <span>{statusLabels[status][Number(ar)]}</span>
@@ -65,17 +66,18 @@ export function ProfileJourneys({ username, ar }: { username?: string; ar: boole
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<Page | null>(null)
   const [error, setError] = useState(false)
+  const [revision, setRevision] = useState(0)
   useEffect(() => {
     const controller = new AbortController()
     profileApi.get<Page>(username ? '/profiles/' + encodeURIComponent(username) + '/trackers' : '/trackers', {
       signal: controller.signal, params: { page, type: 'all' },
     }).then(response => setResult(response.data)).catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
-  }, [username, page])
+  }, [username, page, revision])
   if (error) return <p role="alert">{ar ? 'تعذر عرض المتتبعات.' : 'Trackers are unavailable.'}</p>
   if (!result) return <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading trackers…'}</p>
   return <div className="journey-ui">
-    {result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} journey={journey} ar={ar} visitor={!!username} />)}</div>
+    {result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} journey={journey} ar={ar} visitor={!!username} refresh={() => setRevision(value => value + 1)} />)}</div>
       : <p className="people-empty">{ar ? 'لا توجد متتبعات لعرضها.' : 'No trackers to show.'}</p>}
     <Pager page={result} ar={ar} change={setPage} />
   </div>
@@ -97,6 +99,7 @@ export function MyJourneys() {
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<Page | null>(null)
   const [error, setError] = useState(false)
+  const [revision, setRevision] = useState(0)
   const [editing, setEditing] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
@@ -119,7 +122,7 @@ export function MyJourneys() {
         .then(response => setResult(response.data)).catch(() => { if (!controller.signal.aborted) setError(true) })
     }, 180)
     return () => { window.clearTimeout(timer); controller.abort() }
-  }, [status, type, search, sort, visibility, categoryId, tagId, page])
+  }, [status, type, search, sort, visibility, categoryId, tagId, page, revision])
   const change = (setter: (value: string) => void, value: string) => {
     setError(false); setResult(null); setPage(1); setter(value)
   }
@@ -168,7 +171,7 @@ export function MyJourneys() {
     </section>}
     {error ? <p role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load journeys.'}</p>
       : !result ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading trackers…'}</p>
-      : result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} journey={journey} ar={ar} />)}</div>
+      : result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} journey={journey} ar={ar} refresh={() => setRevision(value => value + 1)} />)}</div>
       : <section className="empty-state"><div className="empty-icon">{icon('track_changes')}</div><h2>{ar ? 'لا توجد متتبعات' : 'No trackers found'}</h2></section>}
     {result && <Pager page={result} ar={ar} change={setPage} />}
     {editing && <Editor ar={ar} close={() => setEditing(false)} saved={journey => navigate('/app/my-trackers/' + journey.id)} />}
@@ -196,6 +199,7 @@ export function DashboardJourneys({ ar }: { ar: boolean }) {
       <small>{journey.type === 'habit' ? describeSchedule(journey.schedule, ar) : journey.day !== null && (ar ? 'اليوم ' : 'Day ') + journey.day}
         {journey.day !== null && journey.entry_count != null && ' · '}
         {journey.entry_count != null && entryCount(journey.entry_count, ar) + (ar ? ' إجمالًا' : ' total')}</small>
+      {journey.habit_progress && <HabitCardProgress progress={journey.habit_progress} ar={ar} />}
     </div>
     <Link className="today-tracker-action" to={'/app/my-trackers/' + journey.id}>{ar ? 'عرض' : 'View'}</Link>
   </article>)}</>
@@ -294,8 +298,8 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
       {problem && <p role="alert">{problem}</p>}
     </section>
     {habit && journey.owner && !visitor && <HabitActivity id={journey.id} ar={ar} revision={revision} changed={refreshActivity} />}
-    {!habit && <JourneyCalendar id={journey.id} ar={ar} visitor={visitor} month={month} selected={date} revision={revision}
-      changeMonth={value => { setMonth(value); setDate('') }} choose={chooseDate} statistics={setStatistics} />}
+    <JourneyCalendar id={journey.id} ar={ar} habit={habit} visitor={visitor} month={month} selected={date} revision={revision}
+      changeMonth={value => { setMonth(value); setDate('') }} choose={chooseDate} statistics={setStatistics} />
     <JourneyHistory journey={journey} ar={ar} visitor={visitor} date={date} chooseDate={chooseDate} revision={revision}
       entriesChanged={refreshActivity} writable={journey.owner && !visitor && (habit ? journey.can_check_in === true : status === 'active')} />
     {editing && <Editor ar={ar} journey={journey} close={() => setEditing(false)} saved={updated => {

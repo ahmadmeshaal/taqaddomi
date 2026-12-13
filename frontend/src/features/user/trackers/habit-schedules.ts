@@ -28,3 +28,18 @@ export function describeSchedule(schedule: Schedule | null | undefined, ar: bool
   const period = schedule.frequency_period === 'month' ? (ar ? 'شهريًا' : 'month') : (ar ? 'أسبوعيًا' : 'week')
   return ar ? new Intl.NumberFormat('ar').format(count) + ' · ' + period : count + (count === 1 ? ' time per ' : ' times per ') + period
 }
+
+
+const habitPeriodLabels = {
+  completed: ['Completed', 'مكتمل'],
+  in_progress: ['In progress', 'قيد التقدم'],
+  failed: ['Target missed', 'لم يتحقق الهدف'],
+  unscheduled: ['Unscheduled day', 'يوم غير مجدول'],
+  skipped: ['Skipped period', 'فترة مستثناة'],
+}
+
+export type HabitPeriodStatus = keyof typeof habitPeriodLabels
+
+export function habitPeriodStatus(status: HabitPeriodStatus, ar: boolean) {
+  return habitPeriodLabels[status][Number(ar)]
+}

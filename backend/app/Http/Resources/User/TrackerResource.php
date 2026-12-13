@@ -43,7 +43,7 @@ class TrackerResource extends JsonResource
                 && ! ($this->entry_access_restricted ?? app(ModerationContentAccess::class)->directlyRestricted($this->resource)),
             'timezone' => $this->timezone,
             'pending_schedule' => $this->schedule($this->pendingHabitSchedule, true),
-        ] : []) : []);
+        ] + ($request->routeIs('user.trackers.index') ? ['habit_progress' => $this->habit_progress] : []) : []) : []);
     }
 
     private function schedule(?HabitRuleVersion $rule, bool $owner): ?array

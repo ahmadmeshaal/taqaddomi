@@ -124,7 +124,7 @@ class HabitTrackerTest extends TestCase
             ->assertOk()->assertJsonPath('data.pending_schedule.effective_from', '2026-12-20')
             ->assertJsonPath('data.pending_schedule.weekdays', [0, 2]);
         $this->patchJson($path, ['type' => 'journey'])->assertUnprocessable()->assertJsonValidationErrors('type');
-        $this->getJson($path.'/calendar')->assertNotFound();
+        $this->getJson($path.'/calendar')->assertOk()->assertJsonPath('data.type', 'habit');
         $this->postJson($path.'/entries', ['content' => 'Missing request key'])->assertUnprocessable()->assertJsonValidationErrors('idempotency_key');
         $this->assertDatabaseCount('habit_rule_versions', 2);
         $this->assertDatabaseHas('entries', ['id' => $entry->id, 'tracker_id' => $trackerId]);

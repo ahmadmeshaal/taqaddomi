@@ -110,3 +110,19 @@
 .journey-ui .habit-period progress::-webkit-progress-value { background: var(--user-accent-text); }
 .journey-ui .habit-period progress::-moz-progress-bar { background: var(--user-accent-text); }
 .journey-ui .habit-streaks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.journey-ui .habit-card-progress, .user-app-root .today-tracker-copy .habit-card-progress {
+  display: block; margin-block-start: 5px; color: var(--user-accent-text); font-weight: 700;
+}
+.journey-ui .habit-day-status { position: absolute; inset-block-start: 1px; inset-inline-start: calc(50% - 24px); line-height: 1; }
+.journey-ui .habit-day-status .icon { color: var(--user-muted); font-size: 12px; }
+.journey-ui [data-state='completed'] .habit-day-status .icon { color: var(--user-accent-text); }
+.journey-ui [data-state='failed'] .habit-day-status .icon { color: var(--user-error); }
+.journey-ui .habit-calendar-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 0; padding: 0; list-style: none; color: var(--user-muted); font-size: 12px; }
+.journey-ui .habit-calendar-legend li { display: inline-flex; align-items: center; gap: 4px; }
+.journey-ui .habit-calendar-legend .icon { font-size: 14px; }
+.journey-ui .habit-calendar-statistics .information-grid { gap: 8px 16px; }
+.journey-ui .habit-calendar-statistics p, .journey-ui .habit-calendar-period p { margin-block: 6px 0; color: var(--user-muted); }
+@media (max-width: 480px) {
+  .journey-ui .habit-day-status { inset-inline-start: 0; }
+}

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { profileApi, profileMutation } from '../profile/profile-api'
+import { habitPeriodStatus, type HabitPeriodStatus } from './habit-schedules'
 
-type Period = {
+export type HabitPeriod = {
   unit: 'day' | 'week' | 'month'
   start: string
   end_exclusive: string
@@ -12,24 +13,36 @@ type Period = {
   required_attempts: number | null
   partial: boolean
   interrupted: boolean
-  status: 'completed' | 'in_progress' | 'failed' | 'unscheduled' | 'skipped'
+  status: HabitPeriodStatus
 }
-type Summary = {
+export type HabitProgress = {
   state: 'active' | 'paused' | 'no_schedule'
-  can_check_in: boolean
-  period: Period | null
-  streak: { unit: Period['unit']; current: number; longest: number } | null
+  period: HabitPeriod | null
+  streak: { unit: HabitPeriod['unit']; current: number; longest: number } | null
 }
 
-const states = {
-  completed: ['Completed', 'مكتمل'], in_progress: ['In progress', 'قيد التقدم'], failed: ['Target missed', 'لم يتحقق الهدف'],
-  unscheduled: ['Unscheduled day', 'يوم غير مجدول'], skipped: ['Skipped period', 'فترة مستثناة'],
+type Summary = HabitProgress & {
+  can_check_in: boolean
+  statistics?: { entry_count: number; eligible_attempts: number; activity_days: number; duration_minutes: number }
 }
-function formatStreak(value: number, unit: Period['unit'], ar: boolean) {
+
+
+function formatStreak(value: number, unit: HabitPeriod['unit'], ar: boolean) {
   return new Intl.NumberFormat(ar ? 'ar' : 'en', { style: 'unit', unit, unitDisplay: 'long' }).format(value)
 }
 const currentPeriod = { day: ['Today', 'اليوم'], week: ['This week', 'هذا الأسبوع'], month: ['This month', 'هذا الشهر'] }
 const icon = (value: string) => <span className="icon" aria-hidden="true">{value}</span>
+
+
+export function HabitCardProgress({ progress, ar }: { progress: HabitProgress; ar: boolean }) {
+  const { period, state, streak } = progress
+  return <small className="habit-card-progress">
+    {state === 'paused' ? (ar ? 'الحساب متوقف مؤقتًا' : 'Scoring paused')
+      : period ? habitPeriodStatus(period.status, ar) : (ar ? 'لا يوجد جدول فعّال' : 'No effective schedule')}
+    {state !== 'paused' && period?.required_attempts != null && <> · <bdi>{period.eligible_attempts} / {period.required_attempts}</bdi></>}
+    {streak && <> · {ar ? 'السلسلة الحالية' : 'Current streak'} <bdi>{formatStreak(streak.current, streak.unit, ar)}</bdi></>}
+  </small>
+}
 
 export function HabitCheckIn({ id, ar, onSaved, disabled }: { id: number; ar: boolean; onSaved?: () => void; disabled?: boolean }) {
   const key = useRef<string | null>(null)
@@ -91,7 +104,7 @@ export function HabitActivity({ id, ar, revision, changed }: { id: number; ar: b
     {paused && <p className="habit-state" role="status">{icon('pause_circle')}{ar ? 'التسجيل والحساب متوقفان مؤقتًا.' : 'Habit scoring is paused.'}</p>}
     {data?.state === 'no_schedule' && <p>{ar ? 'لا يوجد جدول فعّال لهذا اليوم.' : 'No schedule is effective today.'}</p>}
     {period && <div className="habit-period">
-      <div><strong>{currentPeriod[period.unit][language]}</strong> · {states[period.status][language]}</div>
+      <div><strong>{currentPeriod[period.unit][language]}</strong> · {habitPeriodStatus(period.status, ar)}</div>
       <p>{ar ? 'السجلات' : 'Recorded entries'} <bdi>{period.entries}</bdi></p>
       {period.required_attempts !== null && <label>
         {ar ? 'المحاولات المؤهلة' : 'Eligible attempts'} <bdi>{period.eligible_attempts} / {period.required_attempts}</bdi>
@@ -105,6 +118,15 @@ export function HabitActivity({ id, ar, revision, changed }: { id: number; ar: b
       <article className="detail-stat">{icon('emoji_events')}<div><strong><bdi>{formatStreak(streak.longest, streak.unit, ar)}</bdi></strong>
         <small>{ar ? 'أطول سلسلة' : 'Longest streak'}</small></div></article>
     </div>}
+    {data?.statistics && <details className="calendar-selection habit-calendar-statistics">
+      <summary>{ar ? 'إجمالي نشاط العادة' : 'All-time Habit activity'}</summary>
+      <dl className="information-grid">
+        <div><dt>{ar ? 'السجلات' : 'Recorded entries'}</dt><dd>{data.statistics.entry_count}</dd></div>
+        <div><dt>{ar ? 'المحاولات المؤهلة' : 'Eligible attempts'}</dt><dd>{data.statistics.eligible_attempts}</dd></div>
+        <div><dt>{ar ? 'أيام النشاط' : 'Activity days'}</dt><dd>{data.statistics.activity_days}</dd></div>
+        <div><dt>{ar ? 'المدة المسجلة' : 'Recorded duration'}</dt><dd>{data.statistics.duration_minutes} {ar ? 'دقيقة' : 'min'}</dd></div>
+      </dl>
+    </details>}
     {(data?.can_check_in || (pending && result?.data?.can_check_in)) && <HabitCheckIn id={id} ar={ar} disabled={pending} onSaved={changed} />}
   </section>
 }

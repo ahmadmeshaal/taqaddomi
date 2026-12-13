@@ -2,10 +2,13 @@
 
 namespace App\Services\Tracking;
 
+use App\Models\Tracking\Entry;
 use App\Models\Tracking\HabitRuleVersion;
 use App\Models\Tracking\Tracker;
 use App\Services\Admin\ModerationContentAccess;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 
 class HabitProgress
 {
@@ -28,7 +31,54 @@ class HabitProgress
 
         $rules = $tracker->habitRules()->whereDate('effective_from', '<=', $date)->orderBy('effective_from')->get();
         $pauses = $this->interruptions->for($tracker, $now);
-        $activity = $this->activity($tracker, $rules->all(), $pauses, $now, $today);
+        $entries = $this->inWindow($tracker->entries()->getQuery(), $tracker, $today);
+        $activity = $this->activity($entries, collect([$tracker->id => $rules]), [$tracker->id => $pauses], [$tracker->id => $today], $now);
+
+        $days = $activity[$tracker->id] ?? [];
+
+        return $this->summarize($tracker, $rules, $pauses, $days, $now, $today) + ['statistics' => [
+            'entry_count' => array_sum(array_column($days, 'entries')),
+            'eligible_attempts' => array_sum(array_column($days, 'eligible')),
+            'activity_days' => count($days),
+            'duration_minutes' => array_sum(array_column($days, 'minutes')),
+        ]];
+    }
+
+    public function addCardSummaries(Collection $trackers): void
+    {
+        $habits = $trackers->filter(fn (Tracker $tracker) => $tracker->isHabit() && ! $tracker->entry_access_restricted);
+        if ($habits->isEmpty()) {
+            return;
+        }
+        $now = CarbonImmutable::now('UTC');
+        $today = $habits->mapWithKeys(fn (Tracker $tracker) => [$tracker->id => $now->setTimezone($tracker->timezone)->startOfDay()])->all();
+        $rules = HabitRuleVersion::whereIn('tracker_id', $habits->pluck('id'))->whereDate('effective_from', '<=', max(array_map(fn (CarbonImmutable $day) => $day->toDateString(), $today)))
+            ->orderBy('effective_from')->get()->groupBy('tracker_id');
+        $pauses = $this->interruptions->forTrackers($habits, $now);
+        $entries = Entry::query()->where(function (Builder $query) use ($habits, $today) {
+            foreach ($habits as $tracker) {
+                $query->orWhere(fn (Builder $period) => $this->inWindow($period->where('tracker_id', $tracker->id), $tracker, $today[$tracker->id]));
+            }
+        });
+        $activity = $this->activity($entries, $rules, $pauses, $today, $now);
+
+        foreach ($habits as $tracker) {
+            $id = $tracker->id;
+            $versions = ($rules[$id] ?? collect())->filter(fn (HabitRuleVersion $rule) => $rule->effective_from->toDateString() <= $today[$id]->toDateString());
+            $summary = $this->summarize($tracker, $versions, $pauses[$id], $activity[$id] ?? [], $now, $today[$id]);
+            $tracker->setAttribute('habit_progress', array_intersect_key($summary, array_flip(['state', 'period', 'streak'])));
+        }
+    }
+
+    private function inWindow(Builder $entries, Tracker $tracker, CarbonImmutable $today): Builder
+    {
+        return $entries->where('activity_date', '>=', $tracker->start_date->toDateString())
+            ->where('activity_date', '<', $today->addDay()->toDateString());
+    }
+
+    private function summarize(Tracker $tracker, Collection $rules, array $pauses, array $activity, CarbonImmutable $now, CarbonImmutable $today): array
+    {
+        $date = $today->toDateString();
         $rule = $rules->last(fn (HabitRuleVersion $rule) => $rule->effective_to === null || $rule->effective_to->toDateString() > $date);
         $series = $this->streaks->series($rules, $today, $activity, $pauses);
         $current = $series[array_key_last($series)] ?? null;
@@ -56,20 +106,27 @@ class HabitProgress
         ];
     }
 
-    private function activity(Tracker $tracker, array $rules, array $pauses, CarbonImmutable $now, CarbonImmutable $today): array
+    public function activity(Builder $entries, Collection $rulesByTracker, array $pausesByTracker, array $todayByTracker, CarbonImmutable $now): array
     {
-        $rows = $this->access->scopeEntries($tracker->entries()->getQuery(), false)
-            ->where('activity_date', '>=', $tracker->start_date->toDateString())
-            ->where('activity_date', '<', $today->addDay()->toDateString())
-            ->orderBy('activity_date')->orderBy('id')
-            ->select(['activity_date', 'original_local_date', 'created_at', 'streak_eligible', 'habit_request_key'])->toBase()->cursor();
+        $rows = $this->access->scopeEntries($entries, false)->orderBy('tracker_id')->orderBy('activity_date')->orderBy('id')
+            ->select(['tracker_id', 'activity_date', 'original_local_date', 'created_at', 'streak_eligible', 'habit_request_key', 'duration_minutes', 'visibility'])
+            ->toBase()->cursor();
 
         $activity = [];
+        $trackerId = null;
         $ruleIndex = 0;
         $previousDate = null;
         $cutoff = null;
         $scheduled = false;
         foreach ($rows as $row) {
+            if ($trackerId !== $row->tracker_id) {
+                $trackerId = $row->tracker_id;
+                $rules = ($rulesByTracker[$trackerId] ?? collect())->values()->all();
+                $pauses = $pausesByTracker[$trackerId];
+                $today = $todayByTracker[$trackerId];
+                $ruleIndex = 0;
+                $previousDate = null;
+            }
             $date = substr($row->activity_date, 0, 10);
             if ($date !== $previousDate) {
                 $previousDate = $date;
@@ -86,17 +143,19 @@ class HabitProgress
                     [, , $start, $end] = $this->streaks->window($rule, $day);
                     $cutoff = $this->interruptions->overlapping($pauses, $start, $end)[0] ?? null;
                 }
-                $activity[$date] = ['entries' => 0, 'eligible' => 0];
+                $activity[$trackerId][$date] = ['entries' => 0, 'eligible' => 0, 'minutes' => 0, 'private' => false];
             }
 
-            $activity[$date]['entries']++;
+            $activity[$trackerId][$date]['entries']++;
+            $activity[$trackerId][$date]['minutes'] += (int) $row->duration_minutes;
+            $activity[$trackerId][$date]['private'] = $activity[$trackerId][$date]['private'] || $row->visibility !== 'shared';
             if ($scheduled && $row->streak_eligible && substr($row->original_local_date, 0, 10) === $date) {
                 $written = CarbonImmutable::parse($row->created_at, 'UTC');
                 // Request-keyed activity is written under the same locks as lifecycle changes.
                 // A new write after a same-second interruption cannot be marked eligible.
                 if ($written->lte($now) && ($cutoff === null || $written->lt($cutoff)
                     || ($row->habit_request_key !== null && $written->eq($cutoff)))) {
-                    $activity[$date]['eligible']++;
+                    $activity[$trackerId][$date]['eligible']++;
                 }
             }
         }

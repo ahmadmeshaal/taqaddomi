@@ -68,12 +68,18 @@ class JourneyProgress
     public function addCardCounts(LengthAwarePaginator $page, bool $public): void
     {
         $trackers = $page->getCollection()->filter(fn (Tracker $tracker) => $tracker->isJourney());
-        if ($trackers->isEmpty()) {
+        $all = $page->getCollection();
+        if ($all->isEmpty()) {
             return;
         }
-
-        $restricted = $this->access->restrictedTargets('tracker')->whereIn('target_id', $trackers->modelKeys())->pluck('target_id')->all();
-        $trackersWithHistory = $trackers->reject(fn (Tracker $tracker) => in_array($tracker->id, $restricted, true));
+        $restricted = $this->access->restrictedTargets('tracker')->whereIn('target_id', $all->modelKeys())->pluck('target_id')->all();
+        foreach ($all as $tracker) {
+            $tracker->setAttribute('entry_access_restricted', in_array($tracker->id, $restricted, true));
+        }
+        $trackersWithHistory = $trackers->reject(fn (Tracker $tracker) => $tracker->entry_access_restricted);
+        if ($trackersWithHistory->isEmpty()) {
+            return;
+        }
         $counts = $this->access->scopeEntries(Entry::query(), $public)
             ->whereIn('tracker_id', $trackersWithHistory->modelKeys())
             ->where(function (Builder $periods) use ($trackersWithHistory) {
@@ -83,9 +89,7 @@ class JourneyProgress
             })->selectRaw('tracker_id, COUNT(*) AS entry_count')->groupBy('tracker_id')->toBase()->pluck('entry_count', 'tracker_id');
 
         foreach ($trackers as $tracker) {
-            $blocked = in_array($tracker->id, $restricted, true);
-            $tracker->setAttribute('visible_entry_count', $blocked ? null : (int) ($counts[$tracker->id] ?? 0));
-            $tracker->setAttribute('entry_access_restricted', $blocked);
+            $tracker->setAttribute('visible_entry_count', $tracker->entry_access_restricted ? null : (int) ($counts[$tracker->id] ?? 0));
         }
     }
 }

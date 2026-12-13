@@ -34,7 +34,7 @@ Schedule edits are prospective. A current frequency rule remains effective throu
 
 ## U05.2 follow-up
 
-The [U05.2 guide](05.2-habit-completion-streaks.md) documents private quick check-ins, shared entry history and media, owner-only completion and streaks, the approved partial-period and pause rules, and the additive migration. Calendar and broader analytics remain for U05.3.
+The [U05.2 guide](05.2-habit-completion-streaks.md) documents private quick check-ins, shared entry history and media, owner-only completion and streaks, the approved partial-period and pause rules, and the additive migration. The [U05.3 guide](05.3-habit-calendar-integration.md) completes the calendar, selected-date history, per-series statistics and owner tracker views. Cross-tracker analytics remain for U06.
 
 ## Reference comparison
 

@@ -10,6 +10,7 @@ use App\Models\Moderation\ModerationAction;
 use App\Models\Tracking\Tag;
 use App\Models\Tracking\Tracker;
 use App\Services\Account\UserProfiles;
+use App\Services\Tracking\HabitProgress;
 use App\Services\Tracking\HabitSchedules;
 use App\Services\Tracking\JourneyProgress;
 use App\Services\Tracking\ManageTrackers;
@@ -17,7 +18,7 @@ use Illuminate\Http\Request;
 
 class TrackerController extends Controller
 {
-    public function index(Request $request, JourneyProgress $progress, UserProfiles $profiles, HabitSchedules $schedules)
+    public function index(Request $request, JourneyProgress $progress, UserProfiles $profiles, HabitSchedules $schedules, HabitProgress $habits)
     {
         $filters = $request->validate([
             'type' => ['in:all,journey,habit'],
@@ -25,6 +26,7 @@ class TrackerController extends Controller
             'visibility' => ['in:private,public,members_only'], 'sort' => ['in:recent,oldest,title'],
             'category_id' => ['integer', 'min:1'], 'tag_id' => ['integer', 'min:1'],
             'page' => ['integer', 'min:1'], 'per_page' => ['integer', 'between:1,30'],
+            'include_habit_progress' => ['sometimes', 'boolean'],
         ]);
         $owner = $request->user('web');
         $type = $filters['type'] ?? 'journey';
@@ -61,6 +63,9 @@ class TrackerController extends Controller
         $page = $query->orderBy('id')->paginate($filters['per_page'] ?? 12)->withQueryString();
         $progress->addCardCounts($page, false);
         $schedules->loadFor($page->getCollection());
+        if ($filters['include_habit_progress'] ?? true) {
+            $habits->addCardSummaries($page->getCollection());
+        }
         $ownerCanShare = $profiles->publiclyVisible($owner);
         foreach ($page as $tracker) {
             $tracker->setAttribute('entry_sharing_permitted', $ownerCanShare && $tracker->visibility === 'shared'

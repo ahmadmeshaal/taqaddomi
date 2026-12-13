@@ -41,6 +41,10 @@ class JourneyEntryResource extends JsonResource
 
                 return null;
             })->filter()->values(),
-        ] + ($this->tracker->isHabit() ? ['check_in' => $this->is_habit_check_in] : []);
+        ] + ($this->tracker->isHabit() ? ['check_in' => $this->is_habit_check_in]
+            + ($owner ? [
+                'backdated' => $this->activity_date->toDateString() !== $this->original_local_date?->toDateString(),
+                'saved_streak_eligible' => $this->streak_eligible,
+            ] : []) : []);
     }
 }

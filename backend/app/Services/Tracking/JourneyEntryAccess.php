@@ -31,7 +31,8 @@ class JourneyEntryAccess
 
     public function scopeEntries(Builder $entries, bool $public): Builder
     {
-        return $entries->whereNotIn('entries.id', $this->restrictedEntries())->when($public, fn (Builder $query) => $query->shared());
+        return $entries->whereNotIn('entries.id', $this->restrictedEntries())
+            ->when($public, fn (Builder $query) => $query->shared()->where('is_habit_check_in', false));
     }
 
     public function restrictedEntries(): Builder

@@ -13006,6 +13006,82 @@
           }
         }
       ]
+    },
+    {
+      "name": "User Habit Calendar U05.3",
+      "description": "Use the regular User sign-in requests and Postman cookie jar. Set habit_calendar_month to a tracker-local YYYY-MM and habit_activity_date to YYYY-MM-DD. Use a fresh guest cookie jar to verify public behavior independently.",
+      "item": [
+        {
+          "name": "Owner Habit calendar",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/calendar?month={{habit_calendar_month}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Owner calendar for a tracker-local YYYY-MM month. Omit month to use local today. Returns day states, frequency periods, and per-series statistics."
+          }
+        },
+        {
+          "name": "Public Habit calendar",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/calendar?month={{habit_calendar_month}}&audience=public",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "For a publicly accessible Habit. Returns navigation metadata and counts of authorized ordinary public entries only. Private check-ins and scoring data are excluded."
+          }
+        },
+        {
+          "name": "Owner Habit details and all-time activity",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/habit-progress",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Current progress, streaks and all-time recorded activity for the signed-in Habit owner."
+          }
+        },
+        {
+          "name": "Owner Habit cards and Dashboard rows",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers?type=habit&status=active",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "A paged owner list with a batched current progress and streak projection for each authorized Habit. Use type=all for mixed tracker lists."
+          }
+        },
+        {
+          "name": "Habit activity on a selected date",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/entries?date={{habit_activity_date}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Authorized entry history for the tracker-local YYYY-MM-DD date. Use the same User session as the calendar."
+          }
+        }
+      ]
     }
   ],
   "auth": {

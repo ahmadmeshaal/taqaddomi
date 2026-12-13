@@ -5,11 +5,11 @@ import { profileApi, profileMutation } from '../profile/profile-api'
 import { entryCount } from './journey-format'
 import './entries.css'
 
-export type EntryJourney = { id: number; title: string; start_date: string; local_today: string; day: number | null; type?: 'journey' | 'habit'; can_share_entries?: boolean }
+export type EntryJourney = { id: number; title: string; start_date: string; local_today: string; day: number | null; type?: 'journey' | 'habit'; can_share_entries?: boolean; can_check_in?: boolean }
 type Attachment = { id: number; type: 'image' | 'video' | 'link'; url: string }
 type Entry = {
   id: number; title: string | null; content: string | null; activity_date: string;
-  duration_minutes: number | null; check_in?: boolean; visibility: 'private' | 'public'; editable: boolean; attachments: Attachment[]
+  duration_minutes: number | null; check_in?: boolean; backdated?: boolean; saved_streak_eligible?: boolean; visibility: 'private' | 'public'; editable: boolean; attachments: Attachment[]
 }
 type Page<T> = { data: T[]; meta: { current_page: number; last_page: number; total?: number } }
 type Preview = { id: string; file: File; type: 'image' | 'video'; url: string }
@@ -238,6 +238,8 @@ export function JourneyHistory({ journey, ar, writable, visitor, date, chooseDat
         <time dateTime={entry.activity_date}><bdi>{entry.activity_date}</bdi></time></header>
       <span className="entry-visibility">{icon(entry.visibility === 'private' ? 'lock' : 'public')}
         {entry.visibility === 'private' ? (ar ? 'خاص' : 'Private') : (ar ? 'عام' : 'Public')}</span>
+      {entry.backdated ? <span className="entry-visibility">{icon('history')}{ar ? 'مسجل بأثر رجعي' : 'Backdated'}</span>
+        : entry.saved_streak_eligible === false && <span className="entry-visibility">{icon('event_busy')}{ar ? 'لا يُحتسب في السلسلة' : 'Does not count toward the streak'}</span>}
       {entry.duration_minutes && <span className="entry-visibility entry-duration">{icon('schedule')}{entry.duration_minutes} {ar ? 'دقيقة' : 'min'}</span>}
       {entry.content && <p>{entry.content}</p>}
       {entry.attachments.length > 0 && <ul className="entry-attachment-list">{entry.attachments.map(item => <li key={item.id}><Media item={item} ar={ar} /></li>)}</ul>}
@@ -260,7 +262,7 @@ export function DashboardEntry({ ar }: { ar: boolean }) {
   const [error, setError] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
-    profileApi.get('/trackers', { params: { status: 'active', page }, signal: controller.signal })
+    profileApi.get('/trackers', { params: { status: 'active', type: 'all', include_habit_progress: 0, page }, signal: controller.signal })
       .then(({ data }) => setResult(data)).catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
   }, [page])
@@ -269,12 +271,13 @@ export function DashboardEntry({ ar }: { ar: boolean }) {
   return <section className="entry-ui entry-page">
     <div className="entry-card">
       <header className="card-heading"><div className="heading-icon">{icon('edit_note')}</div>
-        <div><h1>{ar ? 'إضافة تقدم' : 'Add Entry'}</h1><p>{ar ? 'اختر رحلة نشطة.' : 'Select an active Journey.'}</p></div></header>
-      {error ? <p className="entry-error" role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load your Journeys.'}</p>
-        : !result ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading Journeys…'}</p>
-        : !result.data.length ? <p>{ar ? 'أنشئ رحلة أو أعد فتح رحلة لإضافة تقدم.' : 'Create or reopen a Journey to record progress.'}</p>
+        <div><h1>{ar ? 'إضافة تقدم' : 'Add Entry'}</h1><p>{ar ? 'اختر متتبعًا نشطًا.' : 'Select an active tracker.'}</p></div></header>
+      {error ? <p className="entry-error" role="alert">{ar ? 'تعذر تحميل المتتبعات.' : 'Could not load your trackers.'}</p>
+        : !result ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading trackers…'}</p>
+        : !result.data.length ? <p>{ar ? 'أنشئ متتبعًا أو أعد فتحه لإضافة تقدم.' : 'Create or reopen a tracker to record progress.'}</p>
         : <div className="tracker-choices">{result.data.map(journey => <button key={journey.id} type="button" className="tracker-picker"
-          onClick={() => setSelected(journey)}><span className="tracker-dot" /><strong>{journey.title}</strong>{icon('chevron_right')}</button>)}</div>}
+          disabled={journey.type === 'habit' && !journey.can_check_in}
+          onClick={() => setSelected(journey)}><span className="tracker-dot" /><strong>{journey.title}</strong>{icon(ar ? 'chevron_left' : 'chevron_right')}</button>)}</div>}
       {result && <Pager ar={ar} meta={result.meta} change={value => { setPage(value); setResult(null); setError(false) }} />}
       <Link to="/app/my-trackers" className="btn-tactile-white">{ar ? 'متتبعاتي' : 'My Trackers'}</Link>
     </div>

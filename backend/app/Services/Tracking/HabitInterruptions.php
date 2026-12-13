@@ -4,17 +4,52 @@ namespace App\Services\Tracking;
 
 use App\Models\Moderation\ModerationAction;
 use App\Models\Tracking\Tracker;
+use App\Models\Tracking\TrackerStatusEvent;
 use App\Services\Account\AccountAccess;
 use App\Services\Admin\ModerationContentAccess;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 
 class HabitInterruptions
 {
     public function for(Tracker $tracker, CarbonImmutable $now): array
     {
+        return $this->forTrackers(collect([$tracker]), $now)[$tracker->id];
+    }
+
+    public function forTrackers(Collection $trackers, CarbonImmutable $now, ?CarbonImmutable $from = null): array
+    {
+        $events = TrackerStatusEvent::query()->whereIn('tracker_id', $trackers->pluck('id'))
+            ->where('occurred_at', '<=', $now)
+            ->when($from, fn ($query) => $query->where(fn ($window) => $window->where('occurred_at', '>=', $from)
+                ->orWhere('id', TrackerStatusEvent::query()->from('tracker_status_events as preceding')
+                    ->select('preceding.id')->whereColumn('preceding.tracker_id', 'tracker_status_events.tracker_id')
+                    ->where('preceding.occurred_at', '<', $from)->latest('preceding.occurred_at')->latest('preceding.id')->limit(1))))
+            ->orderBy('occurred_at')->orderBy('id')->get()->groupBy('tracker_id');
+        $restrictions = ModerationAction::query()->whereIn('status', ['active', 'revoked', 'expired'])
+            ->where(fn ($query) => $query->where(fn ($action) => $action
+                ->where('target_type', 'tracker')->whereIn('target_id', $trackers->pluck('id'))
+                ->where('action_type', ModerationContentAccess::RESTRICTION))
+                ->orWhere(fn ($action) => $action->where('target_type', 'user')->whereIn('target_id', $trackers->pluck('user_id')->unique())
+                    ->whereIn('action_type', [AccountAccess::SUSPENSION, AccountAccess::BAN])))
+            ->where(fn ($query) => $query->where('starts_at', '<=', $now)
+                ->orWhere(fn ($legacy) => $legacy->whereNull('starts_at')->where('created_at', '<=', $now)))
+            ->when($from, fn ($query) => $query
+                ->where(fn ($ends) => $ends->whereNull('ends_at')->orWhere('ends_at', '>', $from))
+                ->where(fn ($ends) => $ends->whereNull('revoked_at')->orWhere('revoked_at', '>', $from)))
+            ->get()->groupBy(['target_type', 'target_id']);
+
+        return $trackers->mapWithKeys(fn (Tracker $tracker) => [$tracker->id => $this->windows(
+            $tracker, $now, $events[$tracker->id] ?? [],
+            [...($restrictions['tracker'][$tracker->id] ?? []), ...($restrictions['user'][$tracker->user_id] ?? [])],
+        )])->all();
+    }
+
+    private function windows(Tracker $tracker, CarbonImmutable $now, iterable $events, iterable $restrictions): array
+    {
         $windows = [];
         $start = null;
-        foreach ($tracker->statusEvents()->where('occurred_at', '<=', $now)->orderBy('occurred_at')->orderBy('id')->get() as $event) {
+        foreach ($events as $event) {
             $time = $event->occurred_at->toImmutable();
             if (in_array($event->new_status, ['completed', 'archived'], true)) {
                 $start ??= $time;
@@ -30,12 +65,6 @@ class HabitInterruptions
             $windows[] = [$start, null];
         }
 
-        $restrictions = ModerationAction::query()->whereIn('status', ['active', 'revoked', 'expired'])
-            ->where(fn ($query) => $query->where(fn ($action) => $action
-                ->where('target_type', 'tracker')->where('target_id', $tracker->id)
-                ->where('action_type', ModerationContentAccess::RESTRICTION))
-                ->orWhere(fn ($action) => $action->where('target_type', 'user')->where('target_id', $tracker->user_id)
-                    ->whereIn('action_type', [AccountAccess::SUSPENSION, AccountAccess::BAN])))->get();
         foreach ($restrictions as $restriction) {
             $from = ($restriction->starts_at ?? $restriction->created_at)->toImmutable();
             $end = $restriction->ends_at?->toImmutable();
