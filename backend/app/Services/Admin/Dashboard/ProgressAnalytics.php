@@ -85,9 +85,10 @@ class ProgressAnalytics
         ];
     }
 
-    private function trackerCounts(): array
+    public function trackerCounts(?int $userId = null): array
     {
-        $counts = AnalyticsQuery::counts(DB::table('trackers'), [
+        $query = DB::table('trackers')->when($userId !== null, fn (Builder $q) => $q->where('user_id', $userId));
+        $counts = AnalyticsQuery::counts($query, [
             'active_trackers' => "archived_at IS NULL AND status = 'active'",
             'completed_trackers' => "archived_at IS NULL AND status = 'completed'",
             'archived_trackers' => 'archived_at IS NOT NULL',

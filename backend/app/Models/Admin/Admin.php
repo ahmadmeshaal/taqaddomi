@@ -32,12 +32,18 @@ class Admin extends Authenticatable
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
             'auth_version' => 'integer',
+            'recovery_required' => 'boolean',
         ];
     }
 
     public function twoFactor(): HasOne
     {
         return $this->hasOne(AdminTwoFactor::class, 'admin_id');
+    }
+
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(AdminInvitation::class);
     }
 
     public function securityEvents(): HasMany
