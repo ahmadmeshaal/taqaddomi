@@ -12820,6 +12820,192 @@
           }
         }
       ]
+    },
+    {
+      "name": "User Journey Trackers U04.1",
+      "description": "Use the regular User session and X-CSRF-TOKEN. Replace the path placeholders with disposable test values.",
+      "item": [
+        {
+          "name": "List own journeys",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers?status=active&sort=recent&per_page=12",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create a private journey",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/trackers",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Reading journey\",\n  \"visibility\": \"private\",\n  \"tag_ids\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Read authorized journey",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Update owned journey",
+          "request": {
+            "method": "PATCH",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Read regularly.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Lifecycle: complete",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/complete",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Lifecycle: reopen",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/reopen",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Lifecycle: archive",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/archive",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Lifecycle: restore",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/restore",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "List active tags",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/tracker-tags",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "List public profile journeys",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/profiles/:username/trackers",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "auth": {

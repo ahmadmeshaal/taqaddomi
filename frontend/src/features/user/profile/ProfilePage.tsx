@@ -5,6 +5,7 @@ import { profileApi, profileMutation } from './profile-api'
 import type { Profile } from './profile-api'
 import './profile.css'
 import './settings.css'
+import { ProfileJourneys } from '../trackers/JourneyPages'
 
 export function PublicProfilePage() {
   const { username } = useParams()
@@ -331,6 +332,8 @@ export function ProfilePage({ username }: { username?: string }) {
                   </p>
                 )}
               </div>
+            ) : tab === 'trackers' ? (
+              <ProfileJourneys key={username ?? 'own'} username={username} ar={ar} />
             ) : (
               <p className="people-empty">
                 {ar
