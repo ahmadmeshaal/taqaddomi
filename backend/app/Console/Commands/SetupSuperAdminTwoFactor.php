@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Admin\Admin;
 use App\Models\Admin\AdminTwoFactor;
+use App\Services\Admin\AdminAccountSecurity;
 use App\Models\Security\SecurityEvent;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -148,10 +149,8 @@ class SetupSuperAdminTwoFactor extends Command
                 $existingTwoFactor->delete();
             }
 
-            // Increment auth_version to invalidate existing sessions
-            $lockedAdmin->auth_version = $lockedAdmin->auth_version + 1;
             $lockedAdmin->password = $password;
-            $lockedAdmin->save();
+            app(AdminAccountSecurity::class)->invalidateLocked($lockedAdmin);
 
             $twoFactor = new AdminTwoFactor();
 
@@ -162,16 +161,6 @@ class SetupSuperAdminTwoFactor extends Command
             $twoFactor->last_used_time_step = $timeStep;
 
             $twoFactor->save();
-
-            // Targeted session invalidation: only this admin's sessions
-            DB::table('admin_sessions')
-                ->where('user_id', $lockedAdmin->id)
-                ->delete();
-
-            // Also delete any pending sessions for this admin (sessions with NULL user_id but matching IP/agent would need more complex handling)
-            // For simplicity and security, we also clear all sessions that might be pending for this admin
-            // by checking session payload for admin_pending_admin_id
-            $this->invalidatePendingSessionsForAdmin($lockedAdmin->id);
 
             return true;
         });
@@ -203,29 +192,5 @@ class SetupSuperAdminTwoFactor extends Command
         $this->warn('These codes will not be displayed again.');
 
         return self::SUCCESS;
-    }
-
-    /**
-     * Invalidate pending authentication sessions for a specific admin.
-     * This handles sessions that may not have user_id set yet (pending auth state).
-     */
-    private function invalidatePendingSessionsForAdmin(int $adminId): void
-    {
-        // Get all admin sessions and check their payload for admin_pending_admin_id
-        $sessions = DB::table('admin_sessions')->get();
-
-        foreach ($sessions as $session) {
-            $payload = $session->payload;
-            // The payload is encrypted, so we need to decrypt it
-            // For simplicity, we'll use a broader approach: delete sessions for this admin
-            // and note that pending sessions without user_id are harder to target
-            // In practice, the ConfigureAdminSession middleware sets up the session
-            // and pending state is stored in the session itself, not in the database row
-            // The next middleware execution will handle validation
-        }
-
-        // Note: Since pending sessions don't have user_id set, we can't easily
-        // target them by admin_id. The auth_version check in the middleware
-        // will handle rejecting stale pending sessions on the next request.
     }
 }
