@@ -1,0 +1,43 @@
+.user-app-root .personal-dashboard :is(a, button, progress):focus-visible {
+  outline: 2px solid var(--user-accent-text); outline-offset: 3px;
+}
+.user-app-root .personal-dashboard .week-day { cursor: pointer; }
+.user-app-root .personal-dashboard .week-day:disabled { cursor: default; }
+.user-app-root .personal-dashboard .week-day[aria-pressed='true'] { outline: 2px solid var(--user-accent-text); outline-offset: -2px; }
+.user-app-root .personal-dashboard .week-day.has-activity .week-day-number { color: var(--user-on-primary); }
+.user-app-root .personal-dashboard .week-day-check .icon { font-size: 12px; }
+.user-app-root .personal-dashboard .today-progress-track {
+  appearance: none; display: block; box-sizing: border-box; width: 100%; border: 1px solid var(--user-control-border);
+  background: var(--user-elevated); accent-color: var(--user-accent-text);
+}
+.user-app-root .personal-dashboard .today-progress-track::-webkit-progress-bar { background: var(--user-elevated); }
+.user-app-root .personal-dashboard .today-progress-track::-webkit-progress-value { background: var(--user-accent-text); }
+.user-app-root .personal-dashboard .today-progress-track::-moz-progress-bar { background: var(--user-accent-text); }
+.user-app-root .personal-dashboard .today-tracker-copy a { color: var(--user-text); }
+.user-app-root .personal-dashboard .today-tracker-row .habit-check-in { flex: 0 0 auto; max-inline-size: 45%; text-align: end; }
+.user-app-root .personal-dashboard .today-tracker-action { cursor: pointer; white-space: normal; min-height: 34px; }
+.user-app-root .personal-dashboard .today-tracker-action:disabled { opacity: .75; cursor: default; }
+.user-app-root .personal-dashboard .today-tracker-row .habit-check-in small { display: block; color: var(--user-muted); font-size: 10px; }
+.user-app-root .personal-dashboard .today-tracker-row .habit-check-in small[role='alert'] { color: var(--user-error); }
+.user-app-root .personal-dashboard .dashboard-quick-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-start: 9px; padding-block-start: 11px;
+  border-block-start: 1px solid var(--user-border);
+}
+.user-app-root .personal-dashboard .dashboard-quick-actions button { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; font-size: 11px; }
+.user-app-root .personal-dashboard .dashboard-quick-actions .icon { font-size: 15px; }
+.user-app-root .personal-dashboard :is(.dashboard-quick-actions a, .calendar-selection a, .entry-history-item a) { color: var(--user-accent-text); font-weight: 800; }
+.user-app-root .personal-dashboard .dashboard-activity-column { min-width: 0; display: grid; gap: 15px; }
+.user-app-root .personal-dashboard .dashboard-activity .calendar-selection p { margin-block: 0 4px; color: var(--user-muted); font-size: 12px; }
+.user-app-root .personal-dashboard .dashboard-activity .calendar-selection a { font-size: 12px; }
+.user-app-root .personal-dashboard #dashboard-recent { scroll-margin-block-start: 85px; }
+.user-app-root .personal-dashboard #dashboard-recent .panel-heading button { padding: 6px 10px; font-size: 11px; }
+.user-app-root .personal-dashboard #dashboard-recent .entry-history-item small { color: var(--user-muted); }
+.user-app-root .personal-dashboard .dashboard-metrics .information-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.user-app-root .personal-dashboard .dashboard-metrics .information-grid > div { min-width: 0; }
+@media (max-width: 560px) {
+  .user-app-root .personal-dashboard .today-tracker-action { min-height: 36px; }
+  .user-app-root .personal-dashboard .dashboard-quick-actions button { min-height: 38px; }
+}
+.user-app-root .personal-dashboard .welcome-add-button { color: var(--user-on-primary) !important; }
+.user-app-root .personal-dashboard .calendar-day:disabled { background: transparent; color: var(--user-muted); }
+.user-app-root .personal-dashboard .dashboard-quick-actions a { font-size: 11px; }

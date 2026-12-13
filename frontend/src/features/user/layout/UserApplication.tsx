@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
-import { DashboardJourneys, JourneyDetails, MyJourneys } from '../trackers/JourneyPages'
+import { JourneyDetails, MyJourneys } from '../trackers/JourneyPages'
+import { PersonalDashboard } from './PersonalDashboard'
 import { DashboardEntry } from '../trackers/JourneyEntryPanels'
 import { userApi, userMutation } from '../auth/user-api'
 import { VerificationBanner } from '../auth/UserRecovery'
@@ -337,7 +338,7 @@ export function UserApplication({
             ) : current === 'add-entry' ? (
               <DashboardEntry ar={ar} />
             ) : current === 'dashboard' ? (
-              <Dashboard name={user.full_name} ar={ar} />
+              <PersonalDashboard name={user.full_name} ar={ar} />
             ) : (
               <section className="today-panel">
                 <h1>
@@ -387,137 +388,5 @@ export function UserApplication({
         </nav>
       </div>
     </div>
-  )
-}
-
-function Dashboard({ name, ar }: { name: string; ar: boolean }) {
-  const [today] = useState(() => new Date()),
-    locale = ar ? 'ar' : 'en'
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(today)
-    day.setDate(today.getDate() - ((today.getDay() + 6) % 7) + i)
-    return day
-  })
-  return (
-    <>
-      <section className="dashboard-welcome">
-        <div>
-          <span className="dashboard-date">
-            {today.toLocaleDateString(locale, {
-              weekday: 'long',
-              month: 'long',
-              day: 'numeric',
-            })}
-          </span>
-          <h1>
-            {ar
-              ? 'مرحباً'
-              : today.getHours() < 12
-                ? 'Good morning'
-                : today.getHours() < 18
-                  ? 'Good afternoon'
-                  : 'Good evening'}
-            , <span id="greeting-name">{name.split(' ')[0]}</span>{' '}
-            <span className="wave">✦</span>
-          </h1>
-          <p>
-            {ar
-              ? 'يوم جديد وفرصة جديدة لتقدمك.'
-              : 'A fresh day is a fresh chance to show up for yourself.'}
-          </p>
-        </div>
-        <Link
-          className="btn-tactile-green welcome-add-button"
-          to="/app/add-entry"
-        >
-          <Icon>add</Icon>
-          {ar ? 'سجّل تقدم اليوم' : 'Log today’s progress'}
-        </Link>
-      </section>
-      <section className="week-panel" aria-labelledby="week-title">
-        <div className="week-heading">
-          <div>
-            <span className="dashboard-eyebrow">
-              {ar ? 'أسبوعك، يوماً بيوم' : 'YOUR WEEK, ONE DAY AT A TIME'}
-            </span>
-            <h2 id="week-title">{ar ? 'إيقاع الأسبوع' : 'Weekly rhythm'}</h2>
-          </div>
-          <span className="week-summary">
-            {ar ? 'البيانات غير متاحة' : 'Data unavailable'}
-          </span>
-        </div>
-        <div className="week-strip">
-          {days.map((day) => (
-            <div
-              key={day.toISOString()}
-              className={
-                'week-day' +
-                (day.toDateString() === today.toDateString() ? ' is-today' : '')
-              }
-            >
-              <span className="week-day-name">
-                {day.toLocaleDateString(locale, { weekday: 'short' })}
-              </span>
-              <span className="week-day-number">{day.getDate()}</span>
-              <span
-                className="week-day-check"
-                aria-label={ar ? 'النشاط غير متاح' : 'Activity unavailable'}
-              >
-                —
-              </span>
-            </div>
-          ))}
-        </div>
-      </section>
-      <div className="dashboard-workspace">
-        <section className="today-panel">
-          <div className="today-panel-heading">
-            <div>
-              <span className="dashboard-eyebrow">
-                {ar ? 'اجعل لليوم معنى' : 'MAKE TODAY COUNT'}
-              </span>
-              <h2>{ar ? 'تركيزك اليوم' : 'Your focus for today'}</h2>
-            </div>
-          </div>
-          <div className="today-tracker-list">
-            <DashboardJourneys ar={ar} />
-          </div>
-        </section>
-        <aside className="dashboard-aside">
-          <section className="daily-note">
-            <span className="daily-note-icon icon">wb_sunny</span>
-            <span className="dashboard-eyebrow">
-              {ar ? 'فكرة اليوم' : 'A THOUGHT FOR TODAY'}
-            </span>
-            <blockquote>
-              {ar
-                ? '«خطوات صغيرة كل يوم تصنع تغييراً كبيراً.»'
-                : '“Small steps every day add up to big change.”'}
-            </blockquote>
-            <p>
-              {ar
-                ? 'لا تحتاج إلى يوم مثالي. خطوة صغيرة تكفي.'
-                : 'You don’t need a perfect day. Just one small step.'}
-            </p>
-          </section>
-          <Link className="community-nudge" to="/app/community-feed">
-            <span className="community-nudge-icon icon">diversity_3</span>
-            <span>
-              <strong>
-                {ar
-                  ? 'القليل من الدعم يصنع فرقاً'
-                  : 'A little support goes a long way'}
-              </strong>
-              <small>
-                {ar
-                  ? 'شاهد ما يفعله المجتمع'
-                  : 'See what the community is up to'}
-              </small>
-            </span>
-            <span className="icon nudge-arrow">arrow_forward</span>
-          </Link>
-        </aside>
-      </div>
-    </>
   )
 }

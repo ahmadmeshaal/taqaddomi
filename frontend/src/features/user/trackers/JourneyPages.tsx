@@ -12,7 +12,7 @@ import './journeys.css'
 
 type Category = { id: number; name_en: string; name_ar: string }
 type Tag = { id: number; name: string }
-type Journey = EntryJourney & {
+export type Journey = EntryJourney & {
   id: number; title: string; description: string | null; visibility: string;
   status: string; archived: boolean; start_date: string; target_date: string | null;
   category: Category | null; tags: Tag[]; owner: boolean; entry_count?: number | null
@@ -174,35 +174,8 @@ export function MyJourneys() {
       : result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} journey={journey} ar={ar} refresh={() => setRevision(value => value + 1)} />)}</div>
       : <section className="empty-state"><div className="empty-icon">{icon('track_changes')}</div><h2>{ar ? 'لا توجد متتبعات' : 'No trackers found'}</h2></section>}
     {result && <Pager page={result} ar={ar} change={setPage} />}
-    {editing && <Editor ar={ar} close={() => setEditing(false)} saved={journey => navigate('/app/my-trackers/' + journey.id)} />}
+    {editing && <TrackerEditor ar={ar} close={() => setEditing(false)} saved={journey => navigate('/app/my-trackers/' + journey.id)} />}
   </div>
-}
-
-export function DashboardJourneys({ ar }: { ar: boolean }) {
-  const [journeys, setJourneys] = useState<Journey[] | null>(null)
-  const [error, setError] = useState(false)
-  useEffect(() => {
-    const controller = new AbortController()
-    profileApi.get<Page>('/trackers', { params: { status: 'active', per_page: 3, type: 'all' }, signal: controller.signal })
-      .then(response => setJourneys(response.data.data)).catch(() => { if (!controller.signal.aborted) setError(true) })
-    return () => controller.abort()
-  }, [])
-  if (error) return <p role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load Journeys.'}</p>
-  if (!journeys) return <p role="status">{ar ? 'جارٍ تحميل الرحلات…' : 'Loading Journeys…'}</p>
-  if (!journeys.length) return <div className="today-empty">{icon('track_changes')}
-    <h3>{ar ? 'لا توجد متتبعات نشطة' : 'No active trackers'}</h3>
-    <Link className="btn-tactile-green" to="/app/my-trackers">{ar ? 'متتبعاتي' : 'My Trackers'}</Link>
-  </div>
-  return <>{journeys.map(journey => <article key={journey.id} className="today-tracker-row">
-    <span className="today-tracker-icon">{icon(journey.type === 'habit' ? 'spa' : 'track_changes')}</span>
-    <div className="today-tracker-copy"><strong><Link to={'/app/my-trackers/' + journey.id}>{journey.title}</Link></strong>
-      <small>{journey.type === 'habit' ? describeSchedule(journey.schedule, ar) : journey.day !== null && (ar ? 'اليوم ' : 'Day ') + journey.day}
-        {journey.day !== null && journey.entry_count != null && ' · '}
-        {journey.entry_count != null && entryCount(journey.entry_count, ar) + (ar ? ' إجمالًا' : ' total')}</small>
-      {journey.habit_progress && <HabitCardProgress progress={journey.habit_progress} ar={ar} />}
-    </div>
-    <Link className="today-tracker-action" to={'/app/my-trackers/' + journey.id}>{ar ? 'عرض' : 'View'}</Link>
-  </article>)}</>
 }
 
 export function PublicJourney() {
@@ -302,20 +275,20 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
       changeMonth={value => { setMonth(value); setDate('') }} choose={chooseDate} statistics={setStatistics} />
     <JourneyHistory journey={journey} ar={ar} visitor={visitor} date={date} chooseDate={chooseDate} revision={revision}
       entriesChanged={refreshActivity} writable={journey.owner && !visitor && (habit ? journey.can_check_in === true : status === 'active')} />
-    {editing && <Editor ar={ar} journey={journey} close={() => setEditing(false)} saved={updated => {
+    {editing && <TrackerEditor ar={ar} journey={journey} close={() => setEditing(false)} saved={updated => {
       setJourney(updated); setEditing(false); refreshActivity()
     }} />}
   </div>
 }
 
-function Editor({ ar, journey, close, saved }: { ar: boolean; journey?: Journey; close: () => void; saved: (journey: Journey) => void }) {
+export function TrackerEditor({ ar, journey, initialType, close, saved }: { ar: boolean; journey?: Journey; initialType?: Journey['type']; close: () => void; saved: (journey: Journey) => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [tags, setTags] = useState<Tag[]>([])
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [type, setType] = useState<'journey' | 'habit'>(journey?.type ?? 'journey')
+  const [type, setType] = useState<'journey' | 'habit'>(journey?.type ?? initialType ?? 'journey')
   const configured = journey?.pending_schedule ?? journey?.schedule
   const [kind, setKind] = useState<'' | 'daily' | 'weekdays' | 'week' | 'month'>(configured?.rule_type === 'frequency' ? configured.frequency_period ?? 'week'
     : configured?.rule_type ?? (journey?.type === 'habit' ? '' : 'daily'))

@@ -4,6 +4,7 @@ import { profileApi } from '../profile/profile-api'
 import { entryCount, formatActivityDate } from './journey-format'
 import type { HabitPeriod } from './HabitActivity'
 import { habitPeriodStatus } from './habit-schedules'
+import { ActivityCalendarDay, ActivityCalendarGrid, CalendarMonthControls } from './ActivityCalendar'
 
 export type JourneyStatistics = {
   elapsed_days: number | null
@@ -36,18 +37,7 @@ type Calendar = {
   days: CalendarDay[]
 } & ({ type?: never; statistics: JourneyStatistics } | { type: 'habit'; statistics?: HabitMonthStatistics; periods?: HabitPeriod[] })
 
-const weekdays = [
-  ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-  ['أحد', 'اثن', 'ثلا', 'أرب', 'خمي', 'جمع', 'سبت'],
-]
 const icon = (value: string) => <span className="icon" aria-hidden="true">{value}</span>
-const monthDate = (month: string) => new Date(month + '-01T00:00:00Z')
-
-function adjacentMonth(month: string, delta: number) {
-  const date = monthDate(month)
-  date.setUTCMonth(date.getUTCMonth() + delta)
-  return date.toISOString().slice(0, 7)
-}
 
 const dayIcons = { completed: 'check_circle', failed: 'cancel', in_progress: 'schedule', skipped: 'pause_circle', unscheduled: 'remove' }
 const units = { day: ['Days', 'الأيام'], week: ['Weeks', 'الأسابيع'], month: ['Months', 'الأشهر'] }
@@ -127,24 +117,13 @@ export function JourneyCalendar({ id, ar, habit, visitor, month, selected, revis
 
   const current = result?.key === key ? result : undefined
   const calendar = current?.data
-  const locale = ar ? 'ar' : 'en'
-  const monthLabel = calendar
-    ? new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC', calendar: 'gregory' }).format(monthDate(calendar.month))
-    : ''
+
   const dayList = calendar ? new Map(calendar.days.map(day => [day.date, day])) : null
   return <section className="details-panel calendar-panel" aria-labelledby="journey-calendar-heading" aria-busy={!current}>
     <div className="panel-heading calendar-heading">
       <div><span className="panel-eyebrow">{ar ? 'النشاط اليومي' : 'DAILY ACTIVITY'}</span>
         <h2 id="journey-calendar-heading">{ar ? 'تقويم النشاط' : 'Activity Calendar'}</h2></div>
-      <div className="calendar-month-controls">
-        <button type="button" className="calendar-nav-button" aria-label={ar ? 'الشهر السابق' : 'Previous month'}
-          disabled={!calendar || calendar.month <= calendar.minimum_month}
-          onClick={() => calendar && changeMonth(adjacentMonth(calendar.month, -1))}>{icon(ar ? 'chevron_right' : 'chevron_left')}</button>
-        <strong aria-live="polite">{monthLabel || (ar ? 'الشهر' : 'Month')}</strong>
-        <button type="button" className="calendar-nav-button" aria-label={ar ? 'الشهر التالي' : 'Next month'}
-          disabled={!calendar || calendar.month >= calendar.maximum_month}
-          onClick={() => calendar && changeMonth(adjacentMonth(calendar.month, 1))}>{icon(ar ? 'chevron_left' : 'chevron_right')}</button>
-      </div>
+      <CalendarMonthControls calendar={calendar} ar={ar} changeMonth={changeMonth} />
     </div>
     {!current && <p role="status">{ar ? 'جارٍ تحميل التقويم…' : 'Loading activity calendar…'}</p>}
     {current?.problem !== undefined && <div className="calendar-feedback">
@@ -155,9 +134,7 @@ export function JourneyCalendar({ id, ar, habit, visitor, month, selected, revis
         onClick={() => setRetry(value => value + 1)}>{ar ? 'إعادة المحاولة' : 'Retry'}</button>}
     </div>}
     {calendar && <>
-      <div className="calendar-weekdays" aria-hidden="true">{weekdays[Number(ar)].map(day => <span key={day}>{day}</span>)}</div>
-      <div className="calendar-grid" role="group" aria-label={habit ? (ar ? 'أيام العادة' : 'Habit days') : (ar ? 'أيام الرحلة' : 'Journey days')}>
-        {Array.from({ length: calendar.first_weekday }, (_, offset) => <span className="calendar-empty-cell" key={'blank-' + offset} aria-hidden="true" />)}
+      <ActivityCalendarGrid ar={ar} firstWeekday={calendar.first_weekday} label={habit ? (ar ? 'أيام العادة' : 'Habit days') : (ar ? 'أيام الرحلة' : 'Journey days')}>
         {Array.from({ length: calendar.days_in_month }, (_, offset) => {
           const date = calendar.month + '-' + String(offset + 1).padStart(2, '0')
           const activity = dayList?.get(date)
@@ -173,18 +150,11 @@ export function JourneyCalendar({ id, ar, habit, visitor, month, selected, revis
               : entryCount(activity?.entry_count ?? 0, ar),
             activity?.has_private_entries ? (ar ? 'تتضمن سجلات خاصة' : 'includes private entries') : undefined,
           ].filter(Boolean).join(ar ? '، ' : ', ')
-          return <button type="button" key={date} data-date={date} data-state={state} disabled={unavailable} aria-label={label}
-            aria-pressed={active} aria-current={today ? 'date' : undefined}
-            className={'calendar-day' + ((activity?.entry_count ?? 0) > 0 ? ' has-entries' : '') + (active ? ' is-selected' : '') + (today ? ' is-today' : '')
-              + (activity?.has_private_entries ? ' includes-private' : '')}
-            onClick={() => choose(date)}>
-            <span className="calendar-day-number">{new Intl.NumberFormat(locale).format(offset + 1)}</span>
-            {activity && activity.entry_count > 0 && <span className="calendar-day-count" aria-hidden="true">{activity.entry_count > 99 ? '99+' : activity.entry_count}</span>}
-            {indicator && <span className="habit-day-status" aria-hidden="true">{icon(indicator)}</span>}
-            {activity?.has_private_entries && <span className="calendar-day-lock" aria-hidden="true">{icon('lock')}</span>}
-          </button>
+          return <ActivityCalendarDay key={date} date={date} state={state} disabled={unavailable} label={label}
+            active={active} today={today} ar={ar} count={activity?.entry_count} indicator={indicator}
+            privateActivity={activity?.has_private_entries} choose={choose} />
         })}
-      </div>
+      </ActivityCalendarGrid>
       {calendar.type === 'habit' && calendar.statistics && calendar.days.some(day => day.state && day.state in dayIcons) &&
         <ul className="habit-calendar-legend">
           {Object.entries(dayIcons).filter(([state]) => calendar.days.some(day => day.state === state)).map(([state, symbol]) =>

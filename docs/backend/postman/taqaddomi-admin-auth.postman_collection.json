@@ -13082,6 +13082,40 @@
           }
         }
       ]
+    },
+    {
+      "name": "User Personal Dashboard U06.1",
+      "description": "Sign into the regular User session first. Use dashboard_month (YYYY-MM) and dashboard_date (YYYY-MM-DD) for account-local navigation.",
+      "item": [
+        {
+          "name": "Personal dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/dashboard",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Owner-only safe profile, lifecycle counts, active tracker cards, weekly rhythm, calendar, monthly statistics, and recent activity."
+          }
+        },
+        {
+          "name": "Dashboard calendar and selected-day history",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/dashboard/activity?month={{dashboard_month}}&date={{dashboard_date}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Owner activity grouped by logging date in the account timezone. Omit date for the recent list. This read skips active tracker scoring."
+          }
+        }
+      ]
     }
   ],
   "auth": {

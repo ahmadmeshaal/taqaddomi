@@ -44,7 +44,7 @@ export function HabitCardProgress({ progress, ar }: { progress: HabitProgress; a
   </small>
 }
 
-export function HabitCheckIn({ id, ar, onSaved, disabled }: { id: number; ar: boolean; onSaved?: () => void; disabled?: boolean }) {
+export function HabitCheckIn({ id, ar, onSaved, disabled, dashboard }: { id: number; ar: boolean; onSaved?: () => void; disabled?: boolean; dashboard?: boolean }) {
   const key = useRef<string | null>(null)
   const sending = useRef(false)
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
@@ -66,7 +66,7 @@ export function HabitCheckIn({ id, ar, onSaved, disabled }: { id: number; ar: bo
   }
 
   return <div className="habit-check-in">
-    <button type="button" className={'tracker-status-button' + (state === 'saved' ? ' is-completed' : '')}
+    <button type="button" className={(dashboard ? 'today-tracker-action' : 'tracker-status-button') + (state === 'saved' ? ' is-completed' : '')}
       disabled={disabled || state === 'saving'} onClick={() => void checkIn()}>
       {icon(state === 'saved' ? 'check_circle' : 'radio_button_unchecked')}
       {state === 'saving' ? (ar ? 'جارٍ التسجيل…' : 'Checking in…')

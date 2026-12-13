@@ -3,6 +3,7 @@
 use App\Http\Controllers\User\HabitProgressController;
 use App\Http\Controllers\User\JourneyCalendarController;
 use App\Http\Controllers\User\JourneyEntryController;
+use App\Http\Controllers\User\PersonalDashboardController;
 use App\Http\Controllers\User\TrackerController;
 use Illuminate\Support\Facades\Route;
 
@@ -12,6 +13,8 @@ Route::middleware('throttle:user-auth-read')->group(function () {
     Route::get('/profiles/{username}/trackers', [TrackerController::class, 'profile'])->name('profile');
 });
 Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group(function () {
+    Route::get('/dashboard', [PersonalDashboardController::class, 'show'])->name('dashboard');
+    Route::get('/dashboard/activity', [PersonalDashboardController::class, 'activity'])->name('dashboard-activity');
     Route::get('/trackers', [TrackerController::class, 'index'])->name('index');
     Route::get('/trackers/{id}/habit-progress', HabitProgressController::class)->whereNumber('id')->name('habit-progress');
     Route::get('/tracker-tags', [TrackerController::class, 'tags'])->name('tags');

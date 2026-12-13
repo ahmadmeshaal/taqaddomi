@@ -178,7 +178,7 @@ function Composer({ journey, ar, entry, selectedDate, cancel, saved }: ComposerP
   </form>
 }
 
-function EntryDialog({ cancel, ...props }: ComposerProps) {
+export function EntryDialog({ cancel, ...props }: ComposerProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => { dialog.current?.showModal() }, [])
   return <dialog ref={dialog} className="entry-dialog entry-ui" aria-labelledby="entry-form-title" onCancel={event => {

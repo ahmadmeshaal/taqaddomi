@@ -113,6 +113,34 @@ class HabitProgress
             ->toBase()->cursor();
 
         $activity = [];
+        foreach ($this->scoreRows($rows, $rulesByTracker, $pausesByTracker, $todayByTracker, $now) as [$row, $eligible]) {
+            $trackerId = $row->tracker_id;
+            $date = substr($row->activity_date, 0, 10);
+            $activity[$trackerId][$date] ??= ['entries' => 0, 'eligible' => 0, 'minutes' => 0, 'private' => false];
+            $activity[$trackerId][$date]['entries']++;
+            $activity[$trackerId][$date]['eligible'] += (int) $eligible;
+            $activity[$trackerId][$date]['minutes'] += (int) $row->duration_minutes;
+            $activity[$trackerId][$date]['private'] = $activity[$trackerId][$date]['private'] || $row->visibility !== 'shared';
+        }
+
+        return $activity;
+    }
+
+    public function loggedActivity(Builder $entries, Collection $habits, CarbonImmutable $now): iterable
+    {
+        $today = $habits->mapWithKeys(fn (Tracker $tracker) => [$tracker->id => $now->setTimezone($tracker->timezone)->startOfDay()])->all();
+        $rules = $habits->isEmpty() ? collect() : HabitRuleVersion::whereIn('tracker_id', $habits->pluck('id'))
+            ->orderBy('effective_from')->get()->groupBy('tracker_id');
+        $pauses = $habits->isEmpty() ? [] : $this->interruptions->forTrackers($habits, $now);
+        $rows = $entries->select(['entries.tracker_id', 'entries.activity_date', 'entries.original_local_date', 'entries.created_at',
+            'entries.streak_eligible', 'entries.habit_request_key', 'entries.duration_minutes'])
+            ->orderBy('entries.tracker_id')->orderBy('entries.activity_date')->orderBy('entries.id')->toBase()->cursor();
+
+        return $this->scoreRows($rows, $rules, $pauses, $today, $now);
+    }
+
+    private function scoreRows(iterable $rows, Collection $rulesByTracker, array $pausesByTracker, array $todayByTracker, CarbonImmutable $now): iterable
+    {
         $trackerId = null;
         $ruleIndex = 0;
         $previousDate = null;
@@ -122,8 +150,8 @@ class HabitProgress
             if ($trackerId !== $row->tracker_id) {
                 $trackerId = $row->tracker_id;
                 $rules = ($rulesByTracker[$trackerId] ?? collect())->values()->all();
-                $pauses = $pausesByTracker[$trackerId];
-                $today = $todayByTracker[$trackerId];
+                $pauses = $pausesByTracker[$trackerId] ?? [];
+                $today = $todayByTracker[$trackerId] ?? null;
                 $ruleIndex = 0;
                 $previousDate = null;
             }
@@ -134,32 +162,29 @@ class HabitProgress
                     $ruleIndex++;
                 }
                 $rule = $rules[$ruleIndex] ?? null;
-                $day = CarbonImmutable::parse($date, $today->timezone);
-                $scheduled = $rule && $rule->effective_from->toDateString() <= $date
-                    && ($rule->effective_to === null || $rule->effective_to->toDateString() > $date)
-                    && $this->periods->scheduled($rule, $day);
+                $scheduled = false;
                 $cutoff = null;
-                if ($scheduled) {
-                    [, , $start, $end] = $this->streaks->window($rule, $day);
-                    $cutoff = $this->interruptions->overlapping($pauses, $start, $end)[0] ?? null;
+                if ($today && $rule && $rule->effective_from->toDateString() <= $date
+                    && ($rule->effective_to === null || $rule->effective_to->toDateString() > $date)) {
+                    $day = CarbonImmutable::parse($date, $today->timezone);
+                    $scheduled = $this->periods->scheduled($rule, $day);
+                    if ($scheduled) {
+                        [, , $start, $end] = $this->streaks->window($rule, $day);
+                        $cutoff = $this->interruptions->overlapping($pauses, $start, $end)[0] ?? null;
+                    }
                 }
-                $activity[$trackerId][$date] = ['entries' => 0, 'eligible' => 0, 'minutes' => 0, 'private' => false];
             }
 
-            $activity[$trackerId][$date]['entries']++;
-            $activity[$trackerId][$date]['minutes'] += (int) $row->duration_minutes;
-            $activity[$trackerId][$date]['private'] = $activity[$trackerId][$date]['private'] || $row->visibility !== 'shared';
+            $eligible = false;
             if ($scheduled && $row->streak_eligible && substr($row->original_local_date, 0, 10) === $date) {
                 $written = CarbonImmutable::parse($row->created_at, 'UTC');
                 // Request-keyed activity is written under the same locks as lifecycle changes.
                 // A new write after a same-second interruption cannot be marked eligible.
-                if ($written->lte($now) && ($cutoff === null || $written->lt($cutoff)
-                    || ($row->habit_request_key !== null && $written->eq($cutoff)))) {
-                    $activity[$trackerId][$date]['eligible']++;
-                }
+                $eligible = $written->lte($now) && ($cutoff === null || $written->lt($cutoff)
+                    || ($row->habit_request_key !== null && $written->eq($cutoff)));
             }
-        }
 
-        return $activity;
+            yield [$row, $eligible];
+        }
     }
 }

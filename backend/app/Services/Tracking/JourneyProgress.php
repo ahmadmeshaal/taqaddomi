@@ -8,6 +8,7 @@ use App\Models\Tracking\Tracker;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\ValidationException;
 
 class JourneyProgress
@@ -67,8 +68,12 @@ class JourneyProgress
 
     public function addCardCounts(LengthAwarePaginator $page, bool $public): void
     {
-        $trackers = $page->getCollection()->filter(fn (Tracker $tracker) => $tracker->isJourney());
-        $all = $page->getCollection();
+        $this->loadCardCounts(new Collection($page->items()), $public);
+    }
+
+    public function loadCardCounts(Collection $all, bool $public): void
+    {
+        $trackers = $all->filter(fn (Tracker $tracker) => $tracker->isJourney());
         if ($all->isEmpty()) {
             return;
         }
