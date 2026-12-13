@@ -532,3 +532,10 @@ The new and affected Journey suites passed 18 cases and 290 assertions on each o
 Implemented Habit creation, editing, taxonomy, visibility, lifecycle and mixed tracker views using the shared tracker system. Daily, selected weekdays, weekly frequency and monthly frequency use the existing rule-version table and tracker-local dates. Prospective changes retain the current rule through the applicable boundary and preserve past schedules and entries. Public projections keep pending schedules and Habit activity private. No migration is required. See the [Habit API, policy and visual guide](docs/frontend/user/05-habit-trackers.md).
 
 Focused SQLite and isolated MariaDB verification covered 24 cases and 451 assertions per engine across the final and unaffected runs. Two live Edge-to-Laravel Habit workflows and one mocked Journey workflow passed. TypeScript, the production build, focused Oxlint and Pint passed. The worktree starts at verified U04.3 commit 5ce25ec and all 18 unrelated files matched their saved hashes. Partial-period scoring, archive interruption, Habit completion and streaks remain for U05.2.
+
+
+## U05.2 — Habit Check-ins, Completion Rules & Streak Engine
+
+Implemented private Habit quick check-ins, shared progress-entry and protected-media workflows, owner-only period completion and current/longest streaks, and expanded personal export with rule-manifest rechecks. Scoring derives from tracker-local dates, effective schedules, saved eligibility and lifecycle/moderation history. The four approved decisions and deployment steps for the additive migration are in [the U05.2 guide](docs/frontend/user/05.2-habit-completion-streaks.md).
+
+SQLite passed 48 focused cases and 628 assertions, plus five export cases and 34 assertions. MariaDB passed 49 cases and 633 assertions, including an InnoDB concurrency case. Two live Edge workflows covered desktop light and Arabic RTL mobile dark, and two existing live scheduling workflows passed. TypeScript, production build, focused Oxlint and Pint passed. All 18 unrelated unfinished files matched their backup hashes. U05.3 remains unstarted.

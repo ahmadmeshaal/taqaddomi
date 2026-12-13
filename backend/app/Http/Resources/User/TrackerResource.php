@@ -3,6 +3,7 @@
 namespace App\Http\Resources\User;
 
 use App\Models\Tracking\HabitRuleVersion;
+use App\Services\Admin\ModerationContentAccess;
 use App\Services\Tracking\ManageTrackers;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -32,12 +33,14 @@ class TrackerResource extends JsonResource
             'category' => $this->category?->only(['id', 'name_en', 'name_ar']),
             'tags' => $this->tags->map->only(['id', 'name']),
             'owner' => $owner,
-            'can_share_entries' => ! $habit && $owner && ($this->entry_sharing_permitted
+            'can_share_entries' => $owner && ($this->entry_sharing_permitted
                 ?? ($this->visibility === 'shared' && app(ManageTrackers::class)->visible($this->resource, $viewer))),
             'entry_count' => $this->visible_entry_count,
         ] + ($habit ? [
             'schedule' => $this->schedule($this->currentHabitSchedule, $owner),
         ] + ($owner ? [
+            'can_check_in' => $this->canAcceptEntries() && $today->toDateString() >= $this->start_date->toDateString()
+                && ! ($this->entry_access_restricted ?? app(ModerationContentAccess::class)->directlyRestricted($this->resource)),
             'timezone' => $this->timezone,
             'pending_schedule' => $this->schedule($this->pendingHabitSchedule, true),
         ] : []) : []);

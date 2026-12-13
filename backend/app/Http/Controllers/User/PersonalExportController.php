@@ -64,8 +64,8 @@ class PersonalExportController extends Controller
 
             $manifest = json_decode($export->selection, true);
             abort_unless(is_array($manifest) && isset($manifest['categories']), 403);
-            if ((in_array('tracking', $manifest['categories'], true) && ! isset($manifest['entries']))
-                || ! app(PersonalExportScope::class)->permitsManifest($user, $manifest['message_ids'] ?? [], $manifest['media_ids'] ?? [], $manifest['entries'] ?? null)) {
+            if ((in_array('tracking', $manifest['categories'], true) && ! isset($manifest['entries'], $manifest['habit_rules']))
+                || ! app(PersonalExportScope::class)->permitsManifest($user, $manifest['message_ids'] ?? [], $manifest['media_ids'] ?? [], $manifest['entries'] ?? null, $manifest['habit_rules'] ?? null)) {
                 $export->forceFill(['status' => 'expired', 'expires_at' => now()])->save();
 
                 return [null, $export];

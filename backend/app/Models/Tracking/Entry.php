@@ -18,6 +18,8 @@ class Entry extends Model
 
     protected $table = 'entries';
 
+    protected $hidden = ['habit_request_key', 'habit_request_fingerprint'];
+
     protected $fillable = ['title', 'content', 'duration_minutes', 'visibility'];
 
     protected function casts(): array
@@ -27,6 +29,7 @@ class Entry extends Model
             'original_local_date' => 'date',
             'duration_minutes' => 'integer',
             'streak_eligible' => 'boolean',
+            'is_habit_check_in' => 'boolean',
         ];
     }
 

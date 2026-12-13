@@ -32,9 +32,9 @@ The initial schedule is effective from the tracker's start date. An omitted star
 
 Schedule edits are prospective. A current frequency rule remains effective through the current week or month. From a fixed-day rule, another fixed-day rule starts the next day, and an incoming frequency rule starts at its next period boundary. Switching from one frequency unit to another uses the outgoing rule's next boundary. This preserves the outgoing period and can produce an initial partial period for the incoming rule. An upcoming version can be amended before it takes effect without moving the boundary. Edits do not backfill missing legacy schedules or alter recorded activity.
 
-## U05.2 handoff
+## U05.2 follow-up
 
-Resolve the saved rule effective on each tracker-local date and respect the interval endpoints. Use the lifecycle events and immutable original logging dates when implementing eligibility. A change between frequency units resets the measurement series. Partial first-period scoring and archive interruption rules still need an approved calculation. This checkpoint stores the inputs and leaves those outcomes open. Habit check-ins, streaks, calendars, analytics and reminders remain deferred. Permanent purging still awaits a retention policy.
+The [U05.2 guide](05.2-habit-completion-streaks.md) documents private quick check-ins, shared entry history and media, owner-only completion and streaks, the approved partial-period and pause rules, and the additive migration. Calendar and broader analytics remain for U05.3.
 
 ## Reference comparison
 

@@ -7,6 +7,7 @@ import { JourneyHistory, type EntryJourney } from './JourneyEntryPanels'
 import { JourneyCalendar, type JourneyStatistics } from './JourneyCalendar'
 import { entryCount, formatActivityDate } from './journey-format'
 import { days, describeSchedule, scheduleFields, type Schedule } from './habit-schedules'
+import { HabitActivity, HabitCheckIn } from './HabitActivity'
 import './journeys.css'
 
 type Category = { id: number; name_en: string; name_ar: string }
@@ -15,7 +16,7 @@ type Journey = EntryJourney & {
   id: number; title: string; description: string | null; visibility: string;
   status: string; archived: boolean; start_date: string; target_date: string | null;
   category: Category | null; tags: Tag[]; owner: boolean; entry_count?: number | null
-  type: 'journey' | 'habit'; schedule?: Schedule | null; pending_schedule?: Schedule | null; timezone?: string
+  type: 'journey' | 'habit'; schedule?: Schedule | null; pending_schedule?: Schedule | null; timezone?: string; can_check_in?: boolean
 }
 type Page = { data: Journey[]; meta: { current_page: number; last_page: number }; counts?: Record<string, number> }
 const statusLabels: Record<string, [string, string]> = {
@@ -37,6 +38,8 @@ function Card({ journey, ar, visitor }: { journey: Journey; ar: boolean; visitor
       {journey.category && <span className="tracker-card-category">{ar ? journey.category.name_ar : journey.category.name_en}</span>}
       <h2><Link to={(visitor ? '/trackers/' : '/app/my-trackers/') + journey.id}>{journey.title}</Link></h2>
       {journey.description && <p>{journey.description}</p>}
+      {journey.type === 'habit' && journey.owner && !visitor && journey.can_check_in &&
+        <HabitCheckIn id={journey.id} ar={ar} />}
     </div>
       <div className="tracker-card-footer">
         <span>{statusLabels[status][Number(ar)]}</span>
@@ -290,14 +293,11 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
       {journey.owner && !visitor && <div className="journey-pager">{actions.map(action => <button key={action} className="btn-tactile-white" disabled={acting} onClick={() => void transition(action)}>{habit && action === 'complete' ? (ar ? 'إكمال المتتبع' : 'Complete Tracker') : actionLabels[action][Number(ar)]}</button>)}</div>}
       {problem && <p role="alert">{problem}</p>}
     </section>
-    {habit ? <section className="details-panel">
-      <div className="panel-heading"><h2>{ar ? 'تسجيل العادة' : 'Habit check-ins'}</h2>{icon('event_available')}</div>
-      <p>{ar ? 'تسجيل إكمال العادة غير متاح بعد.' : 'Habit check-ins are not available yet.'}</p>
-    </section> : <>
-    <JourneyCalendar id={journey.id} ar={ar} visitor={visitor} month={month} selected={date} revision={revision}
-      changeMonth={value => { setMonth(value); setDate('') }} choose={chooseDate} statistics={setStatistics} />
+    {habit && journey.owner && !visitor && <HabitActivity id={journey.id} ar={ar} revision={revision} changed={refreshActivity} />}
+    {!habit && <JourneyCalendar id={journey.id} ar={ar} visitor={visitor} month={month} selected={date} revision={revision}
+      changeMonth={value => { setMonth(value); setDate('') }} choose={chooseDate} statistics={setStatistics} />}
     <JourneyHistory journey={journey} ar={ar} visitor={visitor} date={date} chooseDate={chooseDate} revision={revision}
-      entriesChanged={refreshActivity} writable={journey.owner && !visitor && status === 'active'} /></>}
+      entriesChanged={refreshActivity} writable={journey.owner && !visitor && (habit ? journey.can_check_in === true : status === 'active')} />
     {editing && <Editor ar={ar} journey={journey} close={() => setEditing(false)} saved={updated => {
       setJourney(updated); setEditing(false); refreshActivity()
     }} />}

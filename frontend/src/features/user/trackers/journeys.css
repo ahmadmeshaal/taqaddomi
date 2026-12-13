@@ -89,3 +89,24 @@
 .journey-ui .habit-weekdays label { display: inline-flex; align-items: center; gap: 6px; }
 .journey-ui .habit-weekdays input { accent-color: var(--user-accent-text); }
 .journey-ui .detail-stat strong { overflow-wrap: anywhere; }
+
+
+.journey-ui .habit-check-in { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-block-start: 10px; }
+.journey-ui .habit-check-in small { color: var(--user-muted); }
+.journey-ui .habit-check-in .tracker-status-button {
+  color: var(--user-accent-text); background: var(--user-accent-surface); border-color: var(--user-accent-border);
+}
+.journey-ui .habit-check-in .tracker-status-button:disabled { color: var(--user-muted); }
+.journey-ui .habit-state, .journey-ui .habit-period { color: var(--user-text); }
+.journey-ui .habit-state { display: flex; align-items: center; gap: 8px; }
+.journey-ui .habit-period { display: grid; gap: 8px; margin-block: 12px; }
+.journey-ui .habit-period p { margin: 0; }
+.journey-ui .habit-period progress {
+  appearance: none; display: block; width: 100%; height: 10px; margin-block-start: 6px;
+  overflow: hidden; border: 1px solid var(--user-control-border); border-radius: 999px;
+  background: var(--user-elevated); accent-color: var(--user-accent-text);
+}
+.journey-ui .habit-period progress::-webkit-progress-bar { background: var(--user-elevated); }
+.journey-ui .habit-period progress::-webkit-progress-value { background: var(--user-accent-text); }
+.journey-ui .habit-period progress::-moz-progress-bar { background: var(--user-accent-text); }
+.journey-ui .habit-streaks { grid-template-columns: repeat(2, minmax(0, 1fr)); }

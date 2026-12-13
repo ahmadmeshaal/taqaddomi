@@ -5,11 +5,11 @@ import { profileApi, profileMutation } from '../profile/profile-api'
 import { entryCount } from './journey-format'
 import './entries.css'
 
-export type EntryJourney = { id: number; title: string; start_date: string; local_today: string; day: number | null; can_share_entries?: boolean }
+export type EntryJourney = { id: number; title: string; start_date: string; local_today: string; day: number | null; type?: 'journey' | 'habit'; can_share_entries?: boolean }
 type Attachment = { id: number; type: 'image' | 'video' | 'link'; url: string }
 type Entry = {
   id: number; title: string | null; content: string | null; activity_date: string;
-  duration_minutes: number | null; visibility: 'private' | 'public'; editable: boolean; attachments: Attachment[]
+  duration_minutes: number | null; check_in?: boolean; visibility: 'private' | 'public'; editable: boolean; attachments: Attachment[]
 }
 type Page<T> = { data: T[]; meta: { current_page: number; last_page: number; total?: number } }
 type Preview = { id: string; file: File; type: 'image' | 'video'; url: string }
@@ -20,7 +20,7 @@ function entryError(error: unknown, ar: boolean) {
   if (axios.isAxiosError(error)) {
     const status = error.response?.status
     if (status === 404 || status === 403) return ar ? 'هذا السجل غير متاح أو ليس لديك إذن للوصول إليه.' : 'This entry is unavailable or you do not have access.'
-    if (status === 409) return ar ? 'يمكن تعديل التقدم في رحلة نشطة فقط.' : 'Entries can only be changed on an active Journey.'
+    if (status === 409) return ar ? 'يمكن تعديل التقدم في رحلة نشطة فقط.' : 'Entries can only be changed on an active tracker.'
     if (status === 413) return ar ? 'حجم المرفقات أكبر من حد التحميل.' : 'The attachments exceed the upload limit.'
     if (status === 422) {
       const errors = error.response?.data?.errors
@@ -61,6 +61,7 @@ function Composer({ journey, ar, entry, selectedDate, cancel, saved }: ComposerP
   const photo = useRef<HTMLInputElement>(null)
   const video = useRef<HTMLInputElement>(null)
   const submitting = useRef(false)
+  const requestKey = useRef<string | null>(null)
   const urls = useRef(new Set<string>())
   const [draft, setDraft] = useState<Preview[]>([])
   const [removed, setRemoved] = useState<number[]>([])
@@ -96,7 +97,7 @@ function Composer({ journey, ar, entry, selectedDate, cancel, saved }: ComposerP
     event.preventDefault()
     if (submitting.current) return
     const form = new FormData(event.currentTarget)
-    if (!String(form.get('content')).trim() && !link.trim() && !retained.length && !draft.length) {
+    if (!entry?.check_in && !String(form.get('content')).trim() && !link.trim() && !retained.length && !draft.length) {
       setError(ar ? 'أضف نصًا أو صورة أو فيديو أو رابطًا.' : 'Add text, a photo, a video or a link.')
       return
     }
@@ -104,12 +105,13 @@ function Composer({ journey, ar, entry, selectedDate, cancel, saved }: ComposerP
     if (link !== originalLink) form.set('link', link.trim())
     removed.forEach(id => form.append('remove_attachments[]', String(id)))
     draft.forEach(item => form.append('files[]', item.file))
+    if (!entry && journey.type === 'habit') requestKey.current ??= crypto.randomUUID()
     submitting.current = true
     setBusy(true); setError(''); setProgress(draft.length ? 0 : null)
     try {
       await profileMutation(entryPath(journey.id) + (entry ? '/' + entry.id : ''), form, 'POST', 'json', event => {
         if (draft.length && event.total) setProgress(Math.min(100, Math.round(event.loaded / event.total * 100)))
-      })
+      }, requestKey.current ?? undefined)
       saved()
     } catch (failure) { setError(entryError(failure, ar)) }
     finally { submitting.current = false; setBusy(false); setProgress(null) }
@@ -119,7 +121,7 @@ function Composer({ journey, ar, entry, selectedDate, cancel, saved }: ComposerP
     <header className="card-heading">
       <div className="heading-icon">{icon('edit_note')}</div>
       <div><h2 id="entry-form-title">{entry ? (ar ? 'تعديل التقدم' : 'Edit Entry') : (ar ? 'إضافة تقدم' : 'Add Entry')}</h2>
-        <p>{ar ? 'سجّل ما أنجزته في رحلتك.' : 'Record what you worked on in your Journey.'}</p></div>
+        <p>{ar ? 'سجّل ما أنجزته في رحلتك.' : 'Record what you worked on in your tracker.'}</p></div>
       <button type="button" className="close-button" onClick={cancel} disabled={busy} aria-label={ar ? 'إغلاق' : 'Close'}>{icon('close')}</button>
     </header>
     <fieldset disabled={busy} className="entry-fields">
@@ -161,7 +163,7 @@ function Composer({ journey, ar, entry, selectedDate, cancel, saved }: ComposerP
       <label className="community-option">{icon('public')}<span>{ar ? 'ظهور التقدم' : 'Entry visibility'}</span>
         <select name="visibility" defaultValue={journey.can_share_entries ? entry?.visibility ?? 'private' : 'private'}>
           <option value="private">{ar ? 'خاص' : 'Private'}</option>
-          {journey.can_share_entries && <option value="public">{ar ? 'عام' : 'Public'}</option>}
+          {journey.can_share_entries && !entry?.check_in && <option value="public">{ar ? 'عام' : 'Public'}</option>}
         </select></label>
     </fieldset>
     {error && <p className="entry-error" role="alert">{error}</p>}
@@ -209,7 +211,7 @@ export function JourneyHistory({ journey, ar, writable, visitor, date, chooseDat
   }, [path, page, date, queryKey, ar, visitor, journey.can_share_entries, writable])
 
   async function remove(entry: Entry) {
-    if (removing || !window.confirm(ar ? 'هل تريد إزالة هذا السجل من الرحلة؟' : 'Remove this entry from the Journey?')) return
+    if (removing || !window.confirm(ar ? 'هل تريد إزالة هذا السجل من الرحلة؟' : 'Remove this entry from the tracker?')) return
     setRemoving(true); setError('')
     try {
       await profileMutation(path + '/' + entry.id, null, 'DELETE')
@@ -232,7 +234,7 @@ export function JourneyHistory({ journey, ar, writable, visitor, date, chooseDat
     {error && <p className="entry-error" role="alert">{error}</p>}
     {result && !result.data.length && <p className="empty-entry-history">{ar ? 'لا توجد سجلات تقدم.' : 'No entries to show.'}</p>}
     <div className="entry-history">{result?.data.map(entry => <article className="entry-history-item" key={entry.id}>
-      <header className="entry-history-top"><h3>{entry.title || (ar ? 'تقدم الرحلة' : 'Journey progress')}</h3>
+      <header className="entry-history-top"><h3>{entry.title || (entry.check_in ? (ar ? 'محاولة عادة' : 'Habit check-in') : (ar ? 'سجل تقدم' : 'Progress entry'))}</h3>
         <time dateTime={entry.activity_date}><bdi>{entry.activity_date}</bdi></time></header>
       <span className="entry-visibility">{icon(entry.visibility === 'private' ? 'lock' : 'public')}
         {entry.visibility === 'private' ? (ar ? 'خاص' : 'Private') : (ar ? 'عام' : 'Public')}</span>

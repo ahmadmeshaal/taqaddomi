@@ -19,7 +19,7 @@ class JourneyEntries
 {
     public function __construct(private JourneyEntryAccess $access, private JourneyEntryMedia $media) {}
 
-    public function save(User $actor, int $trackerId, array $data, ?int $entryId = null): Entry
+    public function save(User $actor, int $trackerId, array $data, ?int $entryId = null, ?string $requestKey = null, bool $quickCheckIn = false): Entry
     {
         // Reject inaccessible objects before decoding uploaded files.
         $tracker = $this->access->tracker($trackerId, $actor);
@@ -35,18 +35,35 @@ class JourneyEntries
 
         $written = [];
         try {
-            [$entry, $replacedAssets] = DB::transaction(function () use ($actor, $trackerId, $data, $entryId, $uploads, &$written) {
+            [$entry, $replacedAssets] = DB::transaction(function () use ($actor, $trackerId, $data, $entryId, $uploads, $requestKey, $quickCheckIn, &$written) {
                 $tracker = $this->lockTracker($actor, $trackerId);
                 $entry = $entryId === null ? new Entry : $this->access->visibleTo($tracker, $actor)->lockForUpdate()->findOrFail($entryId);
-                $today = CarbonImmutable::today($tracker->timezone)->toDateString();
+                abort_if($quickCheckIn && ! $tracker->isHabit(), 404);
+                if ($tracker->isHabit() && $entryId === null) {
+                    [$key, $fingerprint] = $this->habitRequest($requestKey, $data, $uploads, $quickCheckIn);
+                    $previous = $tracker->entries()->withTrashed()->where('habit_request_key', $key)->first();
+                    if ($previous) {
+                        abort_if($previous->trashed() || ! hash_equals((string) $previous->habit_request_fingerprint, $fingerprint),
+                            409, 'This check-in request has already been used.');
+                        $existing = $this->access->visibleTo($tracker, $actor)->with('attachments.mediaAsset')->findOrFail($previous->id);
+
+                        return [$existing->setRelation('tracker', $tracker), collect()];
+                    }
+                    $entry->forceFill(['habit_request_key' => $key, 'habit_request_fingerprint' => $fingerprint]);
+                }
+                $today = $tracker->localToday()->toDateString();
                 $date = $data['activity_date'] ?? $entry->activity_date?->toDateString() ?? $today;
                 if ($date < $tracker->start_date->toDateString() || $date > $today) {
-                    throw ValidationException::withMessages(['activity_date' => 'Select a date between Day 1 and today in the Journey timezone.']);
+                    throw ValidationException::withMessages(['activity_date' => 'Select a date between Day 1 and today in the tracker timezone.']);
                 }
 
+                $attendance = $quickCheckIn || $entry->is_habit_check_in;
                 $visibility = $data['visibility'] ?? ($entry->visibility === 'shared' ? 'public' : 'private');
+                if ($attendance && $visibility === 'public') {
+                    throw ValidationException::withMessages(['visibility' => 'Quick Habit check-ins are private.']);
+                }
                 if ($visibility === 'public' && ! app(ManageTrackers::class)->visible($tracker, $actor)) {
-                    throw ValidationException::withMessages(['visibility' => 'This journey is not eligible for public sharing.']);
+                    throw ValidationException::withMessages(['visibility' => 'This tracker is not eligible for public sharing.']);
                 }
 
                 $existing = $entry->exists ? $entry->attachments()->get() : collect();
@@ -56,7 +73,7 @@ class JourneyEntries
                 abort_unless(array_diff($remove, $existing->pluck('id')->all()) === [], 404);
                 $retained = $existing->diff($removed);
                 $entry->fill(Arr::only($data, ['title', 'content', 'duration_minutes']));
-                if (! filled($entry->content) && $retained->isEmpty() && ! $uploads && ! filled($data['link'] ?? null)) {
+                if (! $attendance && ! filled($entry->content) && $retained->isEmpty() && ! $uploads && ! filled($data['link'] ?? null)) {
                     throw ValidationException::withMessages(['content' => 'Add text, a photo, a video or a link.']);
                 }
                 if ($retained->whereNotNull('media_asset_id')->count() + count($uploads) > 4) {
@@ -64,8 +81,8 @@ class JourneyEntries
                 }
                 $eligible = $entry->exists
                     ? $entry->streak_eligible && $date === $entry->activity_date->toDateString()
-                    : $date === $today;
-                $entry->forceFill(['tracker_id' => $tracker->id, 'activity_date' => $date,
+                    : $date === $today && (! $tracker->isHabit() || $this->habitEligible($tracker, $date));
+                $entry->forceFill(['tracker_id' => $tracker->id, 'activity_date' => $date, 'is_habit_check_in' => $attendance,
                     'activity_timezone' => $tracker->timezone, 'original_local_date' => $entry->original_local_date ?? $today,
                     'streak_eligible' => $eligible, 'visibility' => $visibility === 'public' ? 'shared' : 'private']);
                 // For attachment-only changes this still records when the entry was last modified.
@@ -118,7 +135,7 @@ class JourneyEntries
     {
         $owner = User::lockForUpdate()->findOrFail($actor->id);
         abort_unless(app(AccountAccess::class)->permits($owner, $actor->auth_version), 404);
-        $tracker = app(ManageTrackers::class)->owned($owner, $id)->where('type', 'journey')->lockForUpdate()->firstOrFail();
+        $tracker = app(ManageTrackers::class)->owned($owner, $id)->lockForUpdate()->firstOrFail();
         abort_if(app(ModerationContentAccess::class)->directlyRestricted($tracker), 404);
         $tracker->setRelation('user', $owner);
         $this->requireActive($tracker);
@@ -128,7 +145,32 @@ class JourneyEntries
 
     private function requireActive(Tracker $tracker): void
     {
-        abort_if($tracker->isArchived() || $tracker->status !== 'active', 409, 'Entries can only be changed on an active Journey.');
+        abort_if($tracker->isArchived() || $tracker->status !== 'active', 409, 'Entries can only be changed on an active tracker.');
+    }
+
+    private function habitEligible(Tracker $tracker, string $date): bool
+    {
+        $schedule = $tracker->habitRules()->effectiveOn($date)->first();
+        $day = CarbonImmutable::parse($date, $tracker->timezone);
+        if (! $schedule || ! app(HabitPeriods::class)->scheduled($schedule, $day)) {
+            return false;
+        }
+        [, , $start, $end] = app(HabitStreaks::class)->window($schedule, $day);
+        $interruptions = app(HabitInterruptions::class);
+
+        return $interruptions->overlapping($interruptions->for($tracker, CarbonImmutable::now('UTC')), $start, $end) === null;
+    }
+
+    private function habitRequest(?string $key, array $data, array $uploads, bool $quickCheckIn): array
+    {
+        if (! is_string($key) || ! preg_match('/^[A-Za-z0-9_-]{16,80}$/D', $key)) {
+            throw ValidationException::withMessages(['idempotency_key' => 'Supply a unique Idempotency-Key for each Habit activity.']);
+        }
+        $fields = Arr::except($data, ['files']);
+        ksort($fields);
+        $files = array_map(fn (array $upload) => [$upload['type'], $upload['checksum']], $uploads);
+
+        return [hash('sha256', $key), hash('sha256', json_encode([$fields, $files, $quickCheckIn], JSON_THROW_ON_ERROR))];
     }
 
     private function unpublish(Entry $entry): void

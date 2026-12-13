@@ -52,8 +52,17 @@ class JourneyEntryController extends Controller
 
     public function store(JourneyEntryRequest $request, int $id, JourneyEntries $entries)
     {
-        return (new JourneyEntryResource($entries->save($request->user('web'), $id, $request->validated())))
+        return (new JourneyEntryResource($entries->save($request->user('web'), $id, $request->validated(), requestKey: $request->header('Idempotency-Key'))))
             ->response()->setStatusCode(201);
+    }
+
+    public function checkIn(Request $request, int $id, JourneyEntries $entries)
+    {
+        $data = $request->validate(['activity_date' => ['sometimes', 'required', 'date_format:Y-m-d']]);
+        abort_if(array_diff(array_keys($request->all()), array_keys($data)) !== [], 422, 'A quick check-in only accepts an activity date.');
+
+        return (new JourneyEntryResource($entries->save($request->user('web'), $id, $data,
+            requestKey: $request->header('Idempotency-Key'), quickCheckIn: true)))->response()->setStatusCode(201);
     }
 
     public function update(JourneyEntryRequest $request, int $id, int $entry, JourneyEntries $entries)

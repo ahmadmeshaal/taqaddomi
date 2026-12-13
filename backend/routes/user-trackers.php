@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\User\HabitProgressController;
 use App\Http\Controllers\User\JourneyCalendarController;
 use App\Http\Controllers\User\JourneyEntryController;
 use App\Http\Controllers\User\TrackerController;
@@ -12,9 +13,11 @@ Route::middleware('throttle:user-auth-read')->group(function () {
 });
 Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group(function () {
     Route::get('/trackers', [TrackerController::class, 'index'])->name('index');
+    Route::get('/trackers/{id}/habit-progress', HabitProgressController::class)->whereNumber('id')->name('habit-progress');
     Route::get('/tracker-tags', [TrackerController::class, 'tags'])->name('tags');
     Route::middleware('throttle:user-profile-write')->group(function () {
         Route::post('/trackers', [TrackerController::class, 'create'])->name('create');
+        Route::post('/trackers/{id}/check-in', [JourneyEntryController::class, 'checkIn'])->whereNumber('id')->name('check-in');
         Route::patch('/trackers/{id}', [TrackerController::class, 'update'])->whereNumber('id')->name('update');
         Route::post('/trackers/{id}/{action}', [TrackerController::class, 'transition'])->whereNumber('id')
             ->whereIn('action', ['complete', 'reopen', 'archive', 'restore'])->name('transition');

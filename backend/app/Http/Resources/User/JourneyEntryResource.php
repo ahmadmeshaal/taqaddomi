@@ -41,6 +41,6 @@ class JourneyEntryResource extends JsonResource
 
                 return null;
             })->filter()->values(),
-        ];
+        ] + ($this->tracker->isHabit() ? ['check_in' => $this->is_habit_check_in] : []);
     }
 }

@@ -103,8 +103,18 @@ class PersonalExportScope
             ->reject(fn ($tracker) => $restrictions->restricted($tracker))
             ->flatMap(fn ($tracker) => $tracker->entries)->map(fn (Entry $entry) => $entry->only([
                 'id', 'tracker_id', 'title', 'content', 'activity_date', 'original_local_date',
-                'activity_timezone', 'duration_minutes', 'visibility', 'streak_eligible', 'created_at', 'updated_at',
+                'activity_timezone', 'duration_minutes', 'visibility', 'streak_eligible', 'is_habit_check_in', 'created_at', 'updated_at',
             ]) + ['links' => $entry->attachments->pluck('external_url')->filter()->values()->all()]);
+    }
+
+    public function habitRules(User $user): Collection
+    {
+        $restricted = app(JourneyEntryAccess::class)->restrictedTargets('tracker');
+
+        return DB::table('habit_rule_versions')->join('trackers', 'trackers.id', '=', 'habit_rule_versions.tracker_id')
+            ->where('trackers.user_id', $user->id)->where('trackers.type', 'habit')->whereNotIn('trackers.id', $restricted)
+            ->get(['habit_rule_versions.id', 'tracker_id', 'rule_type', 'weekdays', 'frequency_period',
+                'target_count', 'effective_from', 'effective_to'])->map(fn (object $rule) => (array) $rule);
     }
 
     public function entryManifest(Collection $entries): array
@@ -112,9 +122,10 @@ class PersonalExportScope
         return $entries->mapWithKeys(fn ($entry) => [$entry['id'] => hash('sha256', json_encode($entry, JSON_THROW_ON_ERROR))])->all();
     }
 
-    public function permitsManifest(User $user, array $messageIds, array $mediaIds, ?array $entries = null): bool
+    public function permitsManifest(User $user, array $messageIds, array $mediaIds, ?array $entries = null, ?array $habitRules = null): bool
     {
         return (! $entries || array_diff_assoc($entries, $this->entryManifest($this->trackingEntries($user))) === [])
+            && (! $habitRules || array_diff_assoc($habitRules, $this->entryManifest($this->habitRules($user))) === [])
             && (! $messageIds || array_diff($messageIds, $this->authoredMessages($user)->pluck('id')->all()) === [])
             && (! $mediaIds || array_diff($mediaIds, $this->media($user)->pluck('id')->all()) === []);
     }

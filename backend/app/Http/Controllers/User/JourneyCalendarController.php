@@ -14,7 +14,7 @@ class JourneyCalendarController extends Controller
         $filters = $request->validate(['month' => ['sometimes', 'required', 'date_format:Y-m'], 'audience' => ['in:public']]);
         $viewer = $request->user('web');
         $public = isset($filters['audience']);
-        $tracker = $access->tracker($id, $viewer, $public);
+        $tracker = $access->tracker($id, $viewer, $public, journeyOnly: true);
 
         return response()->json(['data' => $progress->calendar($tracker, $viewer, $public, $filters['month'] ?? null)]);
     }

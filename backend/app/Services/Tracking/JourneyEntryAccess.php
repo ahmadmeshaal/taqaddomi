@@ -11,9 +11,10 @@ use Illuminate\Database\Eloquent\Builder;
 
 class JourneyEntryAccess
 {
-    public function tracker(int $id, ?User $viewer, bool $public = false): Tracker
+    public function tracker(int $id, ?User $viewer, bool $public = false, bool $journeyOnly = false): Tracker
     {
-        $tracker = Tracker::journeys()->with('user')->findOrFail($id);
+        $tracker = Tracker::query()->whereIn('type', $journeyOnly ? ['journey'] : ['journey', 'habit'])
+            ->with('user')->findOrFail($id);
         abort_if(app(ModerationContentAccess::class)->restricted($tracker), 404);
         abort_unless(
             (! $public && $viewer?->id === $tracker->user_id && app(AccountAccess::class)->permits($viewer))

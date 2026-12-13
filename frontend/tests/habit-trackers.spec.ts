@@ -2,7 +2,7 @@ import { expect, test, type BrowserContext } from '@playwright/test'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const screenshots = '../docs/frontend/user/05-screenshots/habits'
+const screenshots = process.env.TAQADDOMI_SCREENSHOT_DIR ?? '../docs/frontend/user/05-screenshots/habits'
 const reference = process.env.TAQADDOMI_UI_REFERENCE
 
 const variants = [
@@ -89,8 +89,8 @@ for (const variant of variants) {
     const id = (await result.json()).data.id
     await expect(page.getByRole('heading', { name: title, level: 1 })).toBeVisible()
     await expect(page.locator('.details-stats').getByText(ar ? /أسبوعيًا/ : '3 times per week')).toBeVisible()
-    await expect(page.getByRole('heading', { name: ar ? 'تسجيل العادة' : 'Habit check-ins' })).toBeVisible()
-    await expect(page.locator('#entry-history')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: ar ? 'تقدّم العادة' : 'Habit progress' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: ar ? 'سجل التقدم' : 'Entry history' })).toBeVisible()
 
     await page.getByRole('button', { name: ar ? 'تعديل المتتبع' : 'Edit Tracker' }).click()
     await expect(form.getByLabel(ar ? 'نوع الجدول' : 'Schedule type')).toHaveValue('week')

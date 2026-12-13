@@ -20,6 +20,7 @@ export async function profileMutation(
   method = 'POST',
   responseType: 'json' | 'blob' = 'json',
   onUploadProgress?: (event: import('axios').AxiosProgressEvent) => void,
+  idempotencyKey?: string,
 ) {
   const csrf = await userApi.get('/csrf-token')
   return profileApi.request({
@@ -28,7 +29,7 @@ export async function profileMutation(
     data,
     responseType,
     onUploadProgress,
-    headers: { 'X-CSRF-TOKEN': csrf.data.data.csrf_token },
+    headers: { 'X-CSRF-TOKEN': csrf.data.data.csrf_token, ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}) },
   })
 }
 export type Profile = {
