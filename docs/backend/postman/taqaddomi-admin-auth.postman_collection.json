@@ -11390,6 +11390,165 @@
           }
         }
       ]
+    },
+    {
+      "name": "Audit Logs and Security Monitoring",
+      "item": [
+        {
+          "name": "List audit metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/audit-logs?period=last_30_days",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Audit statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/audit-logs/statistics?period=last_30_days",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Inspect audit metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/audit-logs/{{audit_log_id}}",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "List security events",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security-events?period=last_30_days",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Security event statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security-events/statistics?period=last_30_days",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Inspect security event",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security-events/{{security_event_id}}",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Security overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security/overview",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Read fixed security settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/security/settings",
+            "description": "Super Admin only. Safe metadata; private no-store response."
+          }
+        },
+        {
+          "name": "Reject security settings mutation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf_token}}"
+              }
+            ],
+            "url": "{{base_url}}/security/settings",
+            "description": "No editable security settings are approved; expected HTTP 405.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"admin_totp_required\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 405', function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "auth": {

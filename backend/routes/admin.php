@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\Dashboard\DashboardController;
 use App\Http\Controllers\Admin\MarketplaceController;
 use App\Http\Controllers\Admin\NotificationManagementController;
 use App\Http\Controllers\Admin\ReportManagementController;
+use App\Http\Controllers\Admin\SecurityMonitoringController;
 use App\Http\Controllers\Admin\SocialManagementController;
 use App\Http\Controllers\Admin\TaxonomyController;
 use App\Http\Controllers\Admin\TrackingManagementController;
@@ -22,6 +23,25 @@ use App\Http\Middleware\MonitorReportAccess;
 use App\Services\Admin\Dashboard\DashboardAnalytics;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('audit-logs')->name('audit-logs.')->middleware(['admin.auth', 'admin.permission:audit_logs.view', 'throttle:admin-api'])->group(function () {
+    Route::get('/', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'audit_list')->block(10, 10)->name('index');
+    Route::get('/statistics', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'audit_statistics')->block(10, 10)->name('statistics');
+    Route::get('/{auditLog}', [SecurityMonitoringController::class, 'read'])->whereNumber('auditLog')->defaults('operation', 'audit_detail')->block(10, 10)->name('show');
+});
+
+Route::prefix('security-events')->name('security-events.')->middleware(['admin.auth', 'admin.permission:security_events.view', 'throttle:admin-api'])->group(function () {
+    Route::get('/', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'event_list')->block(10, 10)->name('index');
+    Route::get('/statistics', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'event_statistics')->block(10, 10)->name('statistics');
+    Route::get('/{event}', [SecurityMonitoringController::class, 'read'])->whereNumber('event')->defaults('operation', 'event_detail')->block(10, 10)->name('show');
+});
+
+Route::prefix('security')->name('security.')->middleware(['admin.auth', 'throttle:admin-api'])->group(function () {
+    Route::get('/overview', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'overview')
+        ->middleware('admin.permission:audit_logs.view,security_events.view')->block(10, 10)->name('overview');
+    Route::get('/settings', [SecurityMonitoringController::class, 'read'])->defaults('operation', 'settings')
+        ->middleware('admin.permission:security.settings.manage')->block(10, 10)->name('settings');
+});
 
 Route::prefix('notifications')->name('notifications.')->middleware(['admin.auth', 'admin.permission:notifications.view', 'throttle:admin-api'])->group(function () {
     Route::get('/', [NotificationManagementController::class, 'read'])->defaults('operation', 'notifications')->block(10, 10)->name('index');
