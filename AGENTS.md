@@ -199,3 +199,15 @@ Avoid long file-by-file explanations unless necessary.
 ## User theme consistency (U02)
 
 All new User Platform components must support light, dark and system themes from their first implementation. Use the semantic --user-* variables in frontend/src/features/user/user-theme.css, with --color-* compatibility aliases for reference components. Keep selectors within User roots; never alter Admin styling. Preserve reference geometry, typography, spacing, radii, tactile depth and primary green #58CC02. Exact reference fidelity allows necessary accessibility and theme-consistency corrections: do not copy known defects. Cover hover, focus, active, selected, disabled, empty, loading and error states, with non-color state cues. Verify actual rendered contrast (AA text 4.5:1; large text and relevant indicators 3:1) and both themes in desktop/mobile and Arabic RTL. Document any retained contrast exceptions explicitly. See docs/frontend/user/02.1-theme-consistency.md.
+
+## Commit attribution and history safety
+
+Preserve the configured human author and committer. Do not add Claude, Codex,
+ChatGPT, Copilot or other AI author/co-author trailers or generated-by bylines.
+Retain legitimate human contributors and required third-party copyright/license
+notices. Enable the repository-local guard with `git config --local core.hooksPath
+.githooks`; see [.githooks/README.md](.githooks/README.md). Do not alter global Git
+identity. Published-history rewriting or force-pushing requires explicit owner
+approval, verified backups, a complete commit mapping and synchronized handling
+of all affected branches/PRs. Never merge outdated pre-cleanup history back into
+cleaned branches.
