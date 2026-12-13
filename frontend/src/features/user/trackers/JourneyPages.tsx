@@ -3,11 +3,12 @@ import axios from 'axios'
 import { Link, useNavigate, useParams } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
 import { profileApi, profileMutation } from '../profile/profile-api'
+import { JourneyHistory, type EntryJourney } from './JourneyEntryPanels'
 import './journeys.css'
 
 type Category = { id: number; name_en: string; name_ar: string }
 type Tag = { id: number; name: string }
-type Journey = {
+type Journey = EntryJourney & {
   id: number; title: string; description: string | null; visibility: string;
   status: string; archived: boolean; start_date: string; target_date: string | null;
   day: number | null; category: Category | null; tags: Tag[]; owner: boolean
@@ -223,6 +224,7 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
       {journey.owner && !visitor && <div className="journey-pager">{actions.map(action => <button key={action} className="btn-tactile-white" disabled={acting} onClick={() => void transition(action)}>{actionLabels[action][Number(ar)]}</button>)}</div>}
       {problem && <p role="alert">{problem}</p>}
     </section>
+    <JourneyHistory key={journey.id + ':' + journey.visibility + ':' + status} journey={journey} ar={ar} writable={journey.owner && !visitor && status === 'active'} />
     {editing && <Editor ar={ar} journey={journey} close={() => setEditing(false)} saved={updated => { setJourney(updated); setEditing(false) }} />}
   </div>
 }

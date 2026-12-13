@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\User\JourneyController;
+use App\Http\Controllers\User\JourneyEntryController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:user-auth-read')->group(function () {
@@ -15,5 +16,19 @@ Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group
         Route::patch('/trackers/{id}', [JourneyController::class, 'update'])->whereNumber('id')->name('update');
         Route::post('/trackers/{id}/{action}', [JourneyController::class, 'transition'])->whereNumber('id')
             ->whereIn('action', ['complete', 'reopen', 'archive', 'restore'])->name('transition');
+    });
+});
+
+Route::prefix('/trackers/{id}/entries')->where(['id' => '[0-9]+'])->as('entries.')->group(function () {
+    Route::middleware('throttle:user-auth-read')->group(function () {
+        Route::get('/', [JourneyEntryController::class, 'index'])->name('index');
+        Route::get('/{entry}', [JourneyEntryController::class, 'show'])->whereNumber('entry')->name('show');
+        Route::get('/{entry}/media/{attachment}', [JourneyEntryController::class, 'media'])
+            ->whereNumber(['entry', 'attachment'])->name('media');
+    });
+    Route::middleware(['auth:web', 'user.access', 'throttle:user-profile-write'])->group(function () {
+        Route::post('/', [JourneyEntryController::class, 'store'])->name('store');
+        Route::patch('/{entry}', [JourneyEntryController::class, 'update'])->whereNumber('entry')->name('update');
+        Route::delete('/{entry}', [JourneyEntryController::class, 'destroy'])->whereNumber('entry')->name('destroy');
     });
 });

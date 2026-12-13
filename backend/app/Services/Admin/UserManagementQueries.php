@@ -126,7 +126,7 @@ class UserManagementQueries
 
     public function activity(User $user, AnalyticsPeriod $period): array
     {
-        $entries = DB::table('entries')->join('trackers', 'trackers.id', '=', 'entries.tracker_id')->where('trackers.user_id', $user->id);
+        $entries = DB::table('entries')->whereNull('entries.deleted_at')->join('trackers', 'trackers.id', '=', 'entries.tracker_id')->where('trackers.user_id', $user->id);
         $result = $this->progress->trackerCounts($user->id) + ['total_entries' => $entries->count()];
         if (! $user->isAdult()) {
             return $result + ['period_activity' => ['available' => false, 'reason' => 'AGE_PRIVACY_RESTRICTION']];

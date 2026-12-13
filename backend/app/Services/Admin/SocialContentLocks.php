@@ -19,14 +19,14 @@ class SocialContentLocks
         $post = Post::query()->select(['id', 'user_id', 'entry_id', 'status', 'published_at', 'unpublished_at', 'created_at', 'updated_at'])->findOrFail($comment?->post_id ?? $id);
         $parent = $comment?->parent_id ? Comment::withTrashed()->select(['id', 'user_id', 'post_id', 'parent_id', 'deleted_at'])->find($comment->parent_id) : null;
         abort_if($comment && ! app(ModerationContentAccess::class)->validComment($comment), 404);
-        $entry = $post->entry_id ? Entry::query()->select(['id', 'tracker_id', 'visibility'])->findOrFail($post->entry_id) : null;
+        $entry = $post->entry_id ? Entry::withTrashed()->select(['id', 'tracker_id', 'visibility'])->findOrFail($post->entry_id) : null;
         $tracker = $entry ? Tracker::query()->select(['id', 'user_id', 'visibility'])->findOrFail($entry->tracker_id) : null;
         $ownerIds = array_values(array_unique(array_filter([$post->user_id, $comment?->user_id, $parent?->user_id, $tracker?->user_id])));
         $owners = User::query()->whereIn('id', $ownerIds)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
         if ($tracker) {
             $lockedTracker = Tracker::query()->lockForUpdate()->findOrFail($tracker->id);
             abort_unless($lockedTracker->user_id === $tracker->user_id, 409);
-            $lockedEntry = Entry::query()->lockForUpdate()->findOrFail($entry->id);
+            $lockedEntry = Entry::withTrashed()->lockForUpdate()->findOrFail($entry->id);
             abort_unless($lockedEntry->tracker_id === $tracker->id, 409);
         }
         $lockedPost = Post::query()->select(['id', 'user_id', 'entry_id', 'status', 'published_at', 'unpublished_at', 'created_at', 'updated_at'])->lockForUpdate()->findOrFail($post->id);
