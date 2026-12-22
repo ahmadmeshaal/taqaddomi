@@ -1,15 +1,8 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, screenshot, captures, fixture } from './user-mocks'
 import fs from 'node:fs'
 
 const identity = { id: 1, full_name: 'Example User', username: 'example.user', email: 'example@gmail.com', email_verified: false }
-const screenshots = '../docs/frontend/user/03-screenshots'
-
-test.beforeEach(async ({ page }) => {
-  await page.route('**/api/v1/user/me/**', route => route.fulfill({ json: { data: route.request().url().endsWith('/settings')
-    ? { locale: 'en', theme: 'light', timezone: 'Asia/Amman', messaging_privacy: 'nobody', notification_preferences: { security: true }, onboarding_state: { completed: false, skipped: false, current_step: 0 } }
-    : { ...identity, interests: [], avatar_url: null, cover_url: null } } }))
-  await page.route('**/api/v1/user/categories', route => route.fulfill({ json: { data: [] } }))
-})
+const screenshots = captures
 
 test('Google buttons preserve corrected visuals and fail safely when configuration is unavailable', async ({ page }) => {
   await page.addInitScript(() => { localStorage.setItem('taqaddomi.language', 'en'); localStorage.setItem('taqaddomi.theme', 'light') })
@@ -23,7 +16,7 @@ test('Google buttons preserve corrected visuals and fail safely when configurati
     await page.goto('/' + screen)
     await expect(page.locator('h1')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
-    const image = await page.screenshot({ path: `${screenshots}/${screen}-unchanged.png`, fullPage: true })
+    const image = await screenshot(page, { path: `${screenshots}/${screen}-unchanged.png`, fullPage: true })
     expect(image.equals(fs.readFileSync(`../docs/frontend/user/screenshots/reference-correction/${screen}-desktop-light-corrected.png`))).toBe(true)
   }
   await page.getByRole('button', { name: 'Continue with Google' }).click()
@@ -53,6 +46,7 @@ test('Google button sends CSRF and Remember Me, then uses the Google authorizati
 })
 
 test('Google registration completion validates required fields and uses actual completion response shape', async ({ page }) => {
+  await fixture(page)
   let authenticated = false, submissions = 0
   await page.route('**/api/v1/user/auth/**', async route => {
     const path = new URL(route.request().url()).pathname
@@ -71,7 +65,7 @@ test('Google registration completion validates required fields and uses actual c
   expect(submissions).toBe(0)
   await page.getByLabel('Username', { exact: true }).fill('example.user')
   await page.getByLabel('Date of birth').fill('2000-01-01')
-  await page.screenshot({ path: `${screenshots}/google-completion-desktop.png`, fullPage: true })
+  await screenshot(page, { path: `${screenshots}/google-completion-desktop.png`, fullPage: true })
   await page.getByRole('button', { name: 'Create Account', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Choose your interests' })).toBeVisible()
   await expect(page.getByText('You can use your account now.', { exact: false })).toBeVisible()
@@ -102,7 +96,7 @@ test('unverified users can manage connections and revoke devices without duplica
   await expect(page.getByRole('heading', { name: 'Active sessions' })).toBeVisible()
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.evaluate(() => document.fonts.ready)
-  await page.screenshot({ path: `${screenshots}/account-security-desktop.png`, fullPage: true })
+  await screenshot(page, { path: `${screenshots}/account-security-desktop.png`, fullPage: true })
   await page.getByRole('button', { name: 'Revoke session', exact: true }).first().click()
   await expect(page.getByText('Chrome · Android')).toHaveCount(0)
   expect(revocations).toBe(1)
@@ -131,7 +125,7 @@ test('Google-only account safety, Arabic RTL dark mobile, completion expiry and 
   await expect(page.locator('html')).toHaveClass(/dark/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.evaluate(() => document.fonts.ready)
-  await page.screenshot({ path: `${screenshots}/account-security-mobile-ar-dark.png`, fullPage: true })
+  await screenshot(page, { path: `${screenshots}/account-security-mobile-ar-dark.png`, fullPage: true })
   await page.unroute('**/api/v1/user/auth/**')
   await page.route('**/api/v1/user/auth/**', route => route.fulfill({ status: route.request().url().endsWith('/google/pending') ? 410 : 401, json: {} }))
   await page.goto('/google/complete')

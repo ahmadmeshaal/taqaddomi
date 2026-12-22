@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
 import { JourneyDetails, MyJourneys } from '../trackers/JourneyPages'
@@ -74,55 +74,76 @@ export function UserApplication({
   const [menu, setMenu] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
-  const current = pathname === '/app' ? 'dashboard' : pathname.split('/')[2]
+  const [, , section, detail, extra] = pathname.split('/')
+  const current = extra || (detail && (section !== 'my-trackers' || !/^\d+$/.test(detail)))
+    ? 'unknown'
+    : section || 'dashboard'
+  const trigger = useRef<HTMLButtonElement>(null)
+  const previousPath = useRef(pathname)
+  const pageLoadsSettings = current === 'settings' || current === 'onboarding'
+  const pageLoadsProfile = pageLoadsSettings || current === 'profile'
   const label = destinations.find((item) => item[0] === current)
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
   const [showOnboarding, setShowOnboarding] = useState(false)
   useEffect(() => {
+    if (pageLoadsSettings) return
     const controller = new AbortController()
-    profileApi
-      .get('/me/settings', { signal: controller.signal })
-      .then((result) => {
-        setLanguage(result.data.data.locale)
-        setTheme(result.data.data.theme)
+    profileApi.get('/me/settings', { signal: controller.signal })
+      .then(({ data: { data } }) => {
+        setLanguage(data.locale)
+        setTheme(data.theme)
+        setShowOnboarding(!data.onboarding_state.completed && !data.onboarding_state.skipped)
       })
       .catch(() => {})
+    return () => controller.abort()
+  }, [user.id, pageLoadsSettings, setLanguage, setTheme])
+
+  useEffect(() => {
+    const controller = new AbortController()
     const refreshAvatar = () => {
-      profileApi
-        .get('/me/profile')
+      profileApi.get('/me/profile', { signal: controller.signal })
         .then((result) => setAvatarUrl(result.data.data.avatar_url))
         .catch(() => {})
     }
+    if (!pageLoadsProfile) refreshAvatar()
     window.addEventListener('user-profile-updated', refreshAvatar)
     return () => {
       controller.abort()
       window.removeEventListener('user-profile-updated', refreshAvatar)
     }
-  }, [user.id, setLanguage, setTheme])
+  }, [user.id, pageLoadsProfile])
+
   useEffect(() => {
-    const controller = new AbortController()
-    profileApi
-      .get('/me/profile', { signal: controller.signal })
-      .then((result) => setAvatarUrl(result.data.data.avatar_url))
-      .catch(() => {})
-    profileApi
-      .get('/me/settings', { signal: controller.signal })
-      .then((result) => {
-        const state = result.data.data.onboarding_state
-        setShowOnboarding(!state.completed && !state.skipped)
-      })
-      .catch(() => {})
-    return () => controller.abort()
-  }, [pathname, user.full_name])
+    if (!menu) return
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMenu(false)
+        trigger.current?.focus()
+      }
+    }
+    document.addEventListener('keydown', dismiss)
+    return () => document.removeEventListener('keydown', dismiss)
+  }, [menu])
+
   useEffect(() => {
     const controller = new AbortController()
     const check = () => {
-      userApi.get('/me', { signal: controller.signal }).catch((failure) => {
-        if ([401, 403].includes(failure.response?.status)) signedOut()
-      })
+      userApi.get('/me', { signal: controller.signal }).catch(() => {})
     }
-    check()
+    // UserAuth has already resolved the initial identity.
+    if (previousPath.current !== pathname) {
+      previousPath.current = pathname
+      setMenu(false)
+      check()
+    }
     window.addEventListener('focus', check)
+    return () => {
+      controller.abort()
+      window.removeEventListener('focus', check)
+    }
+  }, [pathname])
+
+  useLayoutEffect(() => {
     const interceptor = userApi.interceptors.response.use(
       (response) => response,
       (failure) => {
@@ -138,12 +159,10 @@ export function UserApplication({
       },
     )
     return () => {
-      controller.abort()
-      window.removeEventListener('focus', check)
       userApi.interceptors.response.eject(interceptor)
       profileApi.interceptors.response.eject(profileInterceptor)
     }
-  }, [pathname, signedOut])
+  }, [signedOut])
   const avatar = avatarUrl ? (
     <img src={avatarUrl} alt="" />
   ) : (
@@ -278,6 +297,7 @@ export function UserApplication({
               <Icon>notifications</Icon>
             </Link>
             <button
+              ref={trigger}
               className="small-avatar"
               aria-label={ar ? 'قائمة الحساب' : 'Account menu'}
               aria-expanded={menu}
@@ -287,13 +307,11 @@ export function UserApplication({
             </button>
           </div>
           {menu && (
-            <div
-              className="account-menu"
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') setMenu(false)
-              }}
-            >
+            <div className="account-menu">
               <Link to="/app/profile">{ar ? 'الملف الشخصي' : 'Profile'}</Link>
+              <Link className="mobile-settings" to="/app/settings">
+                {ar ? 'الإعدادات' : 'Settings'}
+              </Link>
               <Link to="/account/security">
                 {ar ? 'أمان الحساب والجلسات' : 'Account security and sessions'}
               </Link>
@@ -327,13 +345,13 @@ export function UserApplication({
               </p>
             )}
             {current === 'profile' ? (
-              <ProfilePage />
+              <ProfilePage onAvatar={setAvatarUrl} />
             ) : current === 'settings' ? (
-              <AccountSettings signedOut={signedOut} />
+              <AccountSettings onAvatar={setAvatarUrl} signedOut={signedOut} />
             ) : current === 'onboarding' ? (
-              <OnboardingPage />
+              <OnboardingPage onAvatar={setAvatarUrl} />
             ) : current === 'my-trackers' ? (
-              pathname.split('/')[3] ? <JourneyDetails key={pathname} id={pathname.split('/')[3]} /> : <MyJourneys />
+              detail ? <JourneyDetails key={pathname} id={detail} /> : <MyJourneys />
             ) : current === 'add-entry' ? (
               <DashboardEntry ar={ar} />
             ) : current === 'dashboard' ? (
@@ -341,7 +359,7 @@ export function UserApplication({
             ) : (
               <section className="today-panel">
                 <h1>
-                  {label?.[ar ? 3 : 2] ?? (ar ? 'إضافة تقدم' : 'Add Entry')}
+                  {label?.[ar ? 3 : 2] ?? (ar ? 'الصفحة غير موجودة' : 'Page not found')}
                 </h1>
                 <div className="today-empty">
                   <Icon>construction</Icon>

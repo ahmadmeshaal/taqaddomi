@@ -1,14 +1,13 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, screenshot, captures, fixture, serveOriginal, originalPage } from './user-mocks'
 import fs from 'node:fs'
-import path from 'node:path'
-const shots = '../docs/frontend/user/03-screenshots/u02'
-const reference = 'C:/Users/Orange/Projects/repo/-Msterpiece-idea-/Taqaddomi/ui design'
+const shots = captures + '/u02'
 const user = { id: 1, full_name: 'Example User', username: 'example.user', email: 'example@example.test', email_verified: false }
 test('unverified navigation, preferences, account menu, logout and expiration', async ({ page }) => {
+  await fixture(page)
   let authenticated = true, logout = false
   await page.route('**/api/v1/user/auth/**', route => {
     const url = route.request().url()
-    if (url.endsWith('/csrf-token')) return route.fulfill({ json: { data: { csrf_token: 'proof' } } })
+    if (url.endsWith('/csrf-token')) return route.fulfill({ json: { data: { csrf_token: 'profile-proof' } } })
     if (url.endsWith('/logout')) { logout = true; authenticated = false; return route.fulfill({ json: {} }) }
     if (url.endsWith('/verification-status')) return route.fulfill({ json: { data: { verified: false, resend_after: 15 } } })
     return route.fulfill({ status: authenticated ? 200 : 401, json: { data: user } })
@@ -16,9 +15,17 @@ test('unverified navigation, preferences, account menu, logout and expiration', 
   await page.goto('/app')
   await expect(page.getByRole('heading', { name: 'Good', exact: false })).toBeVisible()
   await expect(page.getByText('You can use your account now.', { exact: false })).toBeVisible()
-  for (const destination of ['community-feed', 'messages', 'my-trackers', 'insights-and-recap', 'notifications', 'settings', 'profile', 'add-entry']) {
+  for (const destination of ['community-feed', 'messages', 'insights-and-recap', 'notifications']) {
     await page.goto('/app/' + destination)
     await expect(page.getByRole('heading', { name: 'Not available yet' })).toBeVisible()
+  }
+  for (const [route, content] of Object.entries({
+    'my-trackers': 'No journeys found', settings: 'Account Settings',
+    profile: 'No journeys to show.', 'add-entry': 'Create or reopen a Journey to record progress.',
+    unknown: 'Page not found',
+  })) {
+    await page.goto('/app/' + route)
+    await expect(page.locator('main')).toContainText(content)
   }
   await page.getByRole('button', { name: 'Switch language' }).click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
@@ -40,35 +47,104 @@ for (const [name, width, height, dark, ar] of [
   ['desktop-light', 1440, 1000, false, false], ['desktop-dark', 1440, 1000, true, false],
   ['mobile-light', 390, 844, false, false], ['mobile-dark', 390, 844, true, false], ['mobile-ar-dark', 390, 844, true, true],
 ] as const) test(name + ' reference comparison', async ({ page, context }) => {
+  const { settings } = await fixture(page, ar ? 'ar' : 'en', dark ? 'dark' : 'light')
+  settings.onboarding_state.completed = true
   fs.mkdirSync(shots, { recursive: true })
   await page.setViewportSize({ width, height })
-  await page.addInitScript(({ dark, ar }) => { localStorage.setItem('taqaddomi.theme', dark ? 'dark' : 'light'); localStorage.setItem('taqaddomi.language', ar ? 'ar' : 'en') }, { dark, ar })
   await page.route('**/api/v1/user/auth/**', route => route.fulfill({ json: { data: route.request().url().endsWith('/verification-status') ? { verified: true } : { ...user, email_verified: true } } }))
   await page.goto('/app')
   await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('.user-app-root')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-  await page.screenshot({ path: `${shots}/${name}-implementation.png`, fullPage: true })
+  await screenshot(page, { path: `${shots}/${name}-implementation.png`, fullPage: true })
   const original = await context.newPage()
   await original.setViewportSize({ width, height })
-  await original.route('**/*', async route => {
-    const url = new URL(route.request().url())
-    if (url.hostname !== 'reference.test') return route.abort()
-    const file = path.resolve(reference, '.' + decodeURIComponent(url.pathname))
-    if (!file.startsWith(path.resolve(reference) + path.sep) || !fs.existsSync(file)) return route.abort()
-    const ext = path.extname(file)
-    return route.fulfill({ body: fs.readFileSync(file), contentType: ext === '.css' ? 'text/css' : ext === '.js' ? 'text/javascript' : ext === '.html' ? 'text/html' : 'application/octet-stream' })
-  })
-  await original.goto('http://reference.test/pages/dashboard/index.html')
-  await original.evaluate(({ dark, ar }) => { document.documentElement.classList.toggle('dark', dark); document.documentElement.dir = ar ? 'rtl' : 'ltr'; document.documentElement.lang = ar ? 'ar' : 'en' }, { dark, ar })
-  const fonts = fs.readFileSync('node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2').toString('base64')
-  const icons = fs.readFileSync('node_modules/material-symbols/material-symbols-outlined.woff2').toString('base64')
-  await original.addStyleTag({ content: `@font-face{font-family:'Plus Jakarta Sans';font-weight:200 800;src:url(data:font/woff2;base64,${fonts})} @font-face{font-family:'Material Symbols Outlined';src:url(data:font/woff2;base64,${icons})}` })
-  await original.evaluate(() => document.fonts.ready)
-  await original.screenshot({ path: `${shots}/${name}-reference.png`, fullPage: true })
+  await serveOriginal(original)
+  await originalPage(original, 'dashboard', ar ? 'ar' : 'en', dark ? 'dark' : 'light')
+  await screenshot(original, { path: `${shots}/${name}-reference.png`, fullPage: true })
   const pair = await context.newPage()
   await pair.setViewportSize({ width: width * 2, height })
   await pair.setContent(`<style>body{margin:0;display:flex}img{width:50%;align-self:start}</style><img alt="Original" src="data:image/png;base64,${fs.readFileSync(`${shots}/${name}-reference.png`).toString('base64')}"><img alt="Implementation" src="data:image/png;base64,${fs.readFileSync(`${shots}/${name}-implementation.png`).toString('base64')}">`)
-  await pair.screenshot({ path: `${shots}/${name}-comparison.png`, fullPage: true })
+  await screenshot(pair, { path: `${shots}/${name}-comparison.png`, fullPage: true })
   await pair.close(); await original.close()
+})
+
+for (const [width, language, theme] of [
+  [320, 'ar', 'dark'], [360, 'en', 'light'], [390, 'ar', 'light'], [390, 'en', 'dark'],
+  [768, 'ar', 'dark'], [768, 'en', 'light'],
+] as const) {
+  test('keyboard settings ' + width + ' ' + language + ' ' + theme, async ({ page }) => {
+    const ar = language === 'ar'
+    const { settings } = await fixture(page, language, theme, true)
+    settings.onboarding_state.completed = true
+    await page.setViewportSize({ width, height: 844 })
+    await page.goto('/app')
+    const trigger = page.getByRole('button', { name: ar ? 'قائمة الحساب' : 'Account menu' })
+    await expect(page.locator('html')).toHaveAttribute('dir', ar ? 'rtl' : 'ltr')
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await page.keyboard.press('Tab')
+    await expect(page.locator('.account-menu a').first()).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(trigger).toBeFocused()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    const link = page.getByRole('link', { name: ar ? 'الإعدادات' : 'Settings', exact: true })
+    if (width < 681) {
+      await expect(page.locator('.bottom-nav a:visible')).toHaveCount(5)
+      await page.keyboard.press('Enter')
+      await page.keyboard.press('Tab')
+      await page.keyboard.press('Tab')
+      await expect(link).toBeFocused()
+      await expect(link).toBeInViewport({ ratio: 1 })
+      await screenshot(page, { path: captures + '/menu-' + width + '-' + language + '.png' })
+    } else {
+      await expect(page.locator('.bottom-nav')).toBeHidden()
+      await link.focus()
+    }
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL('/app/settings')
+    await expect(page.getByRole('heading', { name: ar ? 'إعدادات الحساب' : 'Account Settings' })).toBeVisible()
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+}
+
+for (const [path, status] of [['/app', 401], ['/app/settings', 403]] as const) {
+  test('one initial read and focus revalidation ' + status, async ({ page }) => {
+    const { settings } = await fixture(page, 'en', 'light', true)
+    if (status === 403) settings.locale = 'ar'
+    let denied = false
+    const reads = { identity: 0, settings: 0, profile: 0 }
+    await page.route('**/api/v1/user/me/profile', route => {
+      reads.profile++
+      return route.fallback()
+    })
+    await page.route('**/api/v1/user/auth/me', route => {
+      reads.identity++
+      if (denied) return route.fulfill({ status, json: {} })
+      return route.fallback()
+    })
+    await page.route('**/api/v1/user/me/settings', route => {
+      reads.settings++
+      return route.fallback()
+    })
+    await page.goto(path)
+    await expect(page.getByText(path === '/app' ? 'Finish setting up your account (optional)' : 'إعدادات الحساب', { exact: true })).toBeVisible()
+    expect(reads).toEqual({ identity: 1, settings: 1, profile: 1 })
+    denied = true
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await expect(page).toHaveURL('/login')
+    await expect(page.locator('.auth-card h1')).toBeVisible()
+    expect(reads.identity).toBe(2)
+  })
+}
+
+test('client navigation rechecks a suspended account before further use', async ({ page }) => {
+  await fixture(page, 'en', 'light', true)
+  await page.goto('/app')
+  await expect(page.locator('#greeting-name')).toHaveText('Example')
+  await page.route('**/api/v1/user/auth/me', route => route.fulfill({ status: 403, json: {} }))
+  await page.getByRole('link', { name: 'Messages', exact: true }).click()
+  await expect(page).toHaveURL('/login')
+  await expect(page.locator('.user-app-root')).toHaveCount(0)
 })

@@ -53,7 +53,9 @@ export function UserAuth() {
   useEffect(() => {
     const controller = new AbortController()
     api.get('/me', { signal: controller.signal }).then(response => setUser(response.data.data)).catch(error => {
-      if (!controller.signal.aborted && error.response?.status !== 401) setUnavailable(true)
+      if (controller.signal.aborted) return
+      if ([401, 403].includes(error.response?.status)) setUser(null)
+      else setUnavailable(true)
     }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [revision])

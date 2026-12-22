@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
 import { profileApi, profileMutation, googleProof } from './profile-api'
@@ -21,7 +21,7 @@ type Settings = {
 }
 type ExportRecord = { id: number; status: string; expires_at: string | null }
 
-export function AccountSettings({ signedOut }: { signedOut: () => void }) {
+export function AccountSettings({ signedOut, onAvatar }: { signedOut: () => void; onAvatar: (url: string | null) => void }) {
   const { language, setLanguage, setTheme } = usePreferences(),
     ar = language === 'ar'
   const [settings, setSettings] = useState<Settings | null>(null),
@@ -35,6 +35,7 @@ export function AccountSettings({ signedOut }: { signedOut: () => void }) {
     [revision, setRevision] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null)
   const originalVisibility = useRef<string | null>(null)
+  const reportLoadError = useEffectEvent(() => setError(ar ? 'تعذر تحميل الإعدادات.' : 'Settings could not load.'))
   useEffect(() => {
     const controller = new AbortController()
     Promise.all([
@@ -43,6 +44,10 @@ export function AccountSettings({ signedOut }: { signedOut: () => void }) {
       profileApi.get('/me/exports', { signal: controller.signal }),
     ])
       .then(([preferences, own, records]) => {
+        if (controller.signal.aborted) return
+        onAvatar(own.data.data.avatar_url)
+        setLanguage(preferences.data.data.locale)
+        setTheme(preferences.data.data.theme)
         setSettings(preferences.data.data)
         setProfile(own.data.data)
         originalVisibility.current = own.data.data.account_visibility
@@ -50,10 +55,10 @@ export function AccountSettings({ signedOut }: { signedOut: () => void }) {
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setError(ar ? 'تعذر تحميل الإعدادات.' : 'Settings could not load.')
+          reportLoadError()
       })
     return () => controller.abort()
-  }, [revision, ar])
+  }, [revision, onAvatar, setLanguage, setTheme])
   async function perform(task: () => Promise<void>) {
     if (busy) return
     setBusy(true)

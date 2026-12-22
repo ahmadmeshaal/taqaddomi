@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
 import { profileApi, profileMutation } from './profile-api'
 
-export function OnboardingPage() {
-  const { language } = usePreferences(),
+export function OnboardingPage({ onAvatar }: { onAvatar: (url: string | null) => void }) {
+  const { language, setLanguage, setTheme } = usePreferences(),
     ar = language === 'ar',
     navigate = useNavigate()
   const [categories, setCategories] = useState<
@@ -15,6 +15,7 @@ export function OnboardingPage() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [loaded, setLoaded] = useState(false)
+  const reportLoadError = useEffectEvent(() => setError(ar ? 'تعذر تحميل الاهتمامات.' : 'Interests could not load.'))
   useEffect(() => {
     const controller = new AbortController()
     Promise.all([
@@ -23,6 +24,10 @@ export function OnboardingPage() {
       profileApi.get('/me/settings', { signal: controller.signal }),
     ])
       .then(([available, profile, settings]) => {
+        if (controller.signal.aborted) return
+        onAvatar(profile.data.data.avatar_url)
+        setLanguage(settings.data.data.locale)
+        setTheme(settings.data.data.theme)
         setCategories(available.data.data)
         setInterests(
           (profile.data.data.interests ?? []).map(
@@ -37,10 +42,10 @@ export function OnboardingPage() {
       })
       .catch(() => {
         if (!controller.signal.aborted)
-          setError(ar ? 'تعذر تحميل الاهتمامات.' : 'Interests could not load.')
+          reportLoadError()
       })
     return () => controller.abort()
-  }, [ar])
+  }, [onAvatar, setLanguage, setTheme])
   async function save(action: string) {
     if (busy) return
     setBusy(true)

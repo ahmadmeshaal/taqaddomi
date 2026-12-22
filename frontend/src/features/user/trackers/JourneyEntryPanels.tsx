@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import axios from 'axios'
+import { checkedPage } from './pagination'
 import { Link, useNavigate } from 'react-router'
 import { profileApi, profileMutation } from '../profile/profile-api'
 import './entries.css'
@@ -196,7 +197,7 @@ export function JourneyHistory({ journey, ar, writable }: { journey: EntryJourne
   useEffect(() => {
     const controller = new AbortController()
     profileApi.get(path, { params: { page, date: date || undefined }, signal: controller.signal })
-      .then(({ data }) => { setResult(data); setError('') })
+      .then(({ data }) => { setResult(checkedPage(data, page)); setError('') })
       .catch(failure => { if (!controller.signal.aborted) { setError(entryError(failure, ar)); setResult(null) } })
     return () => controller.abort()
   }, [path, page, date, refresh, ar, journey.can_share_entries, writable])
@@ -222,7 +223,9 @@ export function JourneyHistory({ journey, ar, writable }: { journey: EntryJourne
       {writable && <button type="button" className="btn-tactile-green" onClick={() => setEditor('new')}>{icon('edit_note')}{ar ? 'إضافة تقدم' : 'Add Entry'}</button>}
     </div>
     {!result && !error && <p className="empty-entry-history" role="status">{ar ? 'جارٍ التحميل…' : 'Loading entries…'}</p>}
-    {error && <p className="entry-error" role="alert">{error}</p>}
+    {error && <p className="entry-error" role="alert">{error}
+      {!result && <button type="button" className="btn-tactile-white" onClick={() => { setError(''); setRefresh(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button>}
+    </p>}
     {result && !result.data.length && <p className="empty-entry-history">{ar ? 'لا توجد سجلات تقدم.' : 'No entries to show.'}</p>}
     <div className="entry-history">{result?.data.map(entry => <article className="entry-history-item" key={entry.id}>
       <header className="entry-history-top"><h3>{entry.title || (ar ? 'تقدم الرحلة' : 'Journey progress')}</h3>
@@ -248,20 +251,21 @@ export function DashboardEntry({ ar }: { ar: boolean }) {
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<Page<EntryJourney> | null>(null)
   const [selected, setSelected] = useState<EntryJourney | null>(null)
+  const [retry, setRetry] = useState(0)
   const [error, setError] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     profileApi.get('/trackers', { params: { status: 'active', page }, signal: controller.signal })
-      .then(({ data }) => setResult(data)).catch(() => { if (!controller.signal.aborted) setError(true) })
+      .then(({ data }) => setResult(checkedPage(data, page))).catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
-  }, [page])
+  }, [page, retry])
 
 
   return <section className="entry-ui entry-page">
     <div className="entry-card">
       <header className="card-heading"><div className="heading-icon">{icon('edit_note')}</div>
         <div><h1>{ar ? 'إضافة تقدم' : 'Add Entry'}</h1><p>{ar ? 'اختر رحلة نشطة.' : 'Select an active Journey.'}</p></div></header>
-      {error ? <p className="entry-error" role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load your Journeys.'}</p>
+      {error ? <p className="entry-error" role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load your Journeys.'} <button type="button" className="btn-tactile-white" onClick={() => { setError(false); setRetry(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button></p>
         : !result ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading Journeys…'}</p>
         : !result.data.length ? <p>{ar ? 'أنشئ رحلة أو أعد فتح رحلة لإضافة تقدم.' : 'Create or reopen a Journey to record progress.'}</p>
         : <div className="tracker-choices">{result.data.map(journey => <button key={journey.id} type="button" className="tracker-picker"

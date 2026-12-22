@@ -17,3 +17,13 @@
 @media(max-width:900px){.user-app-root .main-area{margin-inline-start:200px}}
 @media(max-width:680px){.user-app-root .main-area{margin-inline-start:0;padding-bottom:calc(66px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.user-app-root *{transition:none!important;animation:none!important}}
+
+.user-app-root .account-menu .mobile-settings { display: none; }
+@media (max-width: 680px) {
+  .user-app-root .account-menu .mobile-settings { display: block; }
+  .user-app-root .account-menu { inset-inline-end: 12px; max-height: calc(100dvh - 144px); overflow-y: auto; }
+}
+.user-app-root .account-menu a:focus-visible {
+  outline: 2px solid var(--user-accent-text);
+  outline-offset: 2px;
+}

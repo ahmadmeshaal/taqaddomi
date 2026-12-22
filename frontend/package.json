@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "npm run styles:user-reference && tsc -b && vite build",
     "lint": "oxlint",
-    "test:smoke": "playwright test",
+    "test:smoke": "playwright test && npm run test:user",
+    "test:user": "playwright test -c playwright.user.config.ts",
     "preview": "vite preview",
     "styles:user-reference": "node scripts/build-user-reference.cjs"
   },

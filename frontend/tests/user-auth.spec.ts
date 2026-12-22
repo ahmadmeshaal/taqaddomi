@@ -1,16 +1,18 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, screenshot, fixture } from './user-mocks'
 import fs from 'node:fs'
 
 test('registration validation, actual response shape and protected identity', async ({ page }) => {
+  await fixture(page)
   let authenticated = false, registrations = 0
   await page.route('**/api/v1/user/auth/**', async route => {
     const path = new URL(route.request().url()).pathname.split('/').pop()
     if (path === 'csrf-token') return route.fulfill({ json: { data: { csrf_token: 'test-proof' } } })
     if (path === 'register') { registrations++; authenticated = true; expect(route.request().headers()['x-csrf-token']).toBe('test-proof'); return route.fulfill({ status: 201, json: { success: true, data: { id: 1, full_name: 'Test User', username: 'test.user', email: 'user@example.test', email_verified: false } } }) }
+    if (path === 'verification-status') return route.fulfill({ json: { data: { verified: false, resend_after: 30 } } })
     if (path === 'logout') { authenticated = false; return route.fulfill({ json: { success: true } }) }
     return route.fulfill({ status: authenticated ? 200 : 401, json: authenticated ? { data: { id: 1, full_name: 'Test User' } } : { success: false } })
   })
-  await page.goto('http://127.0.0.1:5175/register')
+  await page.goto('/register')
   await page.getByLabel('Full Name', { exact: true }).fill('Test User')
   await page.getByLabel('Username', { exact: true }).fill('test.user')
   await page.getByLabel('Email address').fill('user@example.test')
@@ -23,21 +25,24 @@ test('registration validation, actual response shape and protected identity', as
   await page.getByLabel('Password', { exact: true }).fill('Safe!Password123')
   await page.getByLabel('Confirm Password').fill('Safe!Password123')
   await page.getByRole('button', { name: 'Create Account', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Test User' })).toBeVisible()
+  await expect(page.locator('#greeting-name')).toHaveText('Test')
+  await expect(page.locator('.profile-copy strong')).toHaveText('Test User')
+  await page.getByRole('button', { name: 'Account menu' }).click()
   await page.getByRole('button', { name: 'Log out' }).click()
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
+  expect(authenticated).toBe(false)
 })
 
 test('desktop and Arabic dark mobile authentication layouts', async ({ page }) => {
   await page.route('**/api/v1/user/auth/me', route => route.fulfill({ status: 401, json: { success: false } }))
-  fs.mkdirSync('artifacts/user-auth', { recursive: true })
+  fs.mkdirSync('test-results/user-auth', { recursive: true })
   await page.setViewportSize({ width: 1440, height: 1000 })
-  await page.goto('http://127.0.0.1:5175/login')
+  await page.goto('/login')
   await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible()
-  await page.screenshot({ path: 'artifacts/user-auth/login-desktop.png', fullPage: true })
-  await page.goto('http://127.0.0.1:5175/register')
+  await screenshot(page, { path: 'test-results/user-auth/login-desktop.png', fullPage: true })
+  await page.goto('/register')
   await expect(page.getByText('8–128 characters', { exact: false })).toBeVisible()
-  await page.screenshot({ path: 'artifacts/user-auth/register-desktop.png', fullPage: true })
+  await screenshot(page, { path: 'test-results/user-auth/register-desktop.png', fullPage: true })
   await page.getByRole('button', { name: 'العربية' }).click()
   await page.evaluate(() => localStorage.setItem('taqaddomi.theme', 'dark'))
   await page.reload()
@@ -53,5 +58,5 @@ test('desktop and Arabic dark mobile authentication layouts', async ({ page }) =
   await toggle.click()
   await expect(password).toHaveAttribute('type', 'text')
   await toggle.click()
-  await page.screenshot({ path: 'artifacts/user-auth/register-mobile-ar-dark.png', fullPage: true })
+  await screenshot(page, { path: 'test-results/user-auth/register-mobile-ar-dark.png', fullPage: true })
 })

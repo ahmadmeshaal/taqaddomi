@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import axios from 'axios'
+import { checkedPage } from './pagination'
 import { Link, useNavigate, useParams } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
 import { profileApi, profileMutation } from '../profile/profile-api'
@@ -54,15 +55,16 @@ function Pager({ page, ar, change }: { page: Page; ar: boolean; change: (value: 
 export function ProfileJourneys({ username, ar }: { username?: string; ar: boolean }) {
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<Page | null>(null)
+  const [retry, setRetry] = useState(0)
   const [error, setError] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
     profileApi.get<Page>(username ? '/profiles/' + encodeURIComponent(username) + '/trackers' : '/trackers', {
       signal: controller.signal, params: { page },
-    }).then(response => setResult(response.data)).catch(() => { if (!controller.signal.aborted) setError(true) })
+    }).then(response => setResult(checkedPage(response.data, page))).catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
-  }, [username, page])
-  if (error) return <p role="alert">{ar ? 'تعذر عرض المتتبعات.' : 'Trackers are unavailable.'}</p>
+  }, [username, page, retry])
+  if (error) return <p role="alert">{ar ? 'تعذر عرض المتتبعات.' : 'Trackers are unavailable.'} <button type="button" className="btn-tactile-white" onClick={() => { setError(false); setRetry(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button></p>
   if (!result) return <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading trackers…'}</p>
   return <div className="journey-ui">
     {result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} journey={journey} ar={ar} visitor={!!username} />)}</div>
@@ -85,6 +87,7 @@ export function MyJourneys() {
   const [filterError, setFilterError] = useState(false)
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<Page | null>(null)
+  const [retry, setRetry] = useState(0)
   const [error, setError] = useState(false)
   const [editing, setEditing] = useState(false)
   useEffect(() => {
@@ -105,10 +108,10 @@ export function MyJourneys() {
         status, q: search || undefined, sort, visibility: visibility || undefined,
         category_id: categoryId || undefined, tag_id: tagId || undefined, page,
       } })
-        .then(response => setResult(response.data)).catch(() => { if (!controller.signal.aborted) setError(true) })
+        .then(response => setResult(checkedPage(response.data, page))).catch(() => { if (!controller.signal.aborted) setError(true) })
     }, 180)
     return () => { window.clearTimeout(timer); controller.abort() }
-  }, [status, search, sort, visibility, categoryId, tagId, page])
+  }, [status, search, sort, visibility, categoryId, tagId, page, retry])
   const change = (setter: (value: string) => void, value: string) => {
     setError(false); setResult(null); setPage(1); setter(value)
   }
@@ -150,7 +153,7 @@ export function MyJourneys() {
         <div className="stat-label">{value === 'all' ? (ar ? 'إجمالي الرحلات' : 'Total Journeys') : statusLabels[value][Number(ar)]}<span className="stat-icon green icon" aria-hidden="true">{['track_changes', 'trending_up', 'check_circle', 'archive'][i]}</span></div><div className="stat-value">{result.counts?.[value]}</div>
       </article>)}
     </section>}
-    {error ? <p role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load journeys.'}</p>
+    {error ? <p role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load journeys.'} <button type="button" className="btn-tactile-white" onClick={() => { setError(false); setRetry(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button></p>
       : !result ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading trackers…'}</p>
       : result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} journey={journey} ar={ar} />)}</div>
       : <section className="empty-state"><div className="empty-icon">{icon('track_changes')}</div><h2>{ar ? 'لا توجد رحلات' : 'No journeys found'}</h2></section>}

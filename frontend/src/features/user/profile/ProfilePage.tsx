@@ -16,7 +16,7 @@ export function PublicProfilePage() {
   )
 }
 
-export function ProfilePage({ username }: { username?: string }) {
+export function ProfilePage({ username, onAvatar }: { username?: string; onAvatar?: (url: string | null) => void }) {
   const { language } = usePreferences(),
     ar = language === 'ar',
     own = !username
@@ -35,7 +35,11 @@ export function ProfilePage({ username }: { username?: string }) {
       .get(own ? '/me/profile' : '/profiles/' + encodeURIComponent(username!), {
         signal: controller.signal,
       })
-      .then((result) => setProfile(result.data.data))
+      .then((result) => {
+        if (controller.signal.aborted) return
+        setProfile(result.data.data)
+        onAvatar?.(result.data.data.avatar_url)
+      })
       .catch(() => {
         if (!controller.signal.aborted)
           setError(
@@ -45,7 +49,7 @@ export function ProfilePage({ username }: { username?: string }) {
           )
       })
     return () => controller.abort()
-  }, [own, username, ar, revision])
+  }, [own, username, ar, revision, onAvatar])
   async function upload(kind: 'avatar' | 'cover', file?: File) {
     if (!file || busy) return
     setBusy(true)
