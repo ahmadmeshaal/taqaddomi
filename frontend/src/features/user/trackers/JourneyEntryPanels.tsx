@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { profileApi, profileMutation } from '../profile/profile-api'
 import { canAddEntry, type Journey, type ListedJourney } from './journey'
 import './entries.css'
+import { JourneyCalendar } from './JourneyCalendar'
 
 type Attachment = { id: number; type: 'image' | 'video' | 'link'; url: string }
 type Entry = {
@@ -55,7 +56,7 @@ function Media({ item, ar }: { item: Pick<Attachment, 'type' | 'url'>; ar: boole
   return <img loading="lazy" src={item.url} alt={ar ? 'صورة التقدم المرفقة' : 'Attached progress photo'} onError={() => setUnavailable(true)} />
 }
 
-type ComposerProps = { journey: Journey; ar: boolean; entry?: Entry; cancel: () => void; saved: () => void }
+type ComposerProps = { journey: Journey; ar: boolean; entry?: Entry; cancel: () => void; saved: (date: string) => void }
 
 function Composer({ journey, ar, entry, cancel, saved }: ComposerProps) {
   const photo = useRef<HTMLInputElement>(null)
@@ -110,7 +111,7 @@ function Composer({ journey, ar, entry, cancel, saved }: ComposerProps) {
       await profileMutation(entryPath(journey.id) + (entry ? '/' + entry.id : ''), form, 'POST', 'json', event => {
         if (draft.length && event.total) setProgress(Math.min(100, Math.round(event.loaded / event.total * 100)))
       })
-      saved()
+      saved(String(form.get('activity_date')))
     } catch (failure) { setError(entryError(failure, ar)) }
     finally { submitting.current = false; setBusy(false); setProgress(null) }
   }
@@ -193,8 +194,10 @@ export function EntryDialog({ cancel, ...props }: ComposerProps) {
   }}><Composer {...props} cancel={cancel} /></dialog>
 }
 
-export function JourneyHistory({ journey, ar, writable }: { journey: Journey; ar: boolean; writable: boolean }) {
+export function JourneyHistory({ journey, ar, writable, visitor }: { visitor?: boolean; journey: Journey; ar: boolean; writable: boolean }) {
   const [result, setResult] = useState<(Page<Entry> & { entry_count: number }) | null>(null)
+  const [month, setMonth] = useState(journey.local_today.slice(0, 7))
+  const [movedFrom, setMovedFrom] = useState('')
   const [date, setDate] = useState('')
   const [page, setPage] = useState(1)
   const [refresh, setRefresh] = useState(0)
@@ -208,54 +211,85 @@ export function JourneyHistory({ journey, ar, writable }: { journey: Journey; ar
   const path = entryPath(journey.id)
   useEffect(() => {
     const controller = new AbortController()
-    profileApi.get(path, { params: { page, date: date || undefined }, signal: controller.signal })
-      .then(({ data }) => { setResult(checkedPage(data, page)); setError('') })
+    profileApi.get(path, { params: { page, date: date || undefined, audience: visitor ? 'public' : undefined }, signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return
+        setResult(checkedPage(data, page))
+        setError('')
+      })
       .catch(failure => { if (!controller.signal.aborted) { setError(entryError(failure, ar)); setResult(null) } })
     return () => controller.abort()
-  }, [path, page, date, refresh, ar, journey.can_share_entries, writable])
+  }, [path, page, date, refresh, ar, journey.can_share_entries, writable, visitor])
+
+  function choose(value: string) {
+    setMovedFrom('')
+    if (value) setMonth(value.slice(0, 7))
+    if (date === value && page === 1) return
+    setDate(value)
+    setPage(1)
+    setResult(null)
+    setError('')
+  }
+
+  function saved(value: string) {
+    const previous = editor && editor !== 'new' ? editor.activity_date : ''
+    setMovedFrom(previous.slice(0, 7) !== value.slice(0, 7) ? previous : '')
+    setEditor(null)
+    setMonth(value.slice(0, 7))
+    setDate(date ? value : '')
+    setPage(1)
+    setResult(null)
+    setRefresh(value => value + 1)
+    if (previous) requestAnimationFrame(() => history.current?.focus({ preventScroll: true }))
+  }
 
   async function remove(entry: Entry) {
     if (removing || !window.confirm(ar ? 'هل تريد إزالة هذا السجل من الرحلة؟' : 'Remove this entry from the Journey?')) return
     setRemoving(true); setError('')
     try {
       await profileMutation(path + '/' + entry.id, null, 'DELETE')
+      setMovedFrom('')
       if (result?.data.length === 1 && page > 1) setPage(page - 1)
       setResult(null); setRefresh(value => value + 1)
     } catch (failure) { setError(entryError(failure, ar)) }
     finally { setRemoving(false) }
   }
-  return <section ref={history} tabIndex={-1} id="entry-history" className="details-panel entry-ui">
-    <div className="panel-heading"><div><span className="panel-eyebrow">{ar ? 'تقدمك' : 'YOUR PROGRESS'}</span>
-      <h2>{ar ? 'سجل التقدم' : 'Entry history'}</h2></div>
-      {result && <span className="entry-count-badge" aria-live="polite"><bdi>{result.entry_count}</bdi> {ar ? 'سجل' : 'entries'}</span>}
-    </div>
-    <div className="entry-history-controls">
-      <label className="field-group">{ar ? 'عرض يوم محدد' : 'Filter by date'}<input type="date" value={date} min={journey.start_date} max={journey.local_today}
-        onChange={event => { setDate(event.target.value); setPage(1); setResult(null); setError('') }} /></label>
-      {writable && <button type="button" className="btn-tactile-green" onClick={() => setEditor('new')}>{icon('edit_note')}{ar ? 'إضافة تقدم' : 'Add Entry'}</button>}
-    </div>
-    {!result && !error && <p className="empty-entry-history" role="status">{ar ? 'جارٍ التحميل…' : 'Loading entries…'}</p>}
-    {error && <p className="entry-error" role="alert">{error}
-      {!result && <button type="button" className="btn-tactile-white" onClick={() => { setError(''); setRefresh(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button>}
-    </p>}
-    {result && !result.data.length && <p className="empty-entry-history">{ar ? 'لا توجد سجلات تقدم.' : 'No entries to show.'}</p>}
-    <div className="entry-history">{result?.data.map(entry => <article className="entry-history-item" key={entry.id}>
-      <header className="entry-history-top"><h3>{entry.title || (ar ? 'تقدم الرحلة' : 'Journey progress')}</h3>
-        <time dateTime={entry.activity_date}><bdi>{entry.activity_date}</bdi></time></header>
-      <span className="entry-visibility">{icon(entry.visibility === 'private' ? 'lock' : 'public')}
-        {entry.visibility === 'private' ? (ar ? 'خاص' : 'Private') : (ar ? 'عام' : 'Public')}</span>
-      {entry.duration_minutes && <span className="entry-visibility entry-duration">{icon('schedule')}{entry.duration_minutes} {ar ? 'دقيقة' : 'min'}</span>}
-      {entry.content && <p>{entry.content}</p>}
-      {entry.attachments.length > 0 && <ul className="entry-attachment-list">{entry.attachments.map(item => <li key={item.id}><Media item={item} ar={ar} /></li>)}</ul>}
-      {entry.editable && writable && <div className="entry-actions">
-        <button type="button" className="btn-tactile-white" disabled={removing} onClick={() => setEditor(entry)}>{icon('edit')}{ar ? 'تعديل' : 'Edit'}</button>
-        <button type="button" className="btn-tactile-white" disabled={removing} onClick={() => void remove(entry)}>{icon('delete')}{ar ? 'إزالة' : 'Remove'}</button>
-      </div>}
-    </article>)}</div>
-    {result && <Pager ar={ar} meta={result.meta} change={value => { setPage(value); setResult(null) }} />}
-    {editor && writable && <EntryDialog journey={journey} ar={ar} entry={editor === 'new' ? undefined : editor} cancel={() => setEditor(null)}
-      saved={() => { setEditor(null); setDate(''); setPage(1); setResult(null); setRefresh(value => value + 1) }} />}
-  </section>
+  return <>
+    <JourneyCalendar id={journey.id} ar={ar} visitor={visitor} month={month} revision={refresh}
+      movedFrom={movedFrom} selected={date} choose={choose} changeMonth={next => { setMonth(next); choose('') }} />
+    <section ref={history} tabIndex={-1} id="entry-history" className="details-panel entry-ui">
+      <div className="panel-heading"><div><span className="panel-eyebrow">{ar ? 'تقدمك' : 'YOUR PROGRESS'}</span>
+        <h2>{ar ? 'سجل التقدم' : 'Entry history'}</h2></div>
+        {result && <span className="entry-count-badge" aria-live="polite"><bdi>{result.entry_count}</bdi> {ar ? 'سجل' : 'entries'}</span>}
+      </div>
+      <div className="entry-history-controls">
+        <label className="field-group">{ar ? 'عرض يوم محدد' : 'Filter by date'}<input type="date" value={date} min={journey.start_date} max={journey.local_today}
+          onChange={event => { if (event.target.validity.valid) choose(event.target.value) }} /></label>
+        {writable && <button type="button" className="btn-tactile-green" onClick={() => setEditor('new')}>{icon('edit_note')}{ar ? 'إضافة تقدم' : 'Add Entry'}</button>}
+      </div>
+      {!result && !error && <p className="empty-entry-history" role="status">{ar ? 'جارٍ التحميل…' : 'Loading entries…'}</p>}
+      {error && <p className="entry-error" role="alert">{error}
+        {!result && <button type="button" className="btn-tactile-white" onClick={() => { setError(''); setRefresh(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button>}
+      </p>}
+      {result && !result.data.length && <p className="empty-entry-history">{ar ? 'لا توجد سجلات تقدم.' : 'No entries to show.'}</p>}
+      <div className="entry-history">{result?.data.map(entry => <article className="entry-history-item" key={entry.id}>
+        <header className="entry-history-top"><h3>{entry.title || (ar ? 'تقدم الرحلة' : 'Journey progress')}</h3>
+          <time dateTime={entry.activity_date}><bdi>{entry.activity_date}</bdi></time></header>
+        <span className="entry-visibility">{icon(entry.visibility === 'private' ? 'lock' : 'public')}
+          {entry.visibility === 'private' ? (ar ? 'خاص' : 'Private') : (ar ? 'عام' : 'Public')}</span>
+        {entry.duration_minutes && <span className="entry-visibility entry-duration">{icon('schedule')}{entry.duration_minutes} {ar ? 'دقيقة' : 'min'}</span>}
+        {entry.content && <p>{entry.content}</p>}
+        {entry.attachments.length > 0 && <ul className="entry-attachment-list">{entry.attachments.map(item => <li key={item.id}><Media item={item} ar={ar} /></li>)}</ul>}
+        {entry.editable && writable && <div className="entry-actions">
+          <button type="button" className="btn-tactile-white" disabled={removing} onClick={() => setEditor(entry)}>{icon('edit')}{ar ? 'تعديل' : 'Edit'}</button>
+          <button type="button" className="btn-tactile-white" disabled={removing} onClick={() => void remove(entry)}>{icon('delete')}{ar ? 'إزالة' : 'Remove'}</button>
+        </div>}
+      </article>)}</div>
+      {result && <Pager ar={ar} meta={result.meta} change={value => { setPage(value); setResult(null) }} />}
+      {editor && writable && <EntryDialog journey={journey} ar={ar} entry={editor === 'new' ? undefined : editor} cancel={() => setEditor(null)}
+        saved={saved} />}
+    </section>
+  </>
 }
 
 export function DashboardEntry({ ar }: { ar: boolean }) {

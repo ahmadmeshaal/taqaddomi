@@ -14,12 +14,12 @@ use Illuminate\Database\Eloquent\Collection;
 
 class JourneyEntryAccess
 {
-    public function tracker(int $id, ?User $viewer): Tracker
+    public function tracker(int $id, ?User $viewer, bool $public = false): Tracker
     {
         $tracker = Tracker::journeys()->with('user')->findOrFail($id);
         abort_if(app(ModerationContentAccess::class)->restricted($tracker), 404);
         abort_unless(
-            ($viewer?->id === $tracker->user_id && app(AccountAccess::class)->permits($viewer))
+            (! $public && $viewer?->id === $tracker->user_id && app(AccountAccess::class)->permits($viewer))
             || app(JourneyTrackers::class)->visible($tracker, $viewer), 404
         );
 

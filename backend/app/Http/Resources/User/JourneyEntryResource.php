@@ -11,7 +11,7 @@ class JourneyEntryResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $owner = $request->user('web')?->id === $this->tracker->user_id;
+        $owner = $request->query('audience') !== 'public' && $request->user('web')?->id === $this->tracker->user_id;
 
         return [
             'id' => $this->id,

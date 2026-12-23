@@ -19,10 +19,11 @@ class JourneyEntryController extends Controller
     public function index(Request $request, int $id)
     {
         $viewer = $request->user('web');
-        $tracker = $this->access->tracker($id, $viewer);
-        $filters = $request->validate(['date' => ['date_format:Y-m-d'], 'visibility' => ['in:private,public'],
+        $public = $request->query('audience') === 'public';
+        $tracker = $this->access->tracker($id, $viewer, $public);
+        $filters = $request->validate(['audience' => ['in:public'], 'date' => ['date_format:Y-m-d'], 'visibility' => ['in:private,public'],
             'page' => ['integer', 'min:1'], 'per_page' => ['integer', 'between:1,30']]);
-        $query = $this->access->visibleTo($tracker, $viewer);
+        $query = $this->access->visibleTo($tracker, $public ? null : $viewer);
         $total = (clone $query)->count();
         if (isset($filters['date'])) {
             $query->where('activity_date', '>=', $filters['date'])

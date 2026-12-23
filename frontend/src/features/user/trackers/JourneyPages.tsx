@@ -7,6 +7,7 @@ import { profileApi, profileMutation } from '../profile/profile-api'
 import { EntryDialog, JourneyHistory } from './JourneyEntryPanels'
 import { canAddEntry, type Category, type Journey, type ListedJourney, type Tag } from './journey'
 import './journeys.css'
+import './calendar.css'
 
 type Page = { data: ListedJourney[]; meta: { current_page: number; last_page: number }; counts?: Record<string, number> }
 const statusLabels: Record<string, [string, string]> = {
@@ -258,16 +259,14 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
     <section className="details-panel tracker-information">
       <div className="panel-heading"><h2>{ar ? 'معلومات المتتبع' : 'Tracker information'}</h2>{icon('info')}</div>
       <dl className="information-grid">
-        <div><dt>{ar ? 'الظهور' : 'Visibility'}</dt><dd>{statusLabels[journey.visibility]?.[Number(ar)]}</dd></div>
         <div><dt>{ar ? 'اليوم الأول' : 'Day 1'}</dt><dd><bdi>{journey.start_date}</bdi></dd></div>
-        {journey.day !== null && <div><dt>{ar ? 'يوم الرحلة' : 'Journey day'}</dt><dd>{journey.day}</dd></div>}
         {journey.target_date && <div><dt>{ar ? 'التاريخ المستهدف' : 'Target date'}</dt><dd><bdi>{journey.target_date}</bdi></dd></div>}
         {journey.tags.length > 0 && <div><dt>{ar ? 'الوسوم' : 'Tags'}</dt><dd>{journey.tags.map(tag => tag.name).join(' · ')}</dd></div>}
       </dl>
       {journey.owner && !visitor && <div className="journey-pager">{actions.map(action => <button key={action} className="btn-tactile-white" disabled={acting} onClick={() => void transition(action)}>{actionLabels[action][Number(ar)]}</button>)}</div>}
       {problem && <p role="alert">{problem}</p>}
     </section>
-    <JourneyHistory key={journey.id + ':' + journey.visibility + ':' + status} journey={journey} ar={ar} writable={journey.owner && !visitor && status === 'active'} />
+    <JourneyHistory visitor={visitor} key={journey.id + ':' + journey.visibility + ':' + status} journey={journey} ar={ar} writable={journey.owner && !visitor && status === 'active'} />
     {editing && <Editor ar={ar} journey={journey} close={() => setEditing(false)} saved={updated => { setJourney(updated); setEditing(false) }} />}
   </div>
 }

@@ -530,3 +530,9 @@ Edge passed 50/50 mocked cases. Production build, TypeScript and focused lint pa
 After baseline commit `811d45d`, restored the card hierarchy, shared category presentation and owner-only Add Entry shortcut. Owner and public lists now return authorized activity summaries in bounded queries. Deploy the backend first. No migrations. See [comparison captures, differences and verification](docs/frontend/user/04.2-progress-entries-media.md#journey-cards-and-entry-shortcuts).
 
 Playwright passed 39/39 mocked cases. JourneyTrackerTest and JourneyEntryTest passed 16/16 with 219 assertions each run on isolated SQLite and MariaDB. Build, focused lint and Pint passed with a Vite chunk size warning. No live browser or full regression run.
+
+### Journey monthly activity calendar on the U04.2 card worktree
+
+Added the [authorized monthly calendar and review evidence](docs/frontend/user/04.3-journey-calendar.md) above history. Selection resets the existing date-filtered pager. Moving a record between months refreshes both. Public previews use shared-only counts and history. No Habit work, migration or Admin change. Deploy the backend route first.
+
+Isolated SQLite and MariaDB each passed 14 tests and 227 assertions. Mocked Journeys Playwright passed 20/20. Production build, scoped Oxlint and Pint passed with the existing Vite chunk warning. Full regression and live browser integration deferred.

@@ -1,7 +1,41 @@
 import { test, expect, screenshot, captures, fixture, serveOriginal, originalPage, collection } from './user-mocks'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 const screenshots = captures + '/journeys'
+
+function calendarData(start: string, today: string, month: string, dates: string[]) {
+  const first = new Date(month + '-01T00:00:00Z')
+  const counts = new Map<string, number>()
+  for (const date of dates.filter(day => day.startsWith(month)).sort()) counts.set(date, (counts.get(date) ?? 0) + 1)
+  return {
+    month, minimum_month: start.slice(0, 7), maximum_month: today.slice(0, 7), start_date: start,
+    local_today: today, timezone: 'Asia/Amman', first_weekday: first.getUTCDay(),
+    days_in_month: new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate(),
+    days: Array.from(counts, ([date, entry_count]) => ({ date, entry_count })),
+  }
+}
+
+async function checkContrast(target: Locator) {
+  const contrast = await target.evaluate(element => {
+    function luminance(color: string) {
+      const rgb = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(n => n / 255)
+        .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+      return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722
+    }
+    const bg = element.closest('.tracker-card-footer') ?? element
+    const a = luminance(getComputedStyle(element).color)
+    const b = luminance(getComputedStyle(bg).backgroundColor)
+    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+  })
+  expect(contrast, target.toString()).toBeGreaterThanOrEqual(4.5)
+}
+
+async function captureCalendar(page: Page, name: string) {
+  await page.locator('.calendar-day.is-today').waitFor()
+  await page.evaluate(async () => { await document.fonts.ready })
+  await page.locator('.calendar-panel').evaluate(panel => panel.scrollIntoView({ block: 'center' }))
+  await screenshot(page, { path: screenshots + '/' + name + '-calendar.png' })
+}
 
 async function fixtures(page: Page, locale: string, theme: string, initial = true) {
   const category = { id: 1, name_en: 'Reading', name_ar: 'القراءة', icon: 'menu_book' }
@@ -28,6 +62,7 @@ async function fixtures(page: Page, locale: string, theme: string, initial = tru
       }
       return wrap(journey)
     }
+    if (pathname.endsWith('/trackers/1/calendar')) return wrap(calendarData(journey.start_date, journey.local_today, '2026-12', []))
     if (pathname.endsWith('/trackers/1/entries')) return route.fulfill({ json: {
       ...collection(new URL(request.url()), [], 10), entry_count: 0,
     } })
@@ -94,18 +129,7 @@ for (const variant of [
     await card.evaluate(element => element.scrollIntoView({ block: 'center' }))
     await screenshot(page, { path: screenshots + '/' + variant.name + '-card.png' })
     for (const selector of ['.tracker-card-add-entry', '.tracker-view-details', '.tracker-status-button']) {
-      const contrast = await card.locator(selector).evaluate(element => {
-        function luminance(color: string) {
-          const rgb = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(n => n / 255)
-            .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
-          return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722
-        }
-        const bg = element.closest('.tracker-card-footer') ?? element
-        const a = luminance(getComputedStyle(element).color)
-        const b = luminance(getComputedStyle(bg).backgroundColor)
-        return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
-      })
-      expect(contrast, selector).toBeGreaterThanOrEqual(4.5)
+      await checkContrast(card.locator(selector))
     }
     await add.focus()
     await page.keyboard.press('Enter')
@@ -128,6 +152,20 @@ for (const variant of [
     await expect(page.getByRole('heading', { name: title })).toBeVisible()
     await expect(page.locator('.empty-entry-history')).toHaveText(variant.locale === 'ar' ? 'لا توجد سجلات تقدم.' : 'No entries to show.')
     await screenshot(page, { path: screenshots + '/' + variant.name + '-details.png' })
+    await captureCalendar(page, variant.name)
+    const today = page.locator('.calendar-day.is-today')
+    await expect(today).toHaveAccessibleName(variant.locale === 'ar' ? /لا سجلات.*اليوم/ : /0 entries.*today/)
+    await expect(page.locator('.calendar-day:enabled')).toHaveCount(1)
+    await expect(page.locator('.calendar-empty-cell')).toHaveCount(2)
+    await checkContrast(today.locator('.calendar-day-number'))
+    await today.focus()
+    await page.keyboard.press('Enter')
+    await expect(today).toBeFocused()
+    await expect(today).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.entry-history-controls input[type=date]')).toHaveValue('2026-12-12')
+    await page.locator('.calendar-selection button').click()
+    await expect(today).toBeFocused()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     const original = await context.newPage()
     await original.setViewportSize({ width: variant.width, height: variant.height })
     await original.addInitScript(({ theme, locale }) => {
@@ -138,6 +176,7 @@ for (const variant of [
     for (const screen of ['my-trackers', 'tracker-details']) {
       await originalPage(original, screen, variant.locale, variant.theme, '?id=comparison')
       await screenshot(original, { path: screenshots + '/' + variant.name + '-reference-' + screen + '.png' })
+      if (screen === 'tracker-details') await captureCalendar(original, variant.name + '-reference')
       if (screen === 'my-trackers') {
         const originalCard = original.locator('.tracker-card').first()
         await originalCard.evaluate(element => element.scrollIntoView({ block: 'center' }))
@@ -182,6 +221,9 @@ test('filtered history keeps the total count and shows only matching entries', a
     created_at: '2026-12-12T09:30:00Z', updated_at: '2026-12-12T09:30:00Z',
     duration_minutes: 20, visibility: 'private', editable: true, attachments: [],
   }
+  await page.route('**/trackers/1/calendar*', route => route.fulfill({ json: {
+    data: calendarData('2026-12-11', '2026-12-12', '2026-12', ['2026-12-11', '2026-12-12']),
+  } }))
   await page.route('**/api/v1/user/trackers/1/entries?**', route => {
     const url = new URL(route.request().url())
     const date = url.searchParams.get('date')
@@ -226,6 +268,9 @@ test('card composer retains a failed upload and saves exactly once to the select
       counts: { all: 2, active: 2, completed: 0, archived: 0 } } })
   })
   await page.route(url => url.pathname === path + '/2', route => route.fulfill({ json: { data: selected } }))
+  await page.route(url => url.pathname === path + '/2/calendar', route => route.fulfill({ json: {
+    data: calendarData(selected.start_date, selected.local_today, '2026-12', saved ? [entry.activity_date] : []),
+  } }))
   await page.route(url => url.pathname === path + '/2/entries', async route => {
     const request = route.request()
     if (request.method() === 'GET') return route.fulfill({ json: {
@@ -339,7 +384,10 @@ test('global picker pages through writable owned Journeys', async ({ page }) => 
 
 test('global save opens and focuses the selected history, then detail save refreshes it', async ({ page }) => {
   await fixtures(page, 'en', 'light')
-  const entries: object[] = []
+  const entries: { activity_date: string }[] = []
+  await page.route('**/trackers/1/calendar*', route => route.fulfill({ json: {
+    data: calendarData('2026-12-12', '2026-12-12', '2026-12', entries.map(entry => entry.activity_date)),
+  } }))
   await page.route(url => url.pathname === '/api/v1/user/trackers/1/entries', route => {
     const request = route.request()
     if (request.method() === 'GET') return route.fulfill({ json: {
@@ -369,6 +417,134 @@ test('global save opens and focuses the selected history, then detail save refre
     await expect(history.locator('.entry-history-item')).toHaveCount(number)
     await expect(history.locator('.entry-history-item').first()).toContainText('Chapter ' + number)
     await expect(number === 1 ? history : add).toBeFocused()
+    await expect(page.locator('.calendar-day-count')).toHaveText(String(number))
     expect(entries).toHaveLength(number)
   }
+})
+
+for (const locale of ['en', 'ar']) {
+  test('calendar keyboard, history paging and cross-month edits ' + locale, async ({ page }) => {
+    const ar = locale === 'ar'
+    await fixtures(page, locale, ar ? 'dark' : 'light')
+    await page.setViewportSize({ width: ar ? 390 : 1440, height: ar ? 844 : 1000 })
+    const path = '/api/v1/user/trackers/1'
+    const start = '2024-02-28'
+    const today = '2024-03-02'
+    const leap = '2024-02-29'
+    const entries = Array.from({ length: 12 }, (_, i) => ({
+      id: i + 1, tracker_id: 1, title: 'Chapter ' + (i + 1), content: 'Read a chapter.',
+      activity_date: i < 10 ? today : leap, activity_timezone: 'Asia/Amman',
+      duration_minutes: null, visibility: 'private', editable: true, attachments: [],
+      created_at: '2024-03-02T09:00:00Z', updated_at: '2024-03-02T09:00:00Z',
+    }))
+    const refreshed = new Set<string>()
+    let moved = false
+    await page.route(url => url.pathname === path, route => route.fulfill({ json: { data: {
+      ...reading, start_date: start, local_today: today, day: 4,
+    } } }))
+    await page.route(url => url.pathname === path + '/calendar', route => {
+      const month = new URL(route.request().url()).searchParams.get('month')!
+      expect(['2024-02', '2024-03']).toContain(month)
+      if (moved) refreshed.add(month)
+      return route.fulfill({ json: { data: calendarData(start, today, month, entries.map(e => e.activity_date)) } })
+    })
+    await page.route(url => url.pathname === path + '/entries', route => {
+      const url = new URL(route.request().url())
+      const date = url.searchParams.get('date')
+      const current = Number(url.searchParams.get('page'))
+      if (date) expect(current).toBe(1)
+      const rows = entries.filter(entry => !date || entry.activity_date === date)
+      const result = collection(url, rows.slice((current - 1) * 10, current * 10), 10)
+      Object.assign(result.meta, { current_page: current, last_page: Math.max(1, Math.ceil(rows.length / 10)), total: rows.length })
+      return route.fulfill({ json: { ...result, entry_count: entries.length } })
+    })
+    await page.route(url => url.pathname === path + '/entries/11', route => {
+      expect(route.request().headers()['x-csrf-token']).toBe('test-proof')
+      expect(route.request().postDataBuffer()!.toString()).toContain('2024-03-01')
+      entries[10].activity_date = '2024-03-01'
+      moved = true
+      return route.fulfill({ json: { data: entries[10] } })
+    })
+    await page.goto('/app/my-trackers/1')
+    const day = (date: string) => page.locator('[data-date="' + date + '"]')
+    const selected = page.locator('.entry-history-controls input[type=date]')
+    await page.locator('#entry-history .journey-pager button').last().click()
+    await expect(page.locator('.entry-history-item')).toHaveCount(2)
+    await checkContrast(day(today).locator('.calendar-day-number'))
+    await checkContrast(day(today).locator('.calendar-day-count'))
+    await day(today).focus()
+    await page.keyboard.press(ar ? 'ArrowRight' : 'ArrowLeft')
+    await expect(day('2024-03-01')).toBeFocused()
+    await page.keyboard.press(ar ? 'ArrowRight' : 'ArrowLeft')
+    await expect(day(leap)).toBeFocused()
+    await expect(day(leap)).toHaveAccessibleName(ar ? /سجلان/ : /2 entries/)
+    await expect(day('2024-02-27')).toBeDisabled()
+    await page.keyboard.press('Enter')
+    await expect(selected).toHaveValue(leap)
+    await expect(page.locator('#entry-history .journey-pager')).toHaveCount(0)
+    await expect(page.locator('.entry-history-item')).toHaveCount(2)
+    await page.locator('.entry-actions button').first().click()
+    await page.locator('dialog input[type=date]').fill('2024-03-01')
+    await page.locator('dialog .save-button').click()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(selected).toHaveValue('2024-03-01')
+    await expect(day('2024-03-01')).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.locator('.entry-history-item')).toHaveCount(1)
+    await expect.poll(() => refreshed.size).toBe(2)
+    await expect(page.locator('#entry-history')).toBeFocused()
+    await expect(page.locator('.calendar-selection')).toContainText(ar ? 'بعد النقل من' : 'After moving from')
+    await page.locator('.calendar-nav-button').first().click()
+    await expect(day(leap)).toBeFocused()
+    await expect(day(leap)).toHaveAccessibleName(ar ? /سجل واحد/ : /1 entry/)
+    await expect(selected).toHaveValue('')
+    await page.locator('.calendar-nav-button').last().click()
+    await expect(day('2024-03-01')).toBeFocused()
+    await page.keyboard.press('PageUp')
+    await expect(day(start)).toBeFocused()
+    await page.locator('.calendar-today').click()
+    await expect(day(today)).toBeFocused()
+    await expect(selected).toHaveValue(today)
+    await expect(page.locator('.entry-history-item')).toHaveCount(10)
+  })
+}
+
+test('calendar retry recovers, then denied reads clear activity', async ({ page }) => {
+  await fixtures(page, 'en', 'light')
+  let attempt = 0
+  await page.route('**/trackers/1/calendar*', route => {
+    attempt++
+    if (attempt === 2) return route.fulfill({ json: { data: calendarData('2026-11-29', '2026-12-12', '2026-12', ['2026-12-09']) } })
+    return route.fulfill({ status: attempt === 1 ? 503 : 404, json: {} })
+  })
+  await page.goto('/app/my-trackers/1')
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.locator('.calendar-day.has-entries')).toHaveCount(1)
+  await page.getByRole('button', { name: 'Previous month' }).click()
+  await expect(page.getByRole('alert')).toContainText('unavailable')
+  await expect(page.locator('.calendar-day')).toHaveCount(0)
+})
+
+test('public calendar and day filter both request the public projection', async ({ page }) => {
+  await fixtures(page, 'en', 'light')
+  const path = '/api/v1/user/trackers/1'
+  await page.route(url => url.pathname === path, route => route.fulfill({ json: { data: {
+    ...reading, visibility: 'public',
+  } } }))
+  await page.route(url => url.pathname === path + '/calendar', route => {
+    expect(new URL(route.request().url()).searchParams.get('audience')).toBe('public')
+    return route.fulfill({ json: { data: calendarData(reading.start_date, reading.local_today, '2026-12', []) } })
+  })
+  const dates: (string | null)[] = []
+  await page.route(url => url.pathname === path + '/entries', route => {
+    const url = new URL(route.request().url())
+    expect(url.searchParams.get('audience')).toBe('public')
+    dates.push(url.searchParams.get('date'))
+    return route.fulfill({ json: { ...collection(url, [], 10), entry_count: 0 } })
+  })
+  await page.goto('/trackers/1')
+  await expect(page.locator('.empty-entry-history')).toBeVisible()
+  await page.locator('.calendar-day.is-today').click()
+  await expect.poll(() => dates).toEqual([null, reading.local_today])
+  await expect(page.locator('#entry-history .btn-tactile-green')).toHaveCount(0)
+  await expect(page.locator('.tracker-information button')).toHaveCount(0)
 })

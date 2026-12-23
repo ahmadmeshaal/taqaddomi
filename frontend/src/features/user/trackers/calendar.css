@@ -1,0 +1,28 @@
+/* Calendar geometry and mobile sizing come from the scoped Tracker Details reference. */
+.journey-ui .calendar-weekdays { color: var(--user-muted); }
+.journey-ui .calendar-month-controls > strong { min-width: 96px; color: var(--user-text); }
+.journey-ui .calendar-nav-button { border-color: var(--user-control-border); background: var(--user-elevated); color: var(--user-text); }
+.journey-ui .calendar-nav-button:not(:disabled):hover, .journey-ui .calendar-day:not(:disabled):hover { background: var(--user-hover); color: var(--user-text); }
+.journey-ui .calendar-nav-button:disabled { color: var(--user-muted); border-color: var(--user-border); cursor: default; opacity: 1; }
+.journey-ui .calendar-day { color: var(--user-text); }
+.dark .user-app-root .journey-ui .calendar-panel button.calendar-day:disabled { background-color: transparent !important; }
+.journey-ui .calendar-day:disabled { color: var(--user-muted); background: transparent; cursor: default; opacity: 1; text-decoration: line-through; }
+.journey-ui .calendar-day.has-entries .calendar-day-number { color: var(--user-on-primary); background: var(--user-primary); }
+.journey-ui .calendar-day.is-today:not(.has-entries) .calendar-day-number { color: var(--user-accent-text); background: var(--user-accent-surface); }
+.journey-ui .calendar-day.is-selected { color: var(--user-accent-text); background: var(--user-accent-surface); border: 2px solid var(--user-accent-text); padding: 1px; }
+.journey-ui .calendar-day-count {
+  right: auto; inset-inline-end: calc(50% - 23px); color: var(--user-accent-text); background: var(--user-elevated);
+  border-color: var(--user-control-border); font-variant-numeric: tabular-nums;
+}
+.journey-ui .calendar-selection-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; color: var(--user-muted); font-size: 12px; }
+.journey-ui .calendar-selection-actions a { color: var(--user-accent-text); font-weight: 800; text-decoration: underline; }
+.journey-ui .calendar-selection-actions button, .journey-ui .calendar-feedback button { padding: 5px 10px; font-size: 12px; }
+.journey-ui #entry-history { scroll-margin-block-start: 85px; }
+.journey-ui .calendar-today { padding: 5px 10px; font-size: 12px; }
+.journey-ui .calendar-heading { flex-wrap: wrap; }
+.journey-ui .calendar-panel button:focus-visible { outline: 2px solid var(--user-text); outline-offset: 1px; }
+.journey-ui .calendar-day.is-today .calendar-day-number { text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 480px) {
+  .journey-ui .calendar-month-controls { gap: 4px; flex-wrap: wrap; margin-inline-start: auto; }
+  .journey-ui .calendar-day-count { top: -3px; inset-inline-end: 0; }
+}

@@ -12870,6 +12870,15 @@
           }
         },
         {
+          "name": "Read Journey activity calendar",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/calendar",
+            "description": "Defaults to the tracker-local current month. Optional month=YYYY-MM within Day 1 through today, audience=public for public preview. Sparse authorized daily counts are independent of history pagination.",
+            "header": [{ "key": "Accept", "value": "application/json" }]
+          }
+        },
+        {
           "name": "Read authorized journey",
           "request": {
             "method": "GET",
