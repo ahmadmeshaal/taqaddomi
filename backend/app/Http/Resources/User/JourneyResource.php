@@ -30,10 +30,16 @@ class JourneyResource extends JsonResource
             'target_date' => $this->target_date?->toDateString(),
             'local_today' => $today->toDateString(),
             'day' => $day,
-            'category' => $this->category?->only(['id', 'name_en', 'name_ar']),
+            'category' => $this->category?->only(['id', 'name_en', 'name_ar', 'icon']),
             'tags' => $this->tags->map->only(['id', 'name']),
             'owner' => $owner,
-            'can_share_entries' => $owner && app(JourneyTrackers::class)->visible($this->resource, $viewer),
+            'can_share_entries' => $this->resource->can_share_entries
+                ?? ($owner && app(JourneyTrackers::class)->visible($this->resource, $viewer)),
+            $this->mergeWhen(isset($this->resource->can_add_entry), fn () => [
+                'can_add_entry' => $this->resource->can_add_entry,
+                'entry_count' => $this->resource->entry_count,
+                'last_activity_date' => $this->resource->last_activity_date,
+            ]),
         ];
     }
 }

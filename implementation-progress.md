@@ -524,3 +524,9 @@ Isolated SQLite and MariaDB each passed 9 new cases and 116 assertions. Affected
 Stabilized the User shell and mocked browser checks on `d16328e`. Mobile Settings preserves the five destinations, Escape restores focus, unknown routes have localized headings and the initial shell reads are shared. Invalid tracker or entry pagination now offers retry. Mocked User checks run on port 5177 separately from live entries. See [verification, reviewed visual differences and evidence](docs/frontend/user/04.2-progress-entries-media.md#u042-baseline-stabilization).
 
 Edge passed 50/50 mocked cases. Production build, TypeScript and focused lint passed. Targeted SQLite authentication, sessions and verification passed 20 cases with 159 assertions and one MariaDB-only skip. No live integration, MariaDB or full regression in this pass. No API, deployment or migration changes. U04.3 remains outside scope.
+
+### U04.2 Journey cards and entry shortcuts
+
+After baseline commit `811d45d`, restored the card hierarchy, shared category presentation and owner-only Add Entry shortcut. Owner and public lists now return authorized activity summaries in bounded queries. Deploy the backend first. No migrations. See [comparison captures, differences and verification](docs/frontend/user/04.2-progress-entries-media.md#journey-cards-and-entry-shortcuts).
+
+Playwright passed 39/39 mocked cases. JourneyTrackerTest and JourneyEntryTest passed 16/16 with 219 assertions each run on isolated SQLite and MariaDB. Build, focused lint and Pint passed with a Vite chunk size warning. No live browser or full regression run.

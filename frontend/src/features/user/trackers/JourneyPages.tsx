@@ -1,20 +1,14 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import axios from 'axios'
 import { checkedPage } from './pagination'
 import { Link, useNavigate, useParams } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
 import { profileApi, profileMutation } from '../profile/profile-api'
-import { JourneyHistory, type EntryJourney } from './JourneyEntryPanels'
+import { EntryDialog, JourneyHistory } from './JourneyEntryPanels'
+import { canAddEntry, type Category, type Journey, type ListedJourney, type Tag } from './journey'
 import './journeys.css'
 
-type Category = { id: number; name_en: string; name_ar: string }
-type Tag = { id: number; name: string }
-type Journey = EntryJourney & {
-  id: number; title: string; description: string | null; visibility: string;
-  status: string; archived: boolean; start_date: string; target_date: string | null;
-  day: number | null; category: Category | null; tags: Tag[]; owner: boolean
-}
-type Page = { data: Journey[]; meta: { current_page: number; last_page: number }; counts?: Record<string, number> }
+type Page = { data: ListedJourney[]; meta: { current_page: number; last_page: number }; counts?: Record<string, number> }
 const statusLabels: Record<string, [string, string]> = {
   all: ['All', 'الكل'], active: ['Active', 'نشطة'], completed: ['Completed', 'مكتملة'],
   archived: ['Archived', 'مؤرشفة'], private: ['Private', 'خاص'], public: ['Public', 'عام'],
@@ -26,21 +20,64 @@ const actionLabels: Record<string, [string, string]> = {
 }
 const icon = (value: string) => <span className="icon" aria-hidden="true">{value}</span>
 
-function Card({ journey, ar, visitor }: { journey: Journey; ar: boolean; visitor?: boolean }) {
+const categoryIcons = new Map([
+  ['Programming', 'code'], ['Fitness', 'directions_run'], ['Languages', 'translate'],
+  ['Reading', 'menu_book'], ['Learning', 'menu_book'], ['Habits', 'spa'],
+  ['Wellness', 'spa'], ['Creative', 'palette'], ['Personal Growth', 'track_changes'],
+])
+const symbols = new Set([...categoryIcons.values(), 'flag', 'book', 'school', 'fitness_center', 'brush', 'sports_soccer'])
+
+function categoryIcon(category: Category | null) {
+  if (category?.icon && symbols.has(category.icon)) return icon(category.icon)
+  return icon(categoryIcons.get(category?.name_en ?? '') ?? 'flag')
+}
+
+function Card({ journey, ar, visitor, refresh }: {
+  journey: ListedJourney; ar: boolean; visitor?: boolean; refresh: () => void
+}) {
+  const [composing, setComposing] = useState(false)
   const status = journey.archived ? 'archived' : journey.status
-  return <article className="tracker-card">
-    <div className="tracker-card-cover">{icon(journey.category?.name_en === 'Reading' ? 'menu_book' : 'track_changes')}</div>
-    <div className="tracker-card-content">
-      {journey.category && <span className="tracker-card-category">{ar ? journey.category.name_ar : journey.category.name_en}</span>}
-      <h2><Link to={(visitor ? '/trackers/' : '/app/my-trackers/') + journey.id}>{journey.title}</Link></h2>
-      {journey.description && <p>{journey.description}</p>}
-    </div>
-      <div className="tracker-card-footer">
-        <span>{statusLabels[status][Number(ar)]}</span>
-        <span>{statusLabels[journey.visibility]?.[Number(ar)]}</span>
-        {journey.day !== null && <span>{ar ? 'اليوم' : 'Day'} {journey.day}</span>}
+  const details = (visitor ? '/trackers/' : '/app/my-trackers/') + journey.id
+  const writable = !visitor && canAddEntry(journey)
+  const count = journey.entry_count
+  return <>
+    <article className="tracker-card" aria-labelledby={'journey-' + journey.id}>
+      <div className="tracker-card-cover">{categoryIcon(journey.category)}</div>
+      <div className="tracker-card-content">
+        {journey.category && <span className="tracker-card-category">{ar ? journey.category.name_ar : journey.category.name_en}</span>}
+        <h2 id={'journey-' + journey.id}><Link to={details}>{journey.title}</Link></h2>
+        {journey.description && <p>{journey.description}</p>}
+        <div className="journey-card-meta">
+          <span className="tracker-status-button">
+            {icon(journey.archived ? 'inventory_2' : journey.status === 'completed' ? 'check_circle' : 'radio_button_checked')}
+            {ar ? 'رحلة' : 'Journey'} · {statusLabels[status][Number(ar)]}
+          </span>
+          <span>{statusLabels[journey.visibility]?.[Number(ar)]}</span>
+        </div>
+        {writable && <div className="tracker-card-actions">
+          <button type="button" className="btn-tactile-green tracker-card-add-entry" onClick={() => setComposing(true)}>
+            {icon('add')}{ar ? 'إضافة تقدم' : 'Add Entry'}
+          </button>
+        </div>}
       </div>
-  </article>
+      <div className="tracker-card-footer">
+        <div aria-live="polite">
+          {journey.day !== null && <span>{ar ? 'اليوم' : 'Day'} {journey.day} · </span>}
+          {count == null ? (ar ? 'التقدم غير متاح' : 'Activity unavailable')
+            : count === 0 ? (ar ? 'لا توجد سجلات بعد' : 'No entries yet')
+            : ar ? 'عدد السجلات: ' + count : count + (count === 1 ? ' entry' : ' entries')}
+          {journey.last_activity_date && <div className="journey-last-activity">
+            {ar ? 'آخر نشاط' : 'Last activity'} <bdi>{journey.last_activity_date}</bdi>
+          </div>}
+        </div>
+        <Link className="tracker-view-details" to={details}>
+          {ar ? 'عرض التفاصيل' : 'View Details'}{icon('arrow_forward')}
+        </Link>
+      </div>
+    </article>
+    {composing && writable && <EntryDialog journey={journey} ar={ar} cancel={() => setComposing(false)}
+      saved={() => { setComposing(false); refresh() }} />}
+  </>
 }
 
 function Pager({ page, ar, change }: { page: Page; ar: boolean; change: (value: number) => void }) {
@@ -55,7 +92,7 @@ function Pager({ page, ar, change }: { page: Page; ar: boolean; change: (value: 
 export function ProfileJourneys({ username, ar }: { username?: string; ar: boolean }) {
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<Page | null>(null)
-  const [retry, setRetry] = useState(0)
+  const [revision, setRevision] = useState(0)
   const [error, setError] = useState(false)
   useEffect(() => {
     const controller = new AbortController()
@@ -63,11 +100,11 @@ export function ProfileJourneys({ username, ar }: { username?: string; ar: boole
       signal: controller.signal, params: { page },
     }).then(response => setResult(checkedPage(response.data, page))).catch(() => { if (!controller.signal.aborted) setError(true) })
     return () => controller.abort()
-  }, [username, page, retry])
-  if (error) return <p role="alert">{ar ? 'تعذر عرض المتتبعات.' : 'Trackers are unavailable.'} <button type="button" className="btn-tactile-white" onClick={() => { setError(false); setRetry(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button></p>
+  }, [username, page, revision])
+  if (error) return <p role="alert">{ar ? 'تعذر عرض المتتبعات.' : 'Trackers are unavailable.'} <button type="button" className="btn-tactile-white" onClick={() => { setError(false); setRevision(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button></p>
   if (!result) return <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading trackers…'}</p>
   return <div className="journey-ui">
-    {result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} journey={journey} ar={ar} visitor={!!username} />)}</div>
+    {result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} refresh={() => setRevision(value => value + 1)} journey={journey} ar={ar} visitor={!!username} />)}</div>
       : <p className="people-empty">{ar ? 'لا توجد رحلات لعرضها.' : 'No journeys to show.'}</p>}
     <Pager page={result} ar={ar} change={setPage} />
   </div>
@@ -87,7 +124,7 @@ export function MyJourneys() {
   const [filterError, setFilterError] = useState(false)
   const [page, setPage] = useState(1)
   const [result, setResult] = useState<Page | null>(null)
-  const [retry, setRetry] = useState(0)
+  const [revision, setRevision] = useState(0)
   const [error, setError] = useState(false)
   const [editing, setEditing] = useState(false)
   useEffect(() => {
@@ -111,7 +148,7 @@ export function MyJourneys() {
         .then(response => setResult(checkedPage(response.data, page))).catch(() => { if (!controller.signal.aborted) setError(true) })
     }, 180)
     return () => { window.clearTimeout(timer); controller.abort() }
-  }, [status, search, sort, visibility, categoryId, tagId, page, retry])
+  }, [status, search, sort, visibility, categoryId, tagId, page, revision])
   const change = (setter: (value: string) => void, value: string) => {
     setError(false); setResult(null); setPage(1); setter(value)
   }
@@ -153,9 +190,9 @@ export function MyJourneys() {
         <div className="stat-label">{value === 'all' ? (ar ? 'إجمالي الرحلات' : 'Total Journeys') : statusLabels[value][Number(ar)]}<span className="stat-icon green icon" aria-hidden="true">{['track_changes', 'trending_up', 'check_circle', 'archive'][i]}</span></div><div className="stat-value">{result.counts?.[value]}</div>
       </article>)}
     </section>}
-    {error ? <p role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load journeys.'} <button type="button" className="btn-tactile-white" onClick={() => { setError(false); setRetry(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button></p>
+    {error ? <p role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load journeys.'} <button type="button" className="btn-tactile-white" onClick={() => { setError(false); setRevision(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button></p>
       : !result ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading trackers…'}</p>
-      : result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} journey={journey} ar={ar} />)}</div>
+      : result.data.length ? <div className="tracker-grid">{result.data.map(journey => <Card key={journey.id} refresh={() => setRevision(value => value + 1)} journey={journey} ar={ar} />)}</div>
       : <section className="empty-state"><div className="empty-icon">{icon('track_changes')}</div><h2>{ar ? 'لا توجد رحلات' : 'No journeys found'}</h2></section>}
     {result && <Pager page={result} ar={ar} change={setPage} />}
     {editing && <Editor ar={ar} close={() => setEditing(false)} saved={journey => navigate('/app/my-trackers/' + journey.id)} />}
@@ -173,6 +210,9 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
   const [problem, setProblem] = useState('')
   const [editing, setEditing] = useState(false)
   const [acting, setActing] = useState(false)
+  useLayoutEffect(() => {
+    if (window.location.hash !== '#entry-history') window.scrollTo(0, 0)
+  }, [id])
   useEffect(() => {
     const controller = new AbortController()
     profileApi.get<{ data: Journey }>('/trackers/' + encodeURIComponent(id), { signal: controller.signal })
@@ -200,7 +240,7 @@ export function JourneyDetails({ id, visitor }: { id: string; visitor?: boolean 
   return <div className="journey-ui details-content">
     {!visitor && <Link className="back-link" to="/app/my-trackers">{ar ? 'العودة إلى متتبعاتي' : 'Back to My Trackers'}</Link>}
     <section className="details-hero">
-      <div className="details-hero-cover">{icon('track_changes')}</div>
+      <div className="details-hero-cover">{categoryIcon(journey.category)}</div>
       <div className="details-hero-content">
         <div className="details-badges">
           {journey.category && <span className="details-category">{ar ? journey.category.name_ar : journey.category.name_en}</span>}

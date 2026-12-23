@@ -4,10 +4,10 @@ import type { Page } from '@playwright/test'
 const screenshots = captures + '/journeys'
 
 async function fixtures(page: Page, locale: string, theme: string, initial = true) {
-  const category = { id: 1, name_en: 'Reading', name_ar: 'القراءة' }
+  const category = { id: 1, name_en: 'Reading', name_ar: 'القراءة', icon: 'menu_book' }
   const tag = { id: 1, name: 'Books' }
   let journey = { id: 1, title: locale === 'ar' ? 'رحلة القراءة' : 'Reading journey', description: null, category,
-    local_today: '2026-12-12', type: 'journey', can_share_entries: false, tags: [tag], visibility: 'private', archived: false, status: 'active', start_date: '2026-12-12', target_date: null, day: 1, owner: true }
+    local_today: '2026-12-12', type: 'journey', can_add_entry: true, entry_count: 0, last_activity_date: null, can_share_entries: false, tags: [tag], visibility: 'private', archived: false, status: 'active', start_date: '2026-12-12', target_date: null, day: 1, owner: true }
   const { settings } = await fixture(page, locale, theme, true)
   settings.onboarding_state.completed = true
   await page.route('**/api/v1/user/**', async route => {
@@ -72,6 +72,10 @@ test('creates, edits and archives a Journey through the API contract', async ({ 
 
 for (const variant of [
   { name: 'desktop-light', width: 1440, height: 1000, locale: 'en', theme: 'light' },
+  { name: 'desktop-ar-dark', width: 1440, height: 1000, locale: 'ar', theme: 'dark' },
+  { name: 'mobile-light', width: 390, height: 844, locale: 'en', theme: 'light' },
+  { name: 'compact-ar-light', width: 320, height: 844, locale: 'ar', theme: 'light' },
+  { name: 'tablet-dark', width: 768, height: 1000, locale: 'en', theme: 'dark' },
   { name: 'mobile-ar-dark', width: 390, height: 844, locale: 'ar', theme: 'dark' },
 ]) {
   test('renders ' + variant.name, async ({ page, context }) => {
@@ -82,12 +86,45 @@ for (const variant of [
     await expect(page.getByRole('link', { name: title })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('dir', variant.locale === 'ar' ? 'rtl' : 'ltr')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    const card = page.locator('.tracker-card')
+    await expect(card.locator('.tracker-card-cover .icon')).toHaveText('menu_book')
+    await expect(card).toContainText(variant.locale === 'ar' ? 'لا توجد سجلات بعد' : 'No entries yet')
     await screenshot(page, { path: screenshots + '/' + variant.name + '-list.png' })
+    const add = card.getByRole('button', { name: variant.locale === 'ar' ? 'إضافة تقدم' : 'Add Entry' })
+    await card.evaluate(element => element.scrollIntoView({ block: 'center' }))
+    await screenshot(page, { path: screenshots + '/' + variant.name + '-card.png' })
+    for (const selector of ['.tracker-card-add-entry', '.tracker-view-details', '.tracker-status-button']) {
+      const contrast = await card.locator(selector).evaluate(element => {
+        function luminance(color: string) {
+          const rgb = color.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(n => n / 255)
+            .map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)
+          return rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722
+        }
+        const bg = element.closest('.tracker-card-footer') ?? element
+        const a = luminance(getComputedStyle(element).color)
+        const b = luminance(getComputedStyle(bg).backgroundColor)
+        return (Math.max(a, b) + .05) / (Math.min(a, b) + .05)
+      })
+      expect(contrast, selector).toBeGreaterThanOrEqual(4.5)
+    }
+    await add.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('dialog').locator('.tracker-picker')).toContainText(title)
+    expect(await page.getByRole('dialog').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true)
+    await screenshot(page, { path: screenshots + '/' + variant.name + '-composer.png' })
+    await page.keyboard.press('Escape')
+    await expect(add).toBeFocused()
     await page.getByRole('button', { name: variant.locale === 'ar' ? 'إنشاء متتبع جديد' : 'Create New Tracker' }).click()
     await expect(page.getByRole('button', { name: variant.locale === 'ar' ? 'حفظ' : 'Save', exact: true })).toBeEnabled()
     await screenshot(page, { path: screenshots + '/' + variant.name + '-editor.png' })
     await page.keyboard.press('Escape')
-    await page.getByRole('link', { name: title }).click()
+    await card.getByRole('link', { name: variant.locale === 'ar' ? 'عرض التفاصيل' : 'View Details' }).click()
+    await expect(page.locator('.details-hero-cover .icon')).toHaveText('menu_book')
+    await expect(page.locator('.details-hero')).toBeInViewport({ ratio: 1 })
+    const cover = await page.locator('.details-hero-cover .icon').boundingBox()
+    const category = await page.locator('.details-category').boundingBox()
+    expect(cover && category && (cover.y + cover.height <= category.y ||
+      cover.x + cover.width <= category.x || category.x + category.width <= cover.x)).toBe(true)
     await expect(page.getByRole('heading', { name: title })).toBeVisible()
     await expect(page.locator('.empty-entry-history')).toHaveText(variant.locale === 'ar' ? 'لا توجد سجلات تقدم.' : 'No entries to show.')
     await screenshot(page, { path: screenshots + '/' + variant.name + '-details.png' })
@@ -101,6 +138,14 @@ for (const variant of [
     for (const screen of ['my-trackers', 'tracker-details']) {
       await originalPage(original, screen, variant.locale, variant.theme, '?id=comparison')
       await screenshot(original, { path: screenshots + '/' + variant.name + '-reference-' + screen + '.png' })
+      if (screen === 'my-trackers') {
+        const originalCard = original.locator('.tracker-card').first()
+        await originalCard.evaluate(element => element.scrollIntoView({ block: 'center' }))
+        await screenshot(original, { path: screenshots + '/' + variant.name + '-reference-card.png' })
+        await originalCard.locator('.tracker-card-add-entry').click()
+        await expect(original.locator('#entry-dialog')).toBeVisible()
+        await screenshot(original, { path: screenshots + '/' + variant.name + '-reference-composer.png' })
+      }
     }
     await original.close()
   })
@@ -155,4 +200,175 @@ test('filtered history keeps the total count and shows only matching entries', a
   await expect(page.locator('.entry-history-item')).toHaveCount(1)
   await expect(page.locator('.entry-history-item')).toContainText('Chapter one')
   await expect(page.locator('.entry-count-badge')).toHaveText('2 entries')
+})
+
+const reading = {
+  id: 1, title: 'Reading journey', category: { id: 1, name_en: 'Books', name_ar: 'الكتب', icon: 'menu_book' },
+  description: 'A chapter each morning.', tags: [], type: 'journey', owner: true, status: 'active',
+  visibility: 'private', archived: false, start_date: '2026-12-01', local_today: '2026-12-12',
+  target_date: null, day: 12, entry_count: 0, last_activity_date: null, can_add_entry: true, can_share_entries: false,
+}
+
+test('card composer retains a failed upload and saves exactly once to the selected Journey', async ({ page }) => {
+  await fixture(page, 'en', 'light', true)
+  const path = '/api/v1/user/trackers'
+  let attempts = 0
+  let saved = false
+  const selected = { ...reading, id: 2, title: 'Weekend reading' }
+  const entry = {
+    id: 9, tracker_id: 2, title: 'Second chapter', content: 'Finished the chapter.', duration_minutes: null,
+    visibility: 'private', activity_date: '2026-12-10', activity_timezone: 'Asia/Amman', editable: true,
+    created_at: '2026-12-12T10:00:00Z', updated_at: '2026-12-12T10:00:00Z', attachments: [],
+  }
+  await page.route(url => url.pathname === path, route => {
+    const updated = saved ? { ...selected, entry_count: 1, last_activity_date: entry.activity_date } : selected
+    return route.fulfill({ json: { ...collection(new URL(route.request().url()), [reading, updated]),
+      counts: { all: 2, active: 2, completed: 0, archived: 0 } } })
+  })
+  await page.route(url => url.pathname === path + '/2', route => route.fulfill({ json: { data: selected } }))
+  await page.route(url => url.pathname === path + '/2/entries', async route => {
+    const request = route.request()
+    if (request.method() === 'GET') return route.fulfill({ json: {
+      ...collection(new URL(request.url()), saved ? [entry] : [], 10), entry_count: Number(saved),
+    } })
+    expect(request.method()).toBe('POST')
+    expect(request.headers()['x-csrf-token']).toBe('profile-proof')
+    const body = request.postDataBuffer()!.toString('latin1')
+    expect(body).toContain('filename="reading.png"')
+    expect(body).toContain(entry.content)
+    expect(body).toContain(entry.activity_date)
+    expect(body).toContain('private')
+    attempts++
+    if (attempts === 1) return route.fulfill({ status: 413, json: {} })
+    saved = true
+    return route.fulfill({ status: 201, json: { data: entry } })
+  })
+  await page.goto('/app/my-trackers')
+  const card = page.getByRole('article', { name: selected.title })
+  const add = card.getByRole('button', { name: 'Add Entry' })
+  await add.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.locator('.tracker-picker')).toContainText(selected.title)
+  await expect(dialog.locator('select option')).toHaveCount(1)
+  await dialog.getByLabel('Title (optional)').fill(entry.title)
+  await dialog.getByLabel('Description').fill(entry.content)
+  const date = dialog.getByLabel('Entry date')
+  await expect(date).toHaveValue(reading.local_today)
+  await date.fill('2026-12-13')
+  const save = dialog.getByRole('button', { name: 'Save Entry' })
+  await save.click()
+  expect(await date.evaluate(input => (input as HTMLInputElement).validity.rangeOverflow)).toBe(true)
+  expect(attempts).toBe(0)
+  await date.fill(entry.activity_date)
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=', 'base64')
+  await dialog.getByLabel('Choose photos').setInputFiles({ name: 'reading.png', mimeType: 'image/png', buffer: png })
+  await save.click()
+  await expect(dialog.getByRole('alert')).toContainText('upload limit')
+  await expect(dialog.getByLabel('Description')).toHaveValue(entry.content)
+  await expect(date).toHaveValue(entry.activity_date)
+  await expect(dialog.getByText('reading.png')).toBeVisible()
+  await dialog.locator('form').evaluate(form => {
+    const element = form as HTMLFormElement
+    element.requestSubmit()
+    element.requestSubmit()
+  })
+  await expect(dialog).toHaveCount(0)
+  await expect(add).toBeFocused()
+  await expect(card).toContainText('1 entry')
+  await expect(card).toContainText(entry.activity_date)
+  await expect(page.getByRole('article', { name: reading.title })).toContainText('No entries yet')
+  await card.getByRole('link', { name: 'View Details' }).click()
+  await expect(page.locator('.details-hero-cover .icon')).toHaveText('menu_book')
+  await expect(page.locator('.entry-history-item')).toContainText(entry.content)
+  expect(attempts).toBe(2)
+})
+
+test('inactive and public cards expose details without write controls', async ({ page }) => {
+  await fixture(page, 'en', 'light', true)
+  const rows = [
+    { ...reading, status: 'completed', can_add_entry: false },
+    { ...reading, id: 2, title: 'Restricted', can_add_entry: false, entry_count: null },
+  ]
+  await page.route(url => url.pathname === '/api/v1/user/trackers', route => {
+    const url = new URL(route.request().url())
+    const data = url.searchParams.get('status') === 'archived'
+      ? [{ ...reading, archived: true, can_add_entry: false }] : rows
+    return route.fulfill({ json: { ...collection(url, data), counts: { all: 2, active: 1, completed: 1, archived: 1 } } })
+  })
+  await page.goto('/app/my-trackers')
+  const cards = page.locator('.tracker-card')
+  await expect(cards.first()).toContainText('Journey · Completed')
+  await expect(cards.last()).toContainText('Activity unavailable')
+  await expect(cards.getByRole('button')).toHaveCount(0)
+  await page.getByRole('button', { name: /Archived/ }).click()
+  await expect(cards).toContainText('Journey · Archived')
+  await expect(cards.getByRole('button')).toHaveCount(0)
+  await expect(cards.getByRole('link', { name: 'View Details' })).toHaveAttribute('href', '/app/my-trackers/1')
+  await page.route(url => url.pathname === '/api/v1/user/profiles/example.user/trackers', route =>
+    route.fulfill({ json: collection(new URL(route.request().url()), [
+      { ...reading, owner: false, visibility: 'public', can_add_entry: false },
+    ]) }))
+  await page.goto('/users/example.user')
+  await expect(cards.getByRole('link', { name: 'View Details' })).toHaveAttribute('href', '/trackers/1')
+  await expect(cards).toContainText('No entries yet')
+  await expect(cards.getByRole('button')).toHaveCount(0)
+})
+
+test('global picker pages through writable owned Journeys', async ({ page }) => {
+  await fixture(page, 'en', 'light', true)
+  await page.route(url => url.pathname === '/api/v1/user/trackers', route => {
+    const url = new URL(route.request().url())
+    expect(url.searchParams.get('status')).toBe('active')
+    const current = Number(url.searchParams.get('page'))
+    const row = current === 1 ? reading : { ...reading, id: 2, title: 'Second journey' }
+    const result = collection(url, [row], 1)
+    return route.fulfill({ json: { ...result, meta: { ...result.meta, current_page: current, last_page: 2, total: 2 },
+      counts: { all: 2, active: 2, completed: 0, archived: 0 } } })
+  })
+  await page.goto('/app/add-entry')
+  await expect(page.getByRole('button', { name: reading.title })).toBeVisible()
+  await page.getByRole('button', { name: 'Next' }).click()
+  const pick = page.getByRole('button', { name: 'Second journey' })
+  await pick.click()
+  await expect(page.getByRole('dialog').locator('.tracker-picker')).toContainText('Second journey')
+  await page.keyboard.press('Escape')
+  await expect(pick).toBeFocused()
+  await page.getByRole('button', { name: 'Previous' }).click()
+  await expect(page.getByRole('button', { name: reading.title })).toBeVisible()
+})
+
+test('global save opens and focuses the selected history, then detail save refreshes it', async ({ page }) => {
+  await fixtures(page, 'en', 'light')
+  const entries: object[] = []
+  await page.route(url => url.pathname === '/api/v1/user/trackers/1/entries', route => {
+    const request = route.request()
+    if (request.method() === 'GET') return route.fulfill({ json: {
+      ...collection(new URL(request.url()), entries, 10), entry_count: entries.length,
+    } })
+    expect(request.method()).toBe('POST')
+    expect(request.headers()['x-csrf-token']).toBe('test-proof')
+    const entry = {
+      id: entries.length + 1, tracker_id: 1, title: null, content: 'Chapter ' + (entries.length + 1),
+      activity_date: '2026-12-12', activity_timezone: 'Asia/Amman', duration_minutes: null,
+      created_at: '2026-12-12T10:00:00Z', updated_at: '2026-12-12T10:00:00Z',
+      visibility: 'private', editable: true, attachments: [],
+    }
+    expect(request.postDataBuffer()!.toString()).toContain(entry.content)
+    entries.unshift(entry)
+    return route.fulfill({ status: 201, json: { data: entry } })
+  })
+  await page.goto('/app/add-entry')
+  await page.getByRole('button', { name: 'Reading journey' }).click()
+  const history = page.locator('#entry-history')
+  const add = history.getByRole('button', { name: 'Add Entry' })
+  for (const number of [1, 2]) {
+    if (number === 2) await add.click()
+    await page.getByLabel('Description').fill('Chapter ' + number)
+    await page.getByRole('button', { name: 'Save Entry' }).click()
+    await expect(page).toHaveURL('/app/my-trackers/1#entry-history')
+    await expect(history.locator('.entry-history-item')).toHaveCount(number)
+    await expect(history.locator('.entry-history-item').first()).toContainText('Chapter ' + number)
+    await expect(number === 1 ? history : add).toBeFocused()
+    expect(entries).toHaveLength(number)
+  }
 })

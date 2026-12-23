@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import axios from 'axios'
 import { checkedPage } from './pagination'
 import { Link, useNavigate } from 'react-router'
 import { profileApi, profileMutation } from '../profile/profile-api'
+import { canAddEntry, type Journey, type ListedJourney } from './journey'
 import './entries.css'
 
-export type EntryJourney = { id: number; title: string; start_date: string; local_today: string; day: number | null; can_share_entries?: boolean }
 type Attachment = { id: number; type: 'image' | 'video' | 'link'; url: string }
 type Entry = {
   id: number; title: string | null; content: string | null; activity_date: string;
@@ -55,7 +55,7 @@ function Media({ item, ar }: { item: Pick<Attachment, 'type' | 'url'>; ar: boole
   return <img loading="lazy" src={item.url} alt={ar ? 'صورة التقدم المرفقة' : 'Attached progress photo'} onError={() => setUnavailable(true)} />
 }
 
-type ComposerProps = { journey: EntryJourney; ar: boolean; entry?: Entry; cancel: () => void; saved: () => void }
+type ComposerProps = { journey: Journey; ar: boolean; entry?: Entry; cancel: () => void; saved: () => void }
 
 function Composer({ journey, ar, entry, cancel, saved }: ComposerProps) {
   const photo = useRef<HTMLInputElement>(null)
@@ -176,16 +176,24 @@ function Composer({ journey, ar, entry, cancel, saved }: ComposerProps) {
   </form>
 }
 
-function EntryDialog({ cancel, ...props }: ComposerProps) {
+export function EntryDialog({ cancel, ...props }: ComposerProps) {
   const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => { dialog.current?.showModal() }, [])
+  useLayoutEffect(() => {
+    const modal = dialog.current!
+    const trigger = document.activeElement
+    modal.showModal()
+    return () => {
+      modal.close()
+      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
+    }
+  }, [])
   return <dialog ref={dialog} className="entry-dialog entry-ui" aria-labelledby="entry-form-title" onCancel={event => {
     event.preventDefault()
     if (!dialog.current?.querySelector('fieldset:disabled')) cancel()
   }}><Composer {...props} cancel={cancel} /></dialog>
 }
 
-export function JourneyHistory({ journey, ar, writable }: { journey: EntryJourney; ar: boolean; writable: boolean }) {
+export function JourneyHistory({ journey, ar, writable }: { journey: Journey; ar: boolean; writable: boolean }) {
   const [result, setResult] = useState<(Page<Entry> & { entry_count: number }) | null>(null)
   const [date, setDate] = useState('')
   const [page, setPage] = useState(1)
@@ -193,6 +201,10 @@ export function JourneyHistory({ journey, ar, writable }: { journey: EntryJourne
   const [editor, setEditor] = useState<Entry | 'new' | null>(null)
   const [removing, setRemoving] = useState(false)
   const [error, setError] = useState('')
+  const history = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (window.location.hash === '#entry-history') history.current?.focus()
+  }, [])
   const path = entryPath(journey.id)
   useEffect(() => {
     const controller = new AbortController()
@@ -212,7 +224,7 @@ export function JourneyHistory({ journey, ar, writable }: { journey: EntryJourne
     } catch (failure) { setError(entryError(failure, ar)) }
     finally { setRemoving(false) }
   }
-  return <section id="entry-history" className="details-panel entry-ui">
+  return <section ref={history} tabIndex={-1} id="entry-history" className="details-panel entry-ui">
     <div className="panel-heading"><div><span className="panel-eyebrow">{ar ? 'تقدمك' : 'YOUR PROGRESS'}</span>
       <h2>{ar ? 'سجل التقدم' : 'Entry history'}</h2></div>
       {result && <span className="entry-count-badge" aria-live="polite"><bdi>{result.entry_count}</bdi> {ar ? 'سجل' : 'entries'}</span>}
@@ -249,8 +261,8 @@ export function JourneyHistory({ journey, ar, writable }: { journey: EntryJourne
 export function DashboardEntry({ ar }: { ar: boolean }) {
   const navigate = useNavigate()
   const [page, setPage] = useState(1)
-  const [result, setResult] = useState<Page<EntryJourney> | null>(null)
-  const [selected, setSelected] = useState<EntryJourney | null>(null)
+  const [result, setResult] = useState<Page<ListedJourney> | null>(null)
+  const [selected, setSelected] = useState<ListedJourney | null>(null)
   const [retry, setRetry] = useState(0)
   const [error, setError] = useState(false)
   useEffect(() => {
@@ -260,15 +272,15 @@ export function DashboardEntry({ ar }: { ar: boolean }) {
     return () => controller.abort()
   }, [page, retry])
 
-
+  const choices = result?.data.filter(canAddEntry) ?? []
   return <section className="entry-ui entry-page">
     <div className="entry-card">
       <header className="card-heading"><div className="heading-icon">{icon('edit_note')}</div>
         <div><h1>{ar ? 'إضافة تقدم' : 'Add Entry'}</h1><p>{ar ? 'اختر رحلة نشطة.' : 'Select an active Journey.'}</p></div></header>
       {error ? <p className="entry-error" role="alert">{ar ? 'تعذر تحميل الرحلات.' : 'Could not load your Journeys.'} <button type="button" className="btn-tactile-white" onClick={() => { setError(false); setRetry(value => value + 1) }}>{ar ? 'إعادة المحاولة' : 'Try again'}</button></p>
         : !result ? <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading Journeys…'}</p>
-        : !result.data.length ? <p>{ar ? 'أنشئ رحلة أو أعد فتح رحلة لإضافة تقدم.' : 'Create or reopen a Journey to record progress.'}</p>
-        : <div className="tracker-choices">{result.data.map(journey => <button key={journey.id} type="button" className="tracker-picker"
+        : !choices.length ? <p>{ar ? 'أنشئ رحلة أو أعد فتح رحلة لإضافة تقدم.' : 'Create or reopen a Journey to record progress.'}</p>
+        : <div className="tracker-choices">{choices.map(journey => <button key={journey.id} type="button" className="tracker-picker"
           onClick={() => setSelected(journey)}><span className="tracker-dot" /><strong>{journey.title}</strong>{icon('chevron_right')}</button>)}</div>}
       {result && <Pager ar={ar} meta={result.meta} change={value => { setPage(value); setResult(null); setError(false) }} />}
       <Link to="/app/my-trackers" className="btn-tactile-white">{ar ? 'متتبعاتي' : 'My Trackers'}</Link>

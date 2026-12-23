@@ -6,16 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\User\JourneyRequest;
 use App\Http\Resources\User\JourneyResource;
 use App\Models\Account\User;
-use App\Models\Moderation\ModerationAction;
 use App\Models\Tracking\Tag;
 use App\Models\Tracking\Tracker;
 use App\Services\Account\UserProfiles;
+use App\Services\Tracking\JourneyEntryAccess;
 use App\Services\Tracking\JourneyTrackers;
 use Illuminate\Http\Request;
 
 class JourneyController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, JourneyEntryAccess $entries)
     {
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:150'], 'status' => ['in:all,active,completed,archived'],
@@ -53,7 +53,10 @@ class JourneyController extends Controller
             default => $query->latest('created_at'),
         };
 
-        return JourneyResource::collection($query->orderBy('id')->paginate($filters['per_page'] ?? 12)->withQueryString())
+        $page = $query->orderBy('id')->paginate($filters['per_page'] ?? 12)->withQueryString();
+        $entries->loadCardActivity($page->getCollection(), $request->user('web'));
+
+        return JourneyResource::collection($page)
             ->additional(['counts' => [
                 'all' => (clone $owned)->whereNull('archived_at')->count(),
                 'active' => (clone $owned)->active()->count(),
@@ -91,15 +94,16 @@ class JourneyController extends Controller
         return new JourneyResource($journeys->transition($request->user('web'), $id, $action));
     }
 
-    public function profile(Request $request, string $username, UserProfiles $profiles)
+    public function profile(Request $request, string $username, UserProfiles $profiles, JourneyEntryAccess $entries)
     {
         $owner = User::where('username', $username)->firstOrFail();
         abort_unless($profiles->publiclyVisible($owner, $request->user('web')), 404);
-        $restricted = ModerationAction::query()->select('target_id')->where('target_type', 'tracker')
-            ->where('action_type', 'restrict_distribution')->whereNull('revoked_at')->effectiveAt(now());
+        $page = $owner->trackers()->where('type', 'journey')->where('visibility', 'shared')
+            ->whereNull('archived_at')->whereNotIn('id', $entries->restrictedTrackers())
+            ->with('category', 'tags')->latest('id')->paginate(12);
+        $entries->loadCardActivity($page->getCollection(), $owner->is($request->user('web')) ? $owner : null, public: true);
 
-        return JourneyResource::collection($owner->trackers()->where('type', 'journey')->where('visibility', 'shared')
-            ->whereNull('archived_at')->whereNotIn('id', $restricted)->with('category', 'tags')->latest('id')->paginate(12))
+        return JourneyResource::collection($page)
             ->response()->header('Cache-Control', 'private, no-store');
     }
 }

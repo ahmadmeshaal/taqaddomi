@@ -56,6 +56,74 @@ class JourneyEntryTest extends TestCase
         return $this->post($path, $fields, ['Accept' => 'application/json']);
     }
 
+    public function test_cards_only_summarize_visible_activity_and_never_expose_hidden_dates(): void
+    {
+        $owner = $this->login(['email_verified_at' => now(), 'account_visibility' => 'public']);
+        $path = $this->journey($owner, ['visibility' => 'shared']);
+        $list = '/api/v1/user/trackers';
+        $public = '/api/v1/user/profiles/'.$owner->username.'/trackers';
+        $this->getJson($list)->assertOk()->assertJsonPath('data.0.entry_count', 0)
+            ->assertJsonPath('data.0.last_activity_date', null)->assertJsonPath('data.0.can_add_entry', true);
+        $today = today('Asia/Amman');
+        $earlier = $today->copy()->subDays(2)->toDateString();
+        $this->postJson($path, ['content' => 'Private'])->assertCreated();
+        $shared = $this->postJson($path, ['content' => 'Shared', 'activity_date' => $earlier, 'visibility' => 'public'])
+            ->assertCreated()->json('data.id');
+        $later = $this->postJson($path, ['content' => 'Restricted', 'visibility' => 'public'])->assertCreated()->json('data.id');
+        ModerationAction::factory()->create(['target_type' => 'entry', 'target_id' => $later,
+            'action_type' => 'restrict_distribution', 'starts_at' => now()->subMinute()]);
+        $removed = $this->postJson($path, ['content' => 'Removed', 'visibility' => 'public'])->assertCreated()->json('data.id');
+        $this->deleteJson($path.'/'.$removed)->assertNoContent();
+        $this->getJson($list)->assertOk()->assertJsonPath('data.0.entry_count', 2)
+            ->assertJsonPath('data.0.last_activity_date', $today->toDateString())->assertJsonPath('data.0.can_share_entries', true);
+        $this->getJson($public)->assertOk()->assertJsonPath('data.0.entry_count', 1);
+        $this->withUnencryptedCookies([config('session.cookie') => 'guest']);
+        auth()->forgetGuards();
+        $this->getJson($public)->assertOk()->assertJsonPath('data.0.entry_count', 1);
+        $viewer = $this->login();
+        $this->getJson($public)->assertOk()->assertJsonPath('data.0.entry_count', 1)
+            ->assertJsonPath('data.0.last_activity_date', $earlier)->assertJsonPath('data.0.can_add_entry', false);
+        Entry::findOrFail($shared)->update(['visibility' => 'private']);
+        $this->getJson($public)->assertOk()->assertJsonPath('data.0.entry_count', 0)
+            ->assertJsonPath('data.0.last_activity_date', null);
+        DB::table('blocks')->insert(['blocker_id' => $owner->id, 'blocked_id' => $viewer->id, 'created_at' => now(), 'updated_at' => now()]);
+        $this->getJson($public)->assertNotFound();
+    }
+
+    public function test_card_query_count_is_constant_and_non_writable_journeys_have_no_action(): void
+    {
+        $owner = $this->login(['email_verified_at' => now(), 'account_visibility' => 'public']);
+        $list = '/api/v1/user/trackers';
+        $path = $this->journey($owner, ['visibility' => 'shared']);
+        $this->postJson($path, ['content' => 'Private'])->assertCreated();
+        $this->getJson($list)->assertOk();
+        $queries = function () use ($list) {
+            DB::flushQueryLog();
+            DB::enableQueryLog();
+            $this->getJson($list)->assertOk();
+            DB::disableQueryLog();
+
+            return count(DB::getQueryLog());
+        };
+        $single = $queries();
+        for ($i = 0; $i < 4; $i++) {
+            $this->journey($owner, ['visibility' => 'shared']);
+        }
+        $this->assertSame($single, $queries());
+
+        $id = Tracker::where('user_id', $owner->id)->oldest('id')->value('id');
+        ModerationAction::factory()->create(['target_type' => 'tracker', 'target_id' => $id,
+            'action_type' => 'restrict_distribution', 'starts_at' => now()->subMinute()]);
+        $this->getJson($list.'?sort=oldest')->assertOk()->assertJsonPath('data.0.id', $id)
+            ->assertJsonPath('data.0.entry_count', null)->assertJsonPath('data.0.last_activity_date', null)
+            ->assertJsonPath('data.0.can_add_entry', false)->assertJsonPath('data.0.can_share_entries', false);
+        $this->journey($owner, ['status' => 'completed', 'completed_at' => now()]);
+        $this->journey($owner, ['archived_at' => now()]);
+        foreach (['archived', 'completed'] as $status) {
+            $this->getJson($list.'?status='.$status)->assertOk()->assertJsonPath('data.0.can_add_entry', false);
+        }
+    }
+
     public function test_text_and_link_entries_allow_same_day_use_tracker_timezone_and_keep_backdating_ineligible(): void
     {
         $owner = $this->login();

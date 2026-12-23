@@ -39,3 +39,33 @@
   .journey-ui .filter-tabs { flex-wrap: wrap; }
   .journey-ui .details-edit-button { position: static; margin-block-start: 12px; }
 }
+
+.journey-ui .tracker-card-content { flex: 1; display: flex; flex-direction: column; align-items: start; min-width: 0; }
+.journey-ui .tracker-card-content > :is(h2, p, .tracker-card-category) { max-width: 100%; overflow-wrap: anywhere; }
+.journey-ui .journey-card-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-block: 12px 0; color: var(--user-muted); font-size: 11px; font-weight: 700; }
+.journey-ui .tracker-status-button { margin-top: 0; color: var(--user-accent-text); background: var(--user-accent-surface); border-color: var(--user-accent-border); }
+.journey-ui .tracker-card-actions { width: 100%; margin-top: auto; padding-top: 16px; }
+.journey-ui .tracker-card-add-entry { min-height: 44px; }
+.journey-ui .tracker-view-details { min-height: 32px; color: var(--user-accent-text); }
+.journey-ui .tracker-view-details:hover { text-decoration: underline; }
+.journey-ui .tracker-view-details:dir(rtl) .icon { transform: scaleX(-1); }
+.journey-ui .journey-last-activity { margin-top: 4px; font-size: 11px; font-weight: 700; }
+
+.journey-ui .tracker-card-cover {
+  background: linear-gradient(135deg, var(--user-accent-surface), var(--user-elevated));
+}
+.journey-ui .details-hero-cover::after {
+  background: linear-gradient(0deg, color-mix(in srgb, var(--user-on-primary) 76%, transparent),
+    color-mix(in srgb, var(--user-on-primary) 62%, transparent) calc(100% - 85px), transparent);
+}
+.journey-ui .details-hero-cover .icon { position: absolute; top: 12px; z-index: 1; }
+.journey-ui .details-hero-content { margin-block-start: 86px; }
+.journey-ui .details-badges { flex-wrap: wrap; }
+.journey-ui .details-hero :is(h1, .details-category) { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .journey-ui .details-hero-cover .icon { width: 52px; height: 52px; font-size: 28px; right: 14px; }
+  /* The Material Symbols glyph itself always uses LTR. Follow the cover direction. */
+  .journey-ui .details-hero-cover:dir(rtl) .icon { left: 14px; right: auto; }
+  .journey-ui .details-hero-content { margin-block-start: 0; padding-inline-end: 74px; }
+  .journey-ui .details-hero-cover::after { background: color-mix(in srgb, var(--user-on-primary) 65%, transparent); }
+}
