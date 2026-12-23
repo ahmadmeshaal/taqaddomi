@@ -120,6 +120,7 @@ for (const variant of [
     const title = variant.locale === 'ar' ? 'رحلة القراءة' : 'Reading journey'
     await expect(page.getByRole('link', { name: title })).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('dir', variant.locale === 'ar' ? 'rtl' : 'ltr')
+    await page.evaluate(async () => { await document.fonts.ready })
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     const card = page.locator('.tracker-card')
     await expect(card.locator('.tracker-card-cover .icon')).toHaveText('menu_book')

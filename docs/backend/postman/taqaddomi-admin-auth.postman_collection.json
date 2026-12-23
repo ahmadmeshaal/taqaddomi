@@ -12870,6 +12870,22 @@
           }
         },
         {
+          "name": "GET dashboard/week",
+          "request": { "method": "GET", "url": "{{user_profile_base_url}}/dashboard/week", "header": [{ "key": "Accept", "value": "application/json" }] }
+        },
+        {
+          "name": "GET dashboard/focus",
+          "request": { "method": "GET", "url": "{{user_profile_base_url}}/dashboard/focus", "header": [{ "key": "Accept", "value": "application/json" }] }
+        },
+        {
+          "name": "GET me/progress",
+          "request": { "method": "GET", "url": "{{user_profile_base_url}}/me/progress", "header": [{ "key": "Accept", "value": "application/json" }] }
+        },
+        {
+          "name": "GET profiles/:username/progress",
+          "request": { "method": "GET", "url": "{{user_profile_base_url}}/profiles/:username/progress", "header": [{ "key": "Accept", "value": "application/json" }] }
+        },
+        {
           "name": "Read Journey activity calendar",
           "request": {
             "method": "GET",

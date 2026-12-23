@@ -2,7 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { usePreferences } from '@/providers/preferences-context'
 import { JourneyDetails, MyJourneys } from '../trackers/JourneyPages'
-import { DashboardEntry } from '../trackers/JourneyEntryPanels'
+import { useProgress } from '../profile/use-progress'
+import type { ListedJourney } from '../trackers/journey'
+import { EntryDialog, DashboardEntry } from '../trackers/JourneyEntryPanels'
 import { userApi, userMutation } from '../auth/user-api'
 import { VerificationBanner } from '../auth/UserRecovery'
 import { ProfilePage } from '../profile/ProfilePage'
@@ -409,30 +411,36 @@ export function UserApplication({
 }
 
 function Dashboard({ name, ar }: { name: string; ar: boolean }) {
-  const [today] = useState(() => new Date()),
-    locale = ar ? 'ar' : 'en'
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const day = new Date(today)
-    day.setDate(today.getDate() - ((today.getDay() + 6) % 7) + i)
-    return day
-  })
+  const week = useProgress<{ today: string; hour: number; timezone: string; next_midnight: string; days: {date: string; count: number}[] }>('/dashboard/week')
+  const focus = useProgress<{ next_midnight: string; has_journeys: boolean; rows: {journey: ListedJourney; logged_today: number}[] }>('/dashboard/focus')
+  const [selected, setSelected] = useState<ListedJourney | null>(null)
+  const locale = ar ? 'ar' : 'en'
+  const savedTrigger = useRef<number | null>(null)
+  useEffect(() => {
+    if (savedTrigger.current !== null && focus.data) {
+      document.querySelector<HTMLButtonElement>('[data-focus-journey="' + savedTrigger.current + '"]')?.focus()
+      savedTrigger.current = null
+    }
+  }, [focus.data])
+  const number = new Intl.NumberFormat(locale)
+  const dayLabel = (date: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(date + 'T12:00:00Z'))
+  const pending = (failed: boolean | undefined, retry: () => void) => failed
+    ? <p role="alert">{ar ? 'تعذر تحميل التقدم.' : 'Could not load progress.'} <button className="btn-tactile-white" onClick={retry}>{ar ? 'إعادة المحاولة' : 'Retry'}</button></p>
+    : <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading progress…'}</p>
   return (
     <>
       <section className="dashboard-welcome">
         <div>
           <span className="dashboard-date">
-            {today.toLocaleDateString(locale, {
-              weekday: 'long',
-              month: 'long',
-              day: 'numeric',
-            })}
+            {week.data && dayLabel(week.data.today, { weekday: 'long', month: 'long', day: 'numeric' })}
           </span>
           <h1>
             {ar
               ? 'مرحباً'
-              : today.getHours() < 12
+              : !week.data ? 'Welcome' : week.data.hour < 12
                 ? 'Good morning'
-                : today.getHours() < 18
+                : week.data.hour < 18
                   ? 'Good afternoon'
                   : 'Good evening'}
             , <span id="greeting-name">{name.split(' ')[0]}</span>{' '}
@@ -460,32 +468,20 @@ function Dashboard({ name, ar }: { name: string; ar: boolean }) {
             </span>
             <h2 id="week-title">{ar ? 'إيقاع الأسبوع' : 'Weekly rhythm'}</h2>
           </div>
-          <span className="week-summary">
-            {ar ? 'البيانات غير متاحة' : 'Data unavailable'}
-          </span>
+          {week.data && <span className="week-summary">{number.format(week.data.days.filter(day => day.count > 0).length)}
+            {' '}{ar ? 'أيام نشاط' : 'active days'} · <bdi>{week.data.timezone}</bdi></span>}
         </div>
-        <div className="week-strip">
-          {days.map((day) => (
-            <div
-              key={day.toISOString()}
-              className={
-                'week-day' +
-                (day.toDateString() === today.toDateString() ? ' is-today' : '')
-              }
-            >
-              <span className="week-day-name">
-                {day.toLocaleDateString(locale, { weekday: 'short' })}
-              </span>
-              <span className="week-day-number">{day.getDate()}</span>
-              <span
-                className="week-day-check"
-                aria-label={ar ? 'النشاط غير متاح' : 'Activity unavailable'}
-              >
-                —
-              </span>
+        {week.data ? <>
+          <div className="week-strip">{week.data.days.map(day => (
+            <div key={day.date} className={'week-day' + (day.date === week.data!.today ? ' is-today' : '') + (day.count ? ' has-activity' : '')}
+              aria-current={day.date === week.data!.today ? 'date' : undefined}>
+              <span className="week-day-name">{dayLabel(day.date, { weekday: 'short' })}</span>
+              <span className="week-day-number">{dayLabel(day.date, { day: 'numeric' })}</span>
+              <span className="week-day-check" aria-label={(ar ? 'سجلات ' : 'Entries ') + day.count}>{day.count ? number.format(day.count) : '—'}</span>
             </div>
-          ))}
-        </div>
+          ))}</div>
+          {!week.data.days.some(day => day.count) && <p>{ar ? 'لا نشاط مسجّل هذا الأسبوع.' : 'No activity logged this week.'}</p>}
+        </> : pending(week.failed, week.retry)}
       </section>
       <div className="dashboard-workspace">
         <section className="today-panel">
@@ -496,27 +492,20 @@ function Dashboard({ name, ar }: { name: string; ar: boolean }) {
               </span>
               <h2>{ar ? 'تركيزك اليوم' : 'Your focus for today'}</h2>
             </div>
-            <span className="today-progress-badge">—</span>
           </div>
-          <div className="today-progress-track" />
           <div className="today-tracker-list">
-            <div className="today-empty">
-              <Icon>track_changes</Icon>
-              <h3>
-                {ar
-                  ? 'بيانات التقدم غير متاحة بعد'
-                  : 'Progress data is not available yet'}
-              </h3>
-              <p>
-                {ar
-                  ? 'سجّل تقدمك في رحلة نشطة.'
-                  : 'Record progress in an active Journey.'}
-              </p>
-              <Link className="btn-tactile-green" to="/app/add-entry">
-                {ar ? 'إضافة تقدم' : 'Add Entry'}
-              </Link>
-            </div>
+            {focus.data ? focus.data.rows.length ? focus.data.rows.map(({ journey, logged_today }) => (
+              <article className="today-tracker-row" key={journey.id}>
+                <span className="today-tracker-icon"><Icon>track_changes</Icon></span>
+                <div className="today-tracker-copy"><Link to={'/app/my-trackers/' + journey.id}><strong>{journey.title}</strong></Link>
+                  <small>{logged_today ? (ar ? 'سجلات اليوم' : 'Entries logged today') + ' · ' + number.format(logged_today)
+                    : (ar ? 'لا سجلات اليوم' : 'No entries logged today')}</small></div>
+                {journey.can_add_entry && <button data-focus-journey={journey.id} className="today-tracker-action" onClick={() => setSelected(journey)}>{ar ? 'إضافة تقدم' : 'Add Entry'}</button>}
+              </article>
+            )) : <div className="today-empty"><p>{focus.data.has_journeys ? (ar ? 'لا رحلات نشطة.' : 'No active Journeys.') : (ar ? 'لا توجد رحلات بعد.' : 'No Journeys yet.')}</p><Link to="/app/my-trackers">{ar ? 'متتبعاتي' : 'My Trackers'}</Link></div>
+              : pending(focus.failed, focus.retry)}
           </div>
+          {selected && <EntryDialog journey={selected} ar={ar} saved={() => { savedTrigger.current = selected.id; setSelected(null) }} cancel={() => setSelected(null)} />}
         </section>
         <aside className="dashboard-aside">
           <section className="daily-note">

@@ -67,6 +67,7 @@ test('voluntary-state recovery requires identity and explicit confirmation', asy
 })
 
 for (const [name, width, height, language, theme] of [
+  ['compact-ar-dark', 320, 844, 'ar', 'dark'], ['tablet-light', 768, 1000, 'en', 'light'],
   ['desktop-light', 1440, 1000, 'en', 'light'],
   ['desktop-dark', 1440, 1000, 'en', 'dark'],
   ['mobile-light', 390, 844, 'en', 'light'],
@@ -79,7 +80,11 @@ for (const [name, width, height, language, theme] of [
     const { settings } = await fixture(page, language, theme, true)
     settings.onboarding_state.completed = true
     await page.setViewportSize({ width, height })
+    await page.route('**/me/progress', route => route.fulfill({ json: { data: {
+      journeys: 3, active: 0, entries: 8, last_activity: '2026-12-12',
+    } } }))
     await page.goto('/app/profile')
+    await expect(page.locator('.profile-stat strong')).toHaveText(['3', '8'].map(n => new Intl.NumberFormat(language).format(+n)))
     await expect(page.locator('.profile-hero')).toBeVisible()
     await expect(page.getByText(language === 'ar' ? 'لا توجد رحلات لعرضها.' : 'No journeys to show.')).toBeVisible()
     await page.evaluate(() => document.fonts.ready)
@@ -152,3 +157,21 @@ for (const [name, width, height, language, theme] of [
     await pair.close()
     await original.close()
   })
+
+test('revoked public progress clears visible counts on focus and supports retry', async ({ page }) => {
+  await fixture(page, 'en', 'light', true)
+  let denied = false
+  await page.route('**/profiles/example.user/progress', route => denied
+    ? route.fulfill({ status: 404, json: {} })
+    : route.fulfill({ json: { data: { journeys: 1, active: 1, entries: 9, last_activity: '2026-12-08' } } }))
+  await page.goto('/users/example.user')
+  await expect(page.locator('.profile-stat strong')).toHaveText(['1', '9'])
+  denied = true
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.locator('.profile-stats')).toContainText('Could not load statistics.')
+  await expect(page.locator('.profile-stat')).toHaveCount(0)
+  await expect(page.locator('.progress-summary')).toHaveCount(0)
+  denied = false
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.locator('.profile-stat strong')).toHaveText(['1', '9'])
+})

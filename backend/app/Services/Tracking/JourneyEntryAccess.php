@@ -31,7 +31,7 @@ class JourneyEntryAccess
         return $this->filterEntries($tracker->entries()->getQuery(), $viewer?->id === $tracker->user_id);
     }
 
-    private function filterEntries(Builder $entries, bool $own): Builder
+    public function filterEntries(Builder $entries, bool $own): Builder
     {
         $entries->whereNotIn('entries.id', $this->restrictedEntries());
 

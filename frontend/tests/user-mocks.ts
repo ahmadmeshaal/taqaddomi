@@ -131,6 +131,17 @@ export async function fixture(page: Page, language = 'en', theme = 'light', mock
           },
         },
       })
+    if (route.request().method() === 'GET') {
+      const next_midnight = '2026-12-13T00:00:00+03:00'
+      if (url.endsWith('/dashboard/focus')) return route.fulfill({ json: { data: { has_journeys: false, rows: [], next_midnight } } })
+      if (url.endsWith('/dashboard/week')) return route.fulfill({ json: { data: {
+        today: '2026-12-12', hour: 20, timezone: 'Asia/Amman', next_midnight,
+        days: Array.from({ length: 7 }, (_, i) => ({ date: '2026-12-' + String(i + 6).padStart(2, '0'), count: 0 })),
+      } } })
+      if (/\/(me|profiles\/[^/]+)\/progress$/.test(url)) return route.fulfill({ json: { data: {
+        journeys: 0, active: 0, entries: 0, last_activity: null,
+      } } })
+    }
     if (url.endsWith('/lifecycle/status')) return route.fulfill({ status: 401, json: {} })
     if (route.request().method() !== 'GET' && mockIdentity)
       expect(route.request().headers()['x-csrf-token']).toBe('profile-proof')

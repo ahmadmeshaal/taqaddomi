@@ -44,6 +44,7 @@ test('unverified navigation, preferences, account menu, logout and expiration', 
   await expect(page).toHaveURL(/\/login$/)
 })
 for (const [name, width, height, dark, ar] of [
+  ['compact-ar-dark', 320, 844, true, true], ['tablet-light', 768, 1000, false, false],
   ['desktop-light', 1440, 1000, false, false], ['desktop-dark', 1440, 1000, true, false],
   ['mobile-light', 390, 844, false, false], ['mobile-dark', 390, 844, true, false], ['mobile-ar-dark', 390, 844, true, true],
 ] as const) test(name + ' reference comparison', async ({ page, context }) => {
@@ -52,7 +53,13 @@ for (const [name, width, height, dark, ar] of [
   fs.mkdirSync(shots, { recursive: true })
   await page.setViewportSize({ width, height })
   await page.route('**/api/v1/user/auth/**', route => route.fulfill({ json: { data: route.request().url().endsWith('/verification-status') ? { verified: true } : { ...user, email_verified: true } } }))
+  await page.route('**/dashboard/focus', route => route.fulfill({ json: { data: {
+    has_journeys: true, rows: [{ journey: focusJourney, logged_today: 2 }], next_midnight: '2026-12-13T00:00:00+03:00',
+  } } }))
+  await page.route('**/dashboard/week', route => route.fulfill({ json: { data: weekData(2) } }))
   await page.goto('/app')
+  await expect(page.locator('.today-tracker-copy')).toContainText(focusJourney.title)
+  await expect(page.locator('.week-day.has-activity')).toHaveCount(1)
   await page.evaluate(() => document.fonts.ready)
   await expect(page.locator('.user-app-root')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
@@ -147,4 +154,68 @@ test('client navigation rechecks a suspended account before further use', async 
   await page.getByRole('link', { name: 'Messages', exact: true }).click()
   await expect(page).toHaveURL('/login')
   await expect(page.locator('.user-app-root')).toHaveCount(0)
+})
+
+const focusJourney = {
+  id: 1, type: 'journey', title: 'Reading', description: null, category: null, tags: [], visibility: 'private',
+  status: 'active', archived: false, start_date: '2026-12-01', local_today: '2026-12-12', target_date: null, day: 12,
+  owner: true, can_share_entries: false, can_add_entry: true, entry_count: 2, last_activity_date: '2026-12-12',
+}
+
+function weekData(count: number) {
+  return { today: '2026-12-12', hour: 20, timezone: 'Asia/Amman', next_midnight: '2026-12-13T00:00:00+03:00',
+    days: Array.from({ length: 7 }, (_, i) => ({ date: '2026-12-' + String(i + 6).padStart(2, '0'), count: i === 6 ? count : 0 })),
+  }
+}
+
+test('dashboard retry and composer refresh logging totals and restore focus', async ({ page }) => {
+  await fixture(page, 'en', 'light', true)
+  let count = 0
+  let fail = true
+  await page.route('**/dashboard/week', route => fail ? route.fulfill({ status: 503, json: {} })
+    : route.fulfill({ json: { data: weekData(count) } }))
+  await page.route('**/dashboard/focus', route => route.fulfill({ json: { data: {
+    has_journeys: true, rows: [{ journey: focusJourney, logged_today: count }], next_midnight: weekData(count).next_midnight,
+  } } }))
+  await page.route('**/trackers/1/entries', route => {
+    expect(route.request().headers()['x-csrf-token']).toBe('profile-proof')
+    count++
+    return route.fulfill({ status: 201, json: { data: { id: 1 } } })
+  })
+  await page.goto('/app')
+  await expect(page.locator('.today-tracker-row')).toContainText('No entries logged today')
+  fail = false
+  await page.getByRole('button', { name: 'Retry' }).click()
+  await expect(page.getByText('No activity logged this week.')).toBeVisible()
+  const add = page.locator('.today-tracker-action')
+  await add.focus()
+  await page.keyboard.press('Enter')
+  await page.getByLabel('Description').fill('Chapter one')
+  await page.getByRole('button', { name: 'Save Entry' }).click()
+  await expect(add).toBeFocused()
+  await expect(page.locator('.today-tracker-row')).toContainText('Entries logged today · 1')
+  await expect(page.locator('.week-day.has-activity')).toHaveCount(1)
+})
+
+test('dashboard revalidates at account midnight and when the window regains focus', async ({ page }) => {
+  const start = new Date('2026-12-12T20:59:00Z')
+  await page.clock.install({ time: start })
+  await fixture(page, 'en', 'light', true)
+  let reads = 0
+  await page.route('**/dashboard/week', route => {
+    reads++
+    const data = weekData(0)
+    if (reads > 1) {
+      Object.assign(data, { today: '2026-12-13', hour: 0, next_midnight: '2026-12-14T00:00:00+03:00',
+        days: Array.from({ length: 7 }, (_, i) => ({ date: '2026-12-' + (13 + i), count: 0 })) })
+    }
+    return route.fulfill({ json: { data } })
+  })
+  await page.goto('/app')
+  await expect(page.locator('.week-day.is-today .week-day-number')).toHaveText('12')
+  await page.clock.fastForward(61000)
+  await expect(page.locator('.week-day.is-today .week-day-number')).toHaveText('13')
+  const before = reads
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect.poll(() => reads).toBeGreaterThan(before)
 })

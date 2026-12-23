@@ -536,3 +536,9 @@ Playwright passed 39/39 mocked cases. JourneyTrackerTest and JourneyEntryTest pa
 Added the [authorized monthly calendar and review evidence](docs/frontend/user/04.3-journey-calendar.md) above history. Selection resets the existing date-filtered pager. Moving a record between months refreshes both. Public previews use shared-only counts and history. No Habit work, migration or Admin change. Deploy the backend route first.
 
 Isolated SQLite and MariaDB each passed 14 tests and 227 assertions. Mocked Journeys Playwright passed 20/20. Production build, scoped Oxlint and Pint passed with the existing Vite chunk warning. Full regression and live browser integration deferred.
+
+### Dashboard and profile Journey progress
+
+Dashboard shows a Sunday-first account-local logging week and up to four active Journeys with recorded counts for today. Profile totals use authorized entries and public tracker visibility. Focus, midnight and successful entry changes refresh dashboard data. See [contracts, visual differences and captures](docs/frontend/user/06-journey-progress.md).
+
+Targeted verification passed 52/52 Edge cases and 5/5 Laravel cases with 100 assertions on each isolated database (SQLite and MariaDB). Production build, scoped Oxlint and Pint passed. Deploy backend routes first. No migrations.

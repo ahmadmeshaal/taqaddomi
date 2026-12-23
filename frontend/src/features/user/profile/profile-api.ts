@@ -22,7 +22,7 @@ export async function profileMutation(
   onUploadProgress?: (event: import('axios').AxiosProgressEvent) => void,
 ) {
   const csrf = await userApi.get('/csrf-token')
-  return profileApi.request({
+  const response = await profileApi.request({
     url: path,
     method,
     data,
@@ -30,6 +30,8 @@ export async function profileMutation(
     onUploadProgress,
     headers: { 'X-CSRF-TOKEN': csrf.data.data.csrf_token },
   })
+  if (/^\/trackers(?:\/|$)/.test(path)) window.dispatchEvent(new Event('journey-progress-changed'))
+  return response
 }
 export type Profile = {
   id: number

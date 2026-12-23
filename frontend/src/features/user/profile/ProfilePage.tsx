@@ -5,6 +5,7 @@ import { profileApi, profileMutation } from './profile-api'
 import type { Profile } from './profile-api'
 import './profile.css'
 import './settings.css'
+import { useProgress } from './use-progress'
 import { ProfileJourneys } from '../trackers/JourneyPages'
 
 export function PublicProfilePage() {
@@ -24,6 +25,10 @@ export function ProfilePage({ username, onAvatar }: { username?: string; onAvata
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [success, setSuccess] = useState('')
+  const progress = useProgress<{ next_midnight?: string; journeys: number; entries: number; active: number; last_activity: string | null }>(
+    username ? '/profiles/' + encodeURIComponent(username) + '/progress' : '/me/progress',
+  )
+  const number = new Intl.NumberFormat(ar ? 'ar' : 'en')
   const [tab, setTab] = useState('trackers'),
     [revision, setRevision] = useState(0)
   const dialog = useRef<HTMLDialogElement>(null),
@@ -210,29 +215,16 @@ export function ProfilePage({ username, onAvatar }: { username?: string; onAvata
           />
         </>
       )}
-      <section
-        className="profile-stats"
-        aria-label={
-          ar ? 'إحصاءات غير متاحة بعد' : 'Statistics not available yet'
-        }
-      >
-        {[
-          ['track_changes', 'Trackers', 'المتتبعات'],
-          ['edit_note', 'Entries', 'الإدخالات'],
-          ['public', 'Community posts', 'منشورات المجتمع'],
-          ['person_add', 'Following', 'المتابَعون'],
-          ['groups', 'Followers', 'المتابِعون'],
-        ].map(([icon, en, arabic]) => (
-          <article className="profile-stat" key={icon}>
-            <span aria-hidden="true" className="stat-icon icon">
-              {icon}
-            </span>
-            <div>
-              <strong aria-label={ar ? 'غير متاح' : 'Unavailable'}>—</strong>
-              <small>{ar ? arabic : en}</small>
-            </div>
-          </article>
-        ))}
+      <section className="profile-stats" aria-label={ar ? 'إحصاءات التقدم' : 'Progress statistics'}>
+        {progress.data ? [
+          { icon: 'track_changes', label: ar ? 'الرحلات' : 'Journeys', count: progress.data.journeys },
+          { icon: 'edit_note', label: ar ? 'السجلات' : 'Entries', count: progress.data.entries },
+        ].map(item => <article className="profile-stat" key={item.icon}>
+          <span aria-hidden="true" className="stat-icon icon">{item.icon}</span>
+          <div><strong>{number.format(item.count)}</strong><small>{item.label}</small></div>
+        </article>) : progress.failed ? <p role="alert">{ar ? 'تعذر تحميل الإحصاءات.' : 'Could not load statistics.'}
+          <button className="btn-tactile-white" onClick={progress.retry}>{ar ? 'إعادة المحاولة' : 'Retry'}</button></p>
+          : <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading statistics…'}</p>}
       </section>
       <div className="profile-columns">
         <section className="profile-panel social-panel">
@@ -347,55 +339,15 @@ export function ProfilePage({ username, onAvatar }: { username?: string; onAvata
             )}
           </div>
         </section>
-        <section className="profile-panel progress-panel">
-          <div className="profile-panel-heading">
-            <div>
-              <span className="profile-eyebrow">
-                {ar ? 'استمر بالتقدم' : 'KEEP SHOWING UP'}
-              </span>
-              <h2>{ar ? 'تقدمك' : 'Your progress'}</h2>
-            </div>
-            {own && (
-              <Link to="/app/my-trackers">
-                {ar ? 'المتتبعات' : 'View trackers'}{' '}
-                <span aria-hidden="true" className="icon">
-                  arrow_forward
-                </span>
-              </Link>
-            )}
-          </div>
-          <div className="progress-summary">
-            <span aria-hidden="true" className="progress-summary-icon icon">
-              track_changes
-            </span>
-            <div>
-              <strong>
-                {ar
-                  ? 'بيانات التقدم غير متاحة بعد'
-                  : 'Progress data is not available yet'}
-              </strong>
-              <p>
-                {ar
-                  ? 'ستظهر هنا عند توفر الميزة.'
-                  : 'Your progress will appear here when tracking is available.'}
-              </p>
-            </div>
-          </div>
-        </section>
+        {progress.data && <section className="profile-panel progress-panel">
+          <div className="profile-panel-heading"><h2>{ar ? 'تقدم الرحلات' : 'Journey progress'}</h2>
+            {own && <Link to="/app/my-trackers">{ar ? 'متتبعاتي' : 'My Trackers'}</Link>}</div>
+          <div className="progress-summary"><span className="progress-summary-icon icon" aria-hidden="true">track_changes</span>
+            <div><strong>{ar ? 'رحلات نشطة' : 'Active Journeys'} · {number.format(progress.data.active)}</strong>
+              <p>{progress.data.last_activity ? (ar ? 'آخر نشاط' : 'Latest activity') + ' · ' + progress.data.last_activity
+                : ar ? 'لا يوجد نشاط مسجّل.' : 'No activity logged.'}</p></div></div>
+        </section>}
       </div>
-      <section className="profile-panel activity-panel">
-        <div className="profile-panel-heading">
-          <div>
-            <span className="profile-eyebrow">
-              {ar ? 'الخطوات الصغيرة تصنع الفرق' : 'LITTLE STEPS ADD UP'}
-            </span>
-            <h2>{ar ? 'النشاط الأخير' : 'Recent activity'}</h2>
-          </div>
-        </div>
-        <p className="activity-empty">
-          {ar ? 'النشاط غير متاح بعد.' : 'Activity is not available yet.'}
-        </p>
-      </section>
       {own && (
         <dialog
           ref={dialog}

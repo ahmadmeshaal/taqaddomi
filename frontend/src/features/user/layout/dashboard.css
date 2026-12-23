@@ -143,7 +143,7 @@
 }
 
 .user-app-root .week-day.is-today .week-day-number { box-shadow: inset 0 0 0 2px var(--color-green); }
-.user-app-root .week-day.has-activity .week-day-number { background: var(--color-green); color: white; }
+.user-app-root .week-day.has-activity .week-day-number { background: var(--color-green); color: var(--user-on-primary); }
 .user-app-root .week-day.has-activity.is-today .week-day-number { box-shadow: 0 0 0 3px #58cc0235; }
 .user-app-root .week-day-check { height: 12px; color: var(--color-green-text); font-size: 11px; line-height: 12px; }
 
@@ -277,3 +277,5 @@
   .user-app-root .daily-note blockquote { font-size: 15px; }
   .user-app-root .today-tracker-action { padding: 0 8px; font-size: 8px; }
 }
+
+.user-app-root .today-tracker-action { min-height: 44px; color: var(--user-accent-text); background: var(--user-accent-surface); }
