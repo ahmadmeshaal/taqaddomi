@@ -2,10 +2,11 @@
 
 namespace App\Models\Tracking;
 
-use App\Models\AI\AiInsight;
 use App\Models\Account\User;
+use App\Models\AI\AiInsight;
 use App\Models\Creator\Book;
 use App\Models\Media\MediaAsset;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -118,6 +119,18 @@ class Tracker extends Model
     public function isArchived(): bool
     {
         return $this->archived_at !== null;
+    }
+
+    public function localToday(): CarbonImmutable
+    {
+        return CarbonImmutable::today($this->timezone);
+    }
+
+    public function elapsedDays(CarbonImmutable $today): ?int
+    {
+        $start = CarbonImmutable::parse($this->start_date->toDateString(), $this->timezone);
+
+        return $today->lt($start) ? null : 1 + (int) $start->diffInDays($today);
     }
 
     public function canAcceptEntries(): bool

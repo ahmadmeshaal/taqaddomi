@@ -1,12 +1,14 @@
 # Implementation Progress — Taqaddomi Platform
 
-**Last Updated:** 2026-12-12
-**Current Branch:** `feature/U01.4-authentication-final-integration`
-**Base Branch:** `feature/U01.3-google-authentication-sessions`
+**Last Updated:** 2026-12-21
+**Current Branch:** `feature/U06.2-personal-analytics`
+**Base Branch:** `feature/U06.1-personal-dashboard`
 
 ---
 
 ## Summary
+
+U06.2 implements owner-only historical analytics below the preserved U06.1 dashboard: 7/30/90-day and bounded custom ranges, account-timezone logging charts, tracker/category breakdowns, historical Habit periods by unit, and preceding equal-length comparisons for Free/Premium. Twelve analytics and six affected dashboard cases passed on each of SQLite and isolated MariaDB across focused runs. Two distinct real Edge workflows passed, including desktop/light, Arabic mobile RTL/dark, tablet, filters and create/edit/remove refreshes; final range-clock validation was rechecked in the affected English workflow. Production build/TypeScript, focused lint and Pint passed. No migration or dependency was added. All 18 unrelated files and metadata hooks remain unchanged. This implementation is uncommitted and unpushed pending owner review; no next checkpoint was started.
 
 U01.4 finalizes authentication integration from 0dd6848: twelve real Edge/React/Laravel/MariaDB/SMTP checks passed without mocked application APIs, covering the complete password lifecycle, non-blocking verification, native cookies/CSRF/rotation, multiple devices, Remember Me, actual session controls, legacy bcrypt and bidirectional Admin isolation through real password/TOTP. The real compromised-password service rejected a known breached password. Fixed only guest API requests incorrectly returning 500 without a JSON Accept header, and stale-language security success notices. Added one SQLite regression (1 passed / 4 assertions); the one affected mocked Edge case passed, as did build/TypeScript, focused lint and Pint. All 76 migrations and a populated isolated auth-migration upgrade passed; user identities/hashes/privacy were preserved. Development has two pending auth migrations; demo has only the ledger pending. Neither persistent database was modified. Google remains mocked-only; SMTP/Google/scheduler deployment prerequisites and exact authorized-update commands are documented. Login/register live captures remain byte-identical. Owned test servers were stopped, private configuration excluded; full regression and U02 were not started. Unrelated F11/backend work remains preserved.
 
@@ -518,3 +520,45 @@ The authenticated My Trackers, editor, details and profile tab use Laravel APIs 
 Journeys support tracker-local text, image, video and link entries with independent visibility, date-filtered history, and protected attachment delivery. Active Journey owners can create, edit and remove records. The entry soft-removal migration preserves retained records and linked moderation history. Personal export extends the U03 manifest to recheck entry snapshots and authorized media. See [the API, deployment and visual guide](docs/frontend/user/04.2-progress-entries-media.md) for the FFprobe and PHP requirements, retention limits and reference comparisons.
 
 Isolated SQLite and MariaDB each passed 9 new cases and 116 assertions. Affected SQLite suites passed 5 existing U03 export cases and 28 Admin tracking, reports and analytics cases. Two live Edge-to-Laravel cases covered desktop light and Arabic RTL mobile dark, including protected uploads and downloads. Production build, TypeScript, focused lint and Pint passed. The original 18 unfinished files were verified against their backup hashes. U04.3 remains unstarted.
+
+
+## U04.3 — Journey Calendar, Statistics & Final Integration
+
+Completed the U04 Journey scope across tracker management, entries and protected media, month navigation and selected-date history, and authorized real statistics. My Trackers, Profile and the existing Dashboard tracker rows use scoped entry counts. Owner-only private markers do not appear in public previews, calendar counts, duration or dates. No migration is added. U04.2 media prerequisites and the soft-removal migration still apply. Profile pinning, membership access, permanent purging, and later platform features are documented in the [U04.3 guide](docs/frontend/user/04.3-journey-calendar-integration.md).
+
+The new and affected Journey suites passed 18 cases and 290 assertions on each of isolated SQLite and MariaDB. Two live Edge cases passed against isolated Laravel in desktop light and Arabic RTL mobile dark, including the complete mutation and refresh flow, protected image delivery, and public privacy. Matching reference captures, TypeScript, production build, focused Oxlint and Pint were verified. Main 95d5f2d contains the verified U04.2 checkpoint d16328e and supplied the worktree base. The 18 unrelated files remained intact. U05 remains unstarted.
+
+
+## U05.1 — Habit Foundation, Management & Scheduling
+
+Implemented Habit creation, editing, taxonomy, visibility, lifecycle and mixed tracker views using the shared tracker system. Daily, selected weekdays, weekly frequency and monthly frequency use the existing rule-version table and tracker-local dates. Prospective changes retain the current rule through the applicable boundary and preserve past schedules and entries. Public projections keep pending schedules and Habit activity private. No migration is required. See the [Habit API, policy and visual guide](docs/frontend/user/05-habit-trackers.md).
+
+Focused SQLite and isolated MariaDB verification covered 24 cases and 451 assertions per engine across the final and unaffected runs. Two live Edge-to-Laravel Habit workflows and one mocked Journey workflow passed. TypeScript, the production build, focused Oxlint and Pint passed. The worktree starts at verified U04.3 commit 5ce25ec and all 18 unrelated files matched their saved hashes. Partial-period scoring, archive interruption, Habit completion and streaks remain for U05.2.
+
+
+## U05.2 — Habit Check-ins, Completion Rules & Streak Engine
+
+Implemented private Habit quick check-ins, shared progress-entry and protected-media workflows, owner-only period completion and current/longest streaks, and expanded personal export with rule-manifest rechecks. Scoring derives from tracker-local dates, effective schedules, saved eligibility and lifecycle/moderation history. The four approved decisions and deployment steps for the additive migration are in [the U05.2 guide](docs/frontend/user/05.2-habit-completion-streaks.md).
+
+SQLite passed 48 focused cases and 628 assertions, plus five export cases and 34 assertions. MariaDB passed 49 cases and 633 assertions, including an InnoDB concurrency case. Two live Edge workflows covered desktop light and Arabic RTL mobile dark, and two existing live scheduling workflows passed. TypeScript, production build, focused Oxlint and Pint passed. All 18 unrelated unfinished files matched their backup hashes. U05.3 remains unstarted.
+
+
+## U05.3 — Habit Calendar, Statistics & Final Integration
+
+Completed the tracker-local Habit calendar, selected-date history, live period outcomes, month and all-time activity statistics, and owner cards across My Trackers, Dashboard and Profile. The shared Add Entry picker now accepts Habits and Journeys. Public Habit calendars expose authorized ordinary public activity only. The four approved U05.2 scoring decisions and protected-media and export rules remain in force. No new migration is required. See [the U05.3 guide](docs/frontend/user/05.3-habit-calendar-integration.md) for the API contracts, formulas, deployment requirements, limitations and reference comparisons.
+
+Focused SQLite passed 54 cases and 748 assertions. Isolated MariaDB passed 55 cases and 753 assertions, including the concurrency case. The final list-filter change passed 12 affected cases and 286 assertions on each engine. Two live Habit and two live Journey workflows passed in Edge, including the protected Journey media flow. Production build, TypeScript, focused Oxlint and Pint passed. All 18 unfinished files matched their verified backup. Cross-tracker analytics remain for U06.
+
+
+## U06.1 — Personal Dashboard & Activity Overview
+
+The authenticated User home now shows real Weekly Rhythm, active Journey and Habit progress, owner lifecycle counts, a navigable activity calendar, and recent entries. The dashboard uses account-local logging dates for activity while the authoritative tracker services retain each tracker’s fixed timezone for scoring and Day 1. Shared tracker creation, entry composition, and private retry-safe Habit check-ins refresh the relevant Dashboard data. Unsupported community functionality is shown as unavailable. No new migration is required. See [the dashboard guide](docs/frontend/user/06-personal-dashboard.md) for the API contracts, query limits, formulas, deployment and reference comparisons.
+
+SQLite passed 57 focused tests and 804 assertions. Isolated MariaDB passed 58 tests and 809 assertions, including the InnoDB check-in concurrency case. Six dashboard tests passed with 99 assertions on each engine after the backdated-label change. Two live Dashboard and four affected live Journey and Habit calendar cases passed in Edge. Production build, TypeScript, focused Oxlint and Pint passed. All 18 unrelated unfinished files matched their backup hashes. Detailed analytics remain for U06.2.
+
+
+## U06.2 — Personal Analytics
+
+U06.2 implements owner-only historical analytics below the preserved U06.1 dashboard: 7/30/90-day and bounded custom ranges, account-timezone logging charts, tracker/category breakdowns, historical Habit periods by unit, and preceding equal-length comparisons for Free/Premium. Twelve analytics and six affected dashboard cases passed on each of SQLite and isolated MariaDB across focused runs. Two distinct real Edge workflows passed, including desktop/light, Arabic mobile RTL/dark, tablet, filters and create/edit/remove refreshes; final range-clock validation was rechecked in the affected English workflow. Production build/TypeScript, focused lint and Pint passed. No migration or dependency was added. All 18 unrelated files and metadata hooks remain unchanged. This implementation is uncommitted and unpushed pending owner review; no next checkpoint was started.
+
+The approved Free/Premium and comparison/range decisions, endpoint inventory, formulas, query plans, captures, detailed run results and deferred features are in [the U06.2 guide](docs/frontend/user/06.2-personal-analytics.md). Initial MariaDB query-count warm-up and live fixture/locator/state assumptions were corrected and affected failures rerun; no failures remain. Generated reference CSS and build/runtime files are excluded. No development/demo records or configuration were changed, and no external mail, AI or payments were triggered.

@@ -1,0 +1,31 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/tajawal/400.css';
+@import '@fontsource/tajawal/500.css';
+@import '@fontsource/tajawal/700.css';
+@import 'material-symbols/outlined.css';
+@import './auth/user-auth.css';
+@import './auth/compiled.css';
+@import './auth/user-theme.css';
+html { line-height: 1.5; }
+body { margin: 0; }
+.user-auth-root.reference-register .auth-divider .h-px { height: 1px; }
+.user-auth-root .field { display: block; margin-block-end: .85rem; }
+.user-auth-root .field label { display: block; font-size: .8rem; font-weight: 700; color: #292524; margin-block-end: .35rem; }
+.user-auth-root .field-control { position: relative; display: flex; align-items: center; }
+.user-auth-root input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]),
+.user-auth-root select, .user-auth-root textarea {
+  width: 100%; min-width: 0; padding: .75rem .9rem; border: 1px solid #ECE6D9; border-radius: 12px;
+  background: #FCF9F2; color: #292524; font: inherit; font-size: .9rem;
+}
+.user-auth-root .field-control input { padding-inline-end: 2.75rem; }
+.user-auth-root .field .field-toggle { position: absolute; inset-inline-end: .6rem; top: 50%; transform: translateY(-50%); width: 2rem; height: 2rem; display: grid; place-items: center; background: none !important; border: 0 !important; box-shadow: none !important; color: #78716c; cursor: pointer; padding: 0; }
+.user-auth-root input:focus-visible, .user-auth-root button:focus-visible, .user-auth-root a:focus-visible { outline: 3px solid #58cc02; outline-offset: 2px; }
+.user-auth-root .primary {
+  display: block; width: 100%; padding: .9rem 1.25rem; margin-top: .5rem; border: 2px solid #3fa002; border-bottom: 5px solid #368202;
+  border-radius: 9999px; background: #58cc02 !important; color: #fff !important; font-weight: 800; font-size: .95rem; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(88,204,2,.25);
+}
+.user-auth-root .primary:disabled { opacity: .6; cursor: wait; }
+.user-auth-root .primary:active { transform: translateY(3px); }
+.user-auth-root [role=status]:empty { display: none; }
+.user-auth-root .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #57534e; }

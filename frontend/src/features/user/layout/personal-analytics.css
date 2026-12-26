@@ -1,0 +1,38 @@
+.user-app-root .personal-analytics { margin-block-start: 20px; scroll-margin-block-start: 90px; min-width: 0; }
+.user-app-root .personal-analytics :is(.analytics-intro,.analytics-period,.analytics-note) { color: var(--user-muted); font-size: 12px; line-height: 1.7; margin-block: 10px 16px; }
+.user-app-root .analytics-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-block: 14px; }
+.user-app-root .personal-analytics label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 700; }
+.user-app-root .personal-analytics :is(input,select) { min-height: 40px; padding: 8px 12px; border: 1px solid var(--user-control-border); border-radius: 10px; color: var(--user-text); background: var(--user-surface); font: inherit; max-inline-size: 100%; }
+.user-app-root .personal-analytics :is(button,input,select,a,summary):focus-visible { outline: 2px solid var(--user-accent-text); outline-offset: 3px; }
+.user-app-root .personal-analytics button { min-height: 40px; padding: 8px 14px; font-size: 12px; cursor: pointer; }
+.user-app-root .personal-analytics button:disabled { cursor: default; opacity: .6; }
+.user-app-root .analytics-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; margin-block: 20px; }
+.user-app-root .analytics-metrics > div { padding-inline-start: 12px; border-inline-start: 1px solid var(--user-border); }
+.user-app-root .analytics-metrics dt { font-size: 12px; color: var(--user-muted); font-weight: 700; }
+.user-app-root .analytics-metrics dd { font-size: 26px; font-weight: 800; margin: 6px 0; }
+.user-app-root .analytics-metrics small { display: block; font-size: 11px; line-height: 1.6; color: var(--user-muted); }
+.user-app-root .analytics-section { margin-block-start: 24px; padding-block-start: 20px; border-block-start: 1px solid var(--user-border); }
+.user-app-root .personal-analytics h3 { font-size: 15px; font-weight: 800; margin: 0 0 12px; }
+.user-app-root .analytics-chart-heading { align-items: end; gap: 12px; flex-wrap: wrap; }
+.user-app-root .analytics-chart { width: 100%; min-width: 0; direction: ltr; }
+.user-app-root .analytics-data summary { color: var(--user-accent-text); cursor: pointer; font-size: 12px; padding-block: 8px; }
+.user-app-root .analytics-table-wrap { overflow-x: auto; }
+.user-app-root .personal-analytics table { border-collapse: collapse; width: 100%; text-align: start; font-size: 12px; }
+.user-app-root .personal-analytics :is(th,td) { text-align: start; padding: 10px 12px; border-block-end: 1px solid var(--user-border); }
+.user-app-root .personal-analytics th { font-weight: 700; }
+.user-app-root .personal-analytics caption { text-align: start; padding-block: 10px; }
+.user-app-root .analytics-breakdown { list-style: none; padding: 0; margin: 0; }
+.user-app-root .analytics-breakdown li { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-block: 12px; border-block-end: 1px solid var(--user-border); font-size: 12px; }
+.user-app-root .analytics-breakdown li > div { flex: 1; min-width: 130px; }
+.user-app-root .analytics-breakdown :is(a,strong) { color: var(--user-text); font-weight: 800; overflow-wrap: anywhere; }
+.user-app-root .analytics-breakdown :is(span,small) { color: var(--user-muted); }
+.user-app-root .analytics-breakdown small { display: block; margin-block-start: 4px; }
+.user-app-root .analytics-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-block-start: 16px; font-size: 12px; }
+.user-app-root .analytics-empty { padding: 14px; background: var(--user-elevated); border-radius: 10px; font-size: 13px; }
+.user-app-root .personal-analytics [role='alert'] { color: var(--user-error); font-size: 13px; }
+@media (max-width: 850px) { .user-app-root .analytics-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) {
+  .user-app-root .analytics-controls > label { flex: 1 1 130px; min-width: 0; }
+  .user-app-root .analytics-metrics { gap: 18px 10px; }
+  .user-app-root .analytics-breakdown li > span { flex-basis: 100%; }
+}

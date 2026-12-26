@@ -1,0 +1,152 @@
+import { expect, test, type Page } from '@playwright/test'
+
+const captures = '../docs/frontend/user/06.2-screenshots'
+const analyticsResponse = (page: Page) => page.waitForResponse(response => response.url().includes('/api/v1/user/analytics?'))
+
+async function open(page: Page, locale: 'en' | 'ar') {
+  const csrf = await page.request.get('/api/v1/user/auth/csrf-token')
+  expect(csrf.ok()).toBeTruthy()
+  const response = await page.request.post('/api/v1/user/auth/login', {
+    data: { identity: 'u062-' + locale + '@example.test', password: 'IsolatedFixture!123' },
+    headers: { Accept: 'application/json', 'X-CSRF-TOKEN': (await csrf.json()).data.csrf_token },
+  })
+  expect(response.ok()).toBeTruthy()
+  const waiting = analyticsResponse(page)
+  await page.goto('/app')
+  const result = await waiting
+  expect(result.ok(), await result.text()).toBeTruthy()
+  await expect(page.locator('#personal-analytics')).toHaveAttribute('aria-busy', 'false')
+  return (await result.json()).data
+}
+
+async function noOverflow(page: Page) {
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBeTruthy()
+}
+
+test('live Free account analytics, range validation, filters and Journey mutations', async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  const initial = await open(page, 'en')
+  const panel = page.locator('#personal-analytics')
+  await expect(panel.locator('[data-metric="entry_count"] dd')).toHaveText(String(initial.statistics.entry_count))
+  await expect(panel.getByRole('heading', { name: 'Personal analytics' })).toBeVisible()
+  await expect(page.getByText('You can use your account now. Verify your email before publishing, commenting or sending messages.')).toBeVisible()
+  await noOverflow(page)
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({ path: captures + '/desktop-light-dashboard.png', animations: 'disabled' })
+  await panel.scrollIntoViewIfNeeded()
+  await panel.evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 90))
+  await page.screenshot({ path: captures + '/desktop-light-analytics.png', fullPage: false, animations: 'disabled' })
+  await panel.screenshot({ path: captures + '/desktop-light-analytics-full.png', animations: 'disabled', style: 'header, .bottom-nav { visibility: hidden !important; }' })
+
+  await panel.getByLabel('Date range', { exact: true }).selectOption('7')
+  let waiting = analyticsResponse(page)
+  await panel.getByRole('button', { name: 'Apply range', exact: true }).click()
+  expect((await (await waiting).json()).data.period.days).toBe(7)
+  await expect(panel).toHaveAttribute('aria-busy', 'false')
+  await panel.getByLabel('Date range', { exact: true }).selectOption('90')
+  waiting = analyticsResponse(page)
+  await panel.getByRole('button', { name: 'Apply range', exact: true }).click()
+  expect((await (await waiting).json()).data.period.days).toBe(90)
+  await panel.getByLabel('Date range', { exact: true }).selectOption('custom')
+  await panel.getByLabel('From', { exact: true }).fill('2025-01-01')
+  await panel.getByLabel('To', { exact: true }).fill('2025-04-01')
+  await panel.getByRole('button', { name: 'Apply range', exact: true }).click()
+  await expect(panel.getByRole('alert')).toContainText('Choose 1–90 days')
+  await panel.getByLabel('To', { exact: true }).fill('2025-01-07')
+  waiting = analyticsResponse(page)
+  await panel.getByRole('button', { name: 'Apply range', exact: true }).click()
+  expect((await (await waiting).json()).data.statistics.entry_count).toBe(0)
+  await expect(panel).toContainText('No entries in this period')
+  await expect(panel.locator('[data-metric="entry_count"]')).toContainText('No activity in either period')
+  await panel.getByLabel('Date range', { exact: true }).selectOption('30')
+  waiting = analyticsResponse(page)
+  await panel.getByRole('button', { name: 'Apply range', exact: true }).click()
+  await waiting
+  waiting = analyticsResponse(page)
+  await panel.getByLabel('Tracker type', { exact: true }).selectOption('journey')
+  expect((await (await waiting).json()).data.trackers.data.every((row: { type: string }) => row.type === 'journey')).toBeTruthy()
+  waiting = analyticsResponse(page)
+  await panel.getByRole('button', { name: 'Filter Learning Journey', exact: true }).click()
+  expect((await (await waiting).json()).data.trackers.total).toBe(1)
+  waiting = analyticsResponse(page)
+  await panel.getByRole('button', { name: 'Clear tracker filter' }).click()
+  await waiting
+  waiting = analyticsResponse(page)
+  await panel.getByLabel('Chart interval', { exact: true }).selectOption('week')
+  const weekly = (await (await waiting).json()).data
+  expect(weekly.timeline.length).toBeLessThanOrEqual(6)
+  await panel.getByRole('combobox', { name: 'Chart metric' }).selectOption('duration_minutes')
+  await panel.getByText('View chart data', { exact: true }).click()
+  await expect(panel.getByRole('table').first()).toBeVisible()
+  waiting = analyticsResponse(page)
+  await panel.getByLabel('Tracker type', { exact: true }).selectOption('')
+  await waiting
+
+  // Use the actual shared composer and history editor. Each return mounts a fresh
+  // report from Laravel; no intercepted or fabricated application responses.
+  const focus = page.locator('.today-tracker-row').filter({ hasText: 'Learning Journey' })
+  const content = 'Live U062 integration update ' + Date.now()
+  await focus.getByRole('button', { name: 'Add entry', exact: true }).click()
+  let composer = page.getByRole('dialog')
+  await composer.locator('textarea[name="content"]').fill(content)
+  await composer.locator('input[name="duration_minutes"]').fill('17')
+  waiting = analyticsResponse(page)
+  await composer.getByRole('button', { name: 'Save Entry', exact: true }).click()
+  const afterCreate = (await (await waiting).json()).data
+  expect(afterCreate.statistics.entry_count).toBe(initial.statistics.entry_count + 1)
+  expect(afterCreate.statistics.duration_minutes).toBe(initial.statistics.duration_minutes + 17)
+  await focus.getByRole('link', { name: 'Learning Journey', exact: true }).click()
+  let row = page.locator('.entry-history-item').filter({ hasText: content })
+  await row.getByRole('button', { name: 'Edit', exact: true }).click()
+  composer = page.getByRole('dialog')
+  await composer.locator('input[name="duration_minutes"]').fill('23')
+  await composer.getByRole('button', { name: 'Save Entry', exact: true }).click()
+  await expect(row).toContainText('23')
+  waiting = analyticsResponse(page)
+  await page.goBack()
+  const afterEdit = (await (await waiting).json()).data
+  expect(afterEdit.statistics.duration_minutes).toBe(initial.statistics.duration_minutes + 23)
+  await page.locator('.today-tracker-row').filter({ hasText: 'Learning Journey' }).getByRole('link', { name: 'Learning Journey', exact: true }).click()
+  row = page.locator('.entry-history-item').filter({ hasText: content })
+  page.once('dialog', dialog => void dialog.accept())
+  await row.getByRole('button', { name: 'Remove', exact: true }).click()
+  await expect(row).toHaveCount(0)
+  waiting = analyticsResponse(page)
+  await page.goBack()
+  expect((await (await waiting).json()).data.statistics.entry_count).toBe(initial.statistics.entry_count)
+  const guest = await browser.newContext()
+  expect((await guest.request.get('http://127.0.0.1:5193/api/v1/user/analytics', { headers: { Accept: 'application/json' } })).status()).toBe(401)
+  await guest.close()
+  expect(errors).toEqual([])
+})
+
+test('real Arabic RTL mobile dark analytics, Habit filtering and keyboard chart data', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const data = await open(page, 'ar')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  const panel = page.locator('#personal-analytics')
+  await expect(panel.getByRole('heading', { name: 'تحليلاتك الشخصية' })).toBeVisible()
+  await expect(panel.locator('[data-metric="entry_count"] dd')).toHaveText(new Intl.NumberFormat('ar').format(data.statistics.entry_count))
+  await noOverflow(page)
+  await page.evaluate(() => { window.scrollTo(0, 0); return document.fonts.ready })
+  await page.screenshot({ path: captures + '/mobile-ar-dark-dashboard.png', animations: 'disabled' })
+  await panel.scrollIntoViewIfNeeded()
+  await panel.evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 76))
+  await page.screenshot({ path: captures + '/mobile-ar-dark-analytics.png', animations: 'disabled' })
+  await panel.screenshot({ path: captures + '/mobile-ar-dark-analytics-full.png', animations: 'disabled', style: 'header, .bottom-nav { visibility: hidden !important; }' })
+  const waiting = analyticsResponse(page)
+  await panel.getByLabel('نوع المتتبع', { exact: true }).selectOption('habit')
+  expect((await (await waiting).json()).data.trackers.data.every((row: { type: string }) => row.type === 'habit')).toBeTruthy()
+  const summary = panel.locator('summary')
+  await summary.focus()
+  await page.keyboard.press('Enter')
+  await expect(panel.getByRole('table').first()).toBeVisible()
+  await noOverflow(page)
+  await page.setViewportSize({ width: 820, height: 1180 })
+  await noOverflow(page)
+  await panel.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: captures + '/tablet-ar-dark-analytics.png', animations: 'disabled' })
+})

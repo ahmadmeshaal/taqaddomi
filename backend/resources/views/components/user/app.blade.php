@@ -1,0 +1,117 @@
+@props(['title', 'current' => 'dashboard'])
+@php
+    $ar = app()->isLocale('ar');
+    $theme = session('user_theme', 'system');
+    $nextTheme = ['light' => 'dark', 'dark' => 'system', 'system' => 'light'][$theme] ?? 'light';
+    $nextLocale = $ar ? 'en' : 'ar';
+    $user = auth('web')->user();
+    $parts = preg_split('/\s+/u', trim($user->full_name));
+    $initial = mb_strtoupper(mb_substr($user->full_name, 0, 1));
+    $destinations = [
+        ['dashboard', 'space_dashboard', 'Dashboard', 'لوحة التحكم', 'pages.dashboard'],
+        ['community-feed', 'explore', 'Community & Discover', 'المجتمع والاكتشاف', 'pages.community-feed'],
+        ['messages', 'chat', 'Messages', 'الرسائل', 'pages.messages'],
+        ['my-trackers', 'track_changes', 'My Trackers', 'متتبعاتي', 'pages.trackers'],
+        ['insights-and-recap', 'insights', 'Insights & Recap', 'الرؤى والملخص', 'pages.insights-and-recap'],
+        ['notifications', 'notifications', 'Notifications', 'الإشعارات', 'pages.notifications'],
+        ['settings', 'settings', 'Settings', 'الإعدادات', 'pages.settings'],
+    ];
+    $mobile = [
+        ['dashboard', 'space_dashboard', 'Home', 'الرئيسية', 'pages.dashboard'],
+        ['community-feed', 'explore', 'Community', 'المجتمع', 'pages.community-feed'],
+        ['messages', 'chat', 'Messages', 'الرسائل', 'pages.messages'],
+        ['my-trackers', 'track_changes', 'Trackers', 'المتتبعات', 'pages.trackers'],
+        ['profile', 'person', 'Profile', 'الملف', 'pages.profile'],
+    ];
+@endphp
+<!doctype html>
+<html lang="{{ app()->getLocale() }}" dir="{{ $ar ? 'rtl' : 'ltr' }}" data-theme="{{ $theme }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <title>{{ $title }} · Taqaddomi</title>
+  @vite(['resources/css/application.css', 'resources/js/user.js'])
+</head>
+<body>
+<div class="user-app-root">
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <a class="brand" href="{{ route('pages.dashboard') }}" aria-label="Taqaddomi home">
+        <span class="brand-icon icon" aria-hidden="true">verified</span>
+        <span><strong>Taqaddomi</strong></span>
+      </a>
+      <div class="sidebar-add-wrap">
+        <a class="sidebar-add btn-tactile-green" href="{{ route('pages.add-entry') }}">
+          <span class="icon" aria-hidden="true">add_circle</span><span>{{ $ar ? 'إضافة تقدم' : 'Add Entry' }}</span>
+        </a>
+      </div>
+      <nav class="navigation" aria-label="{{ $ar ? 'التنقل الرئيسي' : 'Main navigation' }}">
+        @foreach($destinations as [$key, $icon, $en, $arLabel, $route])
+          <a href="{{ route($route) }}" @class(['selected' => $current === $key]) @if($current === $key) aria-current="page" @endif>
+            <span class="nav-label"><i class="icon" aria-hidden="true">{{ $icon }}</i>{{ $ar ? $arLabel : $en }}</span>
+            @if($key === 'my-trackers')<i class="active-dot" aria-hidden="true"></i>@endif
+          </a>
+        @endforeach
+      </nav>
+    </div>
+    <a class="profile{{ $current === 'profile' ? ' is-current' : '' }}" href="{{ route('pages.profile') }}">
+      <span class="avatar">{{ $initial }}</span>
+      <span class="profile-copy"><strong>{{ $user->full_name }}</strong><small dir="ltr">{{ '@'.$user->username }}</small></span>
+      <i class="icon profile-arrow" aria-hidden="true">expand_more</i>
+    </a>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <label class="search">
+        <span class="icon" aria-hidden="true">search</span>
+        <input type="search" disabled placeholder="{{ $ar ? 'البحث غير متاح بعد' : 'Search trackers, habits, streaks...' }}" aria-label="{{ $ar ? 'البحث غير متاح بعد' : 'Search is not available yet' }}">
+      </label>
+      <div class="top-actions">
+        <form method="post" action="{{ route('pages.preferences') }}" class="top-actions" style="display:contents">
+          @csrf
+          <input type="hidden" name="locale" value="{{ $nextLocale }}">
+          <input type="hidden" name="theme" value="{{ $theme }}">
+          <button class="top-button language" type="submit" aria-label="{{ $ar ? 'تغيير اللغة' : 'Switch language' }}"><span class="icon" aria-hidden="true">translate</span><span>العربية / EN</span></button>
+        </form>
+        <form method="post" action="{{ route('pages.preferences') }}" style="display:contents">
+          @csrf
+          <input type="hidden" name="locale" value="{{ app()->getLocale() }}">
+          <input type="hidden" name="theme" value="{{ $nextTheme }}">
+          <button class="top-button icon-button" type="submit" title="{{ $theme }}" aria-label="{{ $ar ? 'تبديل المظهر' : 'Switch theme' }}"><span class="icon" aria-hidden="true">{{ $theme === 'dark' ? 'dark_mode' : ($theme === 'system' ? 'brightness_auto' : 'wb_sunny') }}</span></button>
+        </form>
+        <a class="top-button icon-button" href="{{ route('pages.notifications') }}" aria-label="{{ $ar ? 'الإشعارات' : 'View notifications' }}"><span class="icon" aria-hidden="true">notifications</span></a>
+        <form method="post" action="{{ route('pages.logout') }}" style="display:contents">
+          @csrf
+          <button class="top-button icon-button" type="submit" aria-label="{{ $ar ? 'تسجيل الخروج' : 'Log out' }}"><span class="icon" aria-hidden="true">logout</span></button>
+        </form>
+        <a class="small-avatar" href="{{ route('pages.profile') }}" aria-label="{{ $ar ? 'الملف الشخصي' : 'Profile' }}">{{ $initial }}</a>
+      </div>
+    </header>
+
+    <main class="{{ $current === 'profile' ? 'profile-page' : 'dashboard-page' }}">
+      <div class="dashboard-content">
+        @if(! $user->hasVerifiedEmail())
+          <section class="profile-feedback" role="status">
+            <p>{{ $ar ? 'بريدك الإلكتروني غير مُفعّل بعد.' : 'Your email is not verified yet.' }}</p>
+            <x-user.action :action="url('/api/v1/user/auth/verification-resend')" :label="$ar ? 'إرسال رابط التفعيل' : 'Send verification link'" />
+          </section>
+        @endif
+        @if($errors->any())
+          <ul role="alert" class="profile-feedback">@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul>
+        @endif
+        @if(session('status')) <p role="status" class="profile-feedback">{{ __(session('status')) }}</p> @endif
+        {{ $slot }}
+      </div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="{{ $ar ? 'التنقل للهاتف' : 'Mobile navigation' }}">
+      @foreach($mobile as [$key, $icon, $en, $arLabel, $route])
+        <a href="{{ route($route) }}" @class(['selected' => $current === $key]) @if($current === $key) aria-current="page" @endif><span class="icon" aria-hidden="true">{{ $icon }}</span><span>{{ $ar ? $arLabel : $en }}</span></a>
+      @endforeach
+    </nav>
+  </div>
+</div>
+</body>
+</html>

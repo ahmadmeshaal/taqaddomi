@@ -1,0 +1,105 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/tajawal/400.css';
+@import '@fontsource/tajawal/500.css';
+@import '@fontsource/tajawal/700.css';
+@import 'material-symbols/outlined.css';
+@import './user/reference/layout/theme.css';
+@import './user/reference/layout/components.css';
+@import './user/reference/layout/buttons.css';
+@import './user/reference/layout/dark-mode.css';
+@import './user/reference/user-theme.css';
+@import './application/dashboard.css';
+@import './application/personal-dashboard.css';
+@import './application/integration.css';
+@import './application/profile.css';
+@import './application/settings.css';
+body { margin: 0; }
+html { line-height: 1.5; }
+.today-tracker-copy a { color: inherit; text-decoration: none; }
+.user-app-root .field { display: block; margin-block-end: .85rem; }
+.user-app-root .field label, .user-app-root .settings-stack label, .user-app-root .editor-heading label, .user-app-root .profile-editor-dialog label { display: block; font-size: .8rem; font-weight: 700; color: var(--color-text); margin-block-end: .35rem; }
+.user-app-root .field-control { display: flex; align-items: center; gap: .5rem; }
+.user-app-root input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]):not(.sr-only),
+.user-app-root select, .user-app-root textarea {
+  width: 100%; min-width: 0; padding: .7rem .9rem; border: 1px solid var(--color-border); border-radius: .75rem;
+  background: var(--color-soft); color: var(--color-text); font: inherit; font-size: .9rem;
+}
+.user-app-root .field-control input { flex: 1; }
+.user-app-root textarea { min-height: 5rem; resize: vertical; }
+.user-app-root input:focus-visible, .user-app-root select:focus-visible, .user-app-root textarea:focus-visible, .user-app-root button:focus-visible { outline: 3px solid #58cc02; outline-offset: 2px; }
+.user-app-root .field-control button, .user-app-root .field button[type=button] { padding: .5rem .75rem; border-radius: .6rem; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-text); font-size: .75rem; font-weight: 700; }
+.user-app-root .primary, .user-app-root .settings-stack button[type=submit], .user-app-root .profile-editor-dialog button[type=submit] {
+  display: inline-block; width: auto; min-width: 9rem; padding: .75rem 1.25rem; margin-block: .75rem 0; border: 2px solid #3fa002; border-bottom: 5px solid #368202;
+  border-radius: 9999px; background: #58cc02; color: #fff; font-weight: 700; font-size: .95rem; cursor: pointer;
+}
+.user-app-root .primary:disabled, .user-app-root button[aria-busy=true] { opacity: .6; cursor: wait; }
+.user-app-root [role=status]:empty { display: none; }
+.user-app-root [role=status] { font-size: .8rem; color: var(--color-green-text); }
+.user-app-root .profile-editor-dialog { max-width: min(34rem, 92vw); }
+.user-app-root .profile-editor-dialog form, .user-app-root .profile-editor-dialog > .user-action-group { display: block; }
+.user-app-root input[type=file] { padding: .5rem 0; font-size: .85rem; }
+.user-app-root .settings-stack > section { margin-block-end: 1rem; }
+.user-app-root .settings-stack .primary,
+.user-app-root .settings-stack button[type=submit],
+.user-app-root .profile-editor-dialog button[type=submit] {
+  width: auto; min-width: 0; padding: 10px 22px; font-size: 13px; font-weight: 800; margin-block-start: .5rem;
+  border-width: 2px 2px 5px; border-style: solid; border-color: #3fa002 #3fa002 #368202; border-radius: 9999px;
+  background: #58cc02; color: #fff; box-shadow: 0 4px 12px rgba(88,204,2,.25);
+}
+.user-app-root .settings-stack .primary:active, .user-app-root .settings-stack button[type=submit]:active { transform: translateY(3px); }
+.user-app-root .settings-stack form > button.primary,
+.user-app-root .settings-stack form > button[type=submit],
+.user-app-root .profile-editor-dialog form > button.primary,
+.user-app-root .profile-editor-dialog form > button[type=submit] { justify-self: start; align-self: start; }
+.user-app-root .search input { border: 0 !important; background: transparent !important; padding: 0 !important; box-shadow: none; }
+.user-app-root .settings-stack button.btn-tactile-white { background: #fff; color: #292524; border: 2px solid #ECE6D9; border-bottom: 5px solid #d9d0bd; box-shadow: none; }
+.user-app-root .settings-stack button.btn-tactile-green { background: #58cc02; color: #fff; border: 2px solid #3fa002; border-bottom: 5px solid #368202; }
+.user-app-root .trackers-page { display: grid; gap: 14px; }
+.user-app-root .tracker-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.user-app-root .tracker-filters label { flex: 1 1 150px; font-size: .8rem; font-weight: 700; color: var(--color-text); }
+.user-app-root .tracker-filters select, .user-app-root .tracker-filters input { margin-block-start: .3rem; }
+.user-app-root .tracker-search { position: relative; }
+.user-app-root .tracker-search .icon { position: absolute; inset-inline-start: .8rem; top: 50%; transform: translateY(-50%); color: var(--color-muted); }
+.user-app-root .tracker-search input { padding-inline-start: 2.4rem !important; }
+.user-app-root .tracker-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.user-app-root .tracker-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; background: var(--color-card); border: 1px solid var(--color-border); }
+.user-app-root .tracker-card h2 { margin: 0; font-size: 1rem; font-weight: 800; }
+.user-app-root .tracker-card h2 a { color: inherit; text-decoration: none; }
+.user-app-root .tracker-card h2 a:hover { text-decoration: underline; }
+.user-app-root .tracker-card small { display: block; font-size: .78rem; color: var(--color-muted); margin-top: 2px; }
+.user-app-root .tracker-card .today-tracker-action { align-self: flex-start; margin-block-start: auto; }
+.user-app-root .tracker-pager { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: .85rem; font-weight: 700; }
+.user-app-root .tracker-pager a { text-decoration: none; }
+.user-app-root .profile-editor-dialog > * { padding-inline: 20px; }
+.user-app-root .profile-editor-dialog > form { padding-block-end: 20px; }
+.user-app-root .profile-editor-dialog .editor-heading { padding-block: 16px; }
+.user-app-root label > select { margin-block-start: .35rem; }
+.user-app-root .tracker-detail { display: grid; gap: 14px; }
+.user-app-root .tracker-back { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; font-weight: 700; color: var(--color-green-text); text-decoration: none; }
+.user-app-root .tracker-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+.user-app-root .tracker-header h1 { margin: 4px 0; font-size: 1.6rem; font-weight: 900; }
+.user-app-root .tracker-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: .8rem; color: var(--color-muted); margin-block-start: 6px; }
+.user-app-root .tracker-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.user-app-root .tracker-actions form { display: contents; }
+.user-app-root .tracker-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.user-app-root .tracker-month-nav { display: flex; gap: 8px; }
+.user-app-root .tracker-calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-block-start: 12px; }
+.user-app-root .tracker-calendar-head { font-size: .72rem; font-weight: 800; text-align: center; color: var(--color-muted); padding-block: 4px; }
+.user-app-root .tracker-calendar-cell { min-height: 52px; border-radius: 12px; border: 1px solid var(--color-border); background: var(--color-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: .85rem; font-weight: 700; color: var(--color-text); text-decoration: none; }
+.user-app-root .tracker-calendar-cell small { font-size: .7rem; color: var(--color-green-text); }
+.user-app-root .tracker-calendar-cell.has-activity { background: #e8f8d8; border-color: #b9e28e; }
+.user-app-root .tracker-calendar-cell.is-done { background: #58cc02; color: #fff; }
+.user-app-root .tracker-calendar-cell.is-done small { color: #fff; }
+.user-app-root .tracker-calendar-cell.is-missed { background: #fde7e4; }
+.user-app-root .tracker-calendar-cell.is-paused { background: #efeadc; }
+.user-app-root .tracker-calendar-cell.is-today { outline: 2px solid #58cc02; outline-offset: 1px; }
+.user-app-root .tracker-calendar-cell.is-future, .user-app-root .tracker-calendar-cell.is-blank { opacity: .45; pointer-events: none; background: transparent; border-style: dashed; }
+.user-app-root .entry-list { display: grid; gap: 12px; margin-block-start: 10px; }
+.user-app-root .entry-card { padding: 14px; border-radius: 16px; border: 1px solid var(--color-border); background: var(--color-card); display: grid; gap: 8px; }
+.user-app-root .entry-card h3 { margin: 0; font-size: .95rem; font-weight: 800; }
+.user-app-root .entry-card small { font-size: .75rem; color: var(--color-muted); }
+.user-app-root .entry-card p { margin: 0; white-space: pre-line; font-size: .9rem; }
+.user-app-root .entry-media { max-width: 100%; border-radius: 12px; }
+.user-app-root .entry-manage summary { cursor: pointer; font-size: .85rem; font-weight: 700; color: var(--color-green-text); }
+.user-app-root .entry-delete button { font-size: .8rem; }
+.user-app-root .tracker-actions .btn-tactile-white, .user-app-root .tracker-actions .btn-tactile-green { padding: 8px 14px; font-size: .8rem; }

@@ -237,6 +237,21 @@
     {
       "key": "user_profile_base_url",
       "value": "http://localhost:8000/api/v1/user"
+    },
+    {
+      "key": "analytics_from",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "analytics_to",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "analytics_tracker_id",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
@@ -13003,6 +13018,206 @@
                 "value": "application/json"
               }
             ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Habit Calendar U05.3",
+      "description": "Use the regular User sign-in requests and Postman cookie jar. Set habit_calendar_month to a tracker-local YYYY-MM and habit_activity_date to YYYY-MM-DD. Use a fresh guest cookie jar to verify public behavior independently.",
+      "item": [
+        {
+          "name": "Owner Habit calendar",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/calendar?month={{habit_calendar_month}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Owner calendar for a tracker-local YYYY-MM month. Omit month to use local today. Returns day states, frequency periods, and per-series statistics."
+          }
+        },
+        {
+          "name": "Public Habit calendar",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/calendar?month={{habit_calendar_month}}&audience=public",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "For a publicly accessible Habit. Returns navigation metadata and counts of authorized ordinary public entries only. Private check-ins and scoring data are excluded."
+          }
+        },
+        {
+          "name": "Owner Habit details and all-time activity",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/habit-progress",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Current progress, streaks and all-time recorded activity for the signed-in Habit owner."
+          }
+        },
+        {
+          "name": "Owner Habit cards and Dashboard rows",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers?type=habit&status=active",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "A paged owner list with a batched current progress and streak projection for each authorized Habit. Use type=all for mixed tracker lists."
+          }
+        },
+        {
+          "name": "Habit activity on a selected date",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/:tracker_id/entries?date={{habit_activity_date}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Authorized entry history for the tracker-local YYYY-MM-DD date. Use the same User session as the calendar."
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Personal Dashboard U06.1",
+      "description": "Sign into the regular User session first. Use dashboard_month (YYYY-MM) and dashboard_date (YYYY-MM-DD) for account-local navigation.",
+      "item": [
+        {
+          "name": "Personal dashboard",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/dashboard",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Owner-only safe profile, lifecycle counts, active tracker cards, weekly rhythm, calendar, monthly statistics, and recent activity."
+          }
+        },
+        {
+          "name": "Dashboard calendar and selected-day history",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/dashboard/activity?month={{dashboard_month}}&date={{dashboard_date}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Owner activity grouped by logging date in the account timezone. Omit date for the recent list. This read skips active tracker scoring."
+          }
+        }
+      ]
+    },
+    {
+      "name": "User Personal Analytics U06.2",
+      "description": "Use a regular User session. Basic analytics and previous-period comparisons are available to Free/Premium and unverified accounts. Owner-only, private/no-store. No AI or Premium report/export features.",
+      "item": [
+        {
+          "name": "Personal analytics — default last 30 days",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/analytics",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Logging totals, distinct activity days, recorded minutes, eligible Habit attempts, preceding equal-length comparisons, separate day/week/month scoring totals, timeline and breakdowns."
+          }
+        },
+        {
+          "name": "Last 7 days — weekly chart",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/analytics?range=7&interval=week",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Monday-based account-local chart buckets. Habit scoring still uses Sunday-based tracker-local periods."
+          }
+        },
+        {
+          "name": "Last 90 days",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/analytics?range=90",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Maximum preset. The immediately preceding 90 local calendar days are compared without overlap."
+          }
+        },
+        {
+          "name": "Custom range and tracker filter",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/analytics?range=custom&from={{analytics_from}}&to={{analytics_to}}&tracker_id={{analytics_tracker_id}}&interval=day",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Inclusive YYYY-MM-DD, 1–90 days, no future account-local dates. Requires an owned accessible tracker; other or restricted resources return 404."
+          }
+        },
+        {
+          "name": "Habit-only breakdown page",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/analytics?range=30&type=habit&tracker_page=1",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "12 tracker rows per page. Removed/restricted entries and trackers are excluded before aggregation."
+          }
+        },
+        {
+          "name": "Invalid range negative check",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/analytics?range=custom&from=2026-01-01&to=2026-04-01",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Expect 422: 91 days exceeds the approved 90-day maximum."
           }
         }
       ]

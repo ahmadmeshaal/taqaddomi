@@ -1,0 +1,1 @@
+<x-user.layout :title="__($title)"><section class="user-card"><h1>{{ __($title) }}</h1><p>{{ __('This feature will be available in a future update.') }}</p><a href="{{ route('pages.dashboard') }}">{{ __('Dashboard') }}</a></section></x-user.layout>

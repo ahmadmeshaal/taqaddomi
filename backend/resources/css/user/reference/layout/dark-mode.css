@@ -1,0 +1,65 @@
+/* Shared palette fallback also supports public pages that only load Tailwind. */
+.user-app-root {
+  --color-page: #fbf9f1;
+  --color-card: #ffffff;
+  --color-soft: #faf8f0;
+  --color-soft-hover: #f2ede0;
+  --color-border: #e7e2d2;
+  --color-text: #1b1c17;
+  --color-muted: #5f6d56;
+  --color-green-text: #2b6c00;
+}
+
+.dark .user-app-root  {
+  color-scheme: dark;
+  --color-page: #151812;
+  --color-card: #20251d;
+  --color-soft: #272d23;
+  --color-soft-hover: #333b2c;
+  --color-border: #3c4535;
+  --color-text: #f1f4eb;
+  --color-muted: #b0baa5;
+  --color-green-text: #a5e875;
+}
+
+.dark .user-app-root body { color: var(--color-text) !important; background: var(--color-page) !important; }
+.dark .user-app-root :is(.sidebar, .topbar, .profile, .search, .top-button, .tracker-card, .stat-card,
+  .profile-hero, .profile-stat, .profile-panel, .profile-editor-dialog, .community-post,
+  .community-side-card, .feed-search, .feed-filter, .week-panel, .today-panel, .daily-note,
+  .detail-stat, .details-panel, .details-edit-dialog, .tracker-dialog, .entry-dialog,
+  .confirm-dialog-card, .auth-card, dialog) {
+  color: var(--color-text);
+  background-color: var(--color-card);
+  border-color: var(--color-border);
+}
+
+.dark .user-app-root :is(input, textarea, select) { color: var(--color-text) !important; background-color: var(--color-soft) !important; border-color: var(--color-border) !important; }
+.dark .user-app-root :is(input, textarea, select)::placeholder { color: var(--color-muted) !important; }
+.dark .user-app-root .navigation a { color: var(--color-muted); }
+.dark .user-app-root .navigation a:hover, .dark .user-app-root .top-button:hover { color: var(--color-text); background: var(--color-soft-hover); }
+.dark .user-app-root .navigation a.selected, .dark .user-app-root .profile.is-current, .dark .user-app-root .bottom-nav a.selected { border-color: #456b2e; background: #2c4220; color: #c4f19f; }
+.dark .user-app-root .topbar, .dark .user-app-root .bottom-nav { background: #1b201bf2; border-color: var(--color-border); }
+.dark .user-app-root .bottom-nav a { color: var(--color-muted); }
+.dark .user-app-root .person-follow-button, .dark .user-app-root .social-tab span { background: var(--color-soft); color: var(--color-text); border-color: var(--color-border); }
+.dark .user-app-root .person-message-button { background: #2a3b21; border-color: #456b2e; color: #c4f19f; }
+
+/* Tailwind-based landing and account screens. */
+.dark .user-app-root [class~="bg-white"], .dark .user-app-root [class*="bg-[#FAF8F5]"], .dark .user-app-root [class*="bg-[#FCF9F2]"], .dark .user-app-root [class*="bg-[#F6F3EC]"], .dark .user-app-root [class*="bg-[#f8f5ed]"], .dark .user-app-root [class*="bg-[#f6f2e8]"], .dark .user-app-root [class*="bg-[#f4eee1]"], .dark .user-app-root [class*="bg-[#ede6d5]"], .dark .user-app-root [class*="bg-[#ede7d8]"], .dark .user-app-root [class*="bg-[#fbfaf6]"], .dark .user-app-root [class*="bg-surface-card"], .dark .user-app-root [class*="bg-surface-canvas"], .dark .user-app-root [class*="bg-surface-container-lowest"] { color: var(--color-text) !important; background-color: var(--color-card) !important; }
+.dark .user-app-root [class*="text-on-surface"], .dark .user-app-root [class*="text-stone-800"], .dark .user-app-root [class*="text-stone-700"], .dark .user-app-root [class*="text-stone-500"], .dark .user-app-root [class*="text-stone-400"], .dark .user-app-root [class*="text-gray-800"], .dark .user-app-root [class*="text-gray-500"], .dark .user-app-root [class*="text-[#22221b]"], .dark .user-app-root [class*="text-[#2b2b24]"], .dark .user-app-root [class*="text-[#444238]"], .dark .user-app-root [class*="text-[#525046]"], .dark .user-app-root [class*="text-[#615e51]"], .dark .user-app-root [class*="text-[#686354]"], .dark .user-app-root [class*="text-[#686558]"], .dark .user-app-root [class*="text-[#757264]"], .dark .user-app-root [class*="text-[#787364]"], .dark .user-app-root [class*="text-[#8a8676]"], .dark .user-app-root [class*="text-[#b3ac9b]"] { color: var(--color-text) !important; }
+.dark .user-app-root [class*="border-[#ECE6D9]"], .dark .user-app-root [class*="border-[#ece6d9]"], .dark .user-app-root [class*="border-[#e7e2d2]"] { border-color: var(--color-border) !important; }
+.dark .user-app-root .public-navbar, .dark .user-app-root [class*="bg-[#FAF8F5]/"] { color: var(--color-text) !important; background-color: #1b201bf0 !important; }
+.dark .user-app-root .public-navbar a { color: inherit; }
+
+.user-app-root .theme-toggle-public { width: 38px; height: 38px; display: grid; place-items: center; border: 2px solid var(--color-border); border-bottom-width: 4px; border-radius: 14px; background: var(--color-card); color: var(--color-text); cursor: pointer; }
+.dark .user-app-root .theme-toggle-public { background: var(--color-card); color: var(--color-text); }
+.dark .user-app-root .details-hero { background: linear-gradient(135deg, #28391e, #20251d); }
+.dark .user-app-root .community-welcome { background: linear-gradient(115deg, #26371d, #20251d 72%); }
+.dark .user-app-root .community-prompt, .dark .user-app-root .daily-note { background: #332e1d; border-color: #574b2b; }
+.dark .user-app-root .messages-page .conversation-row.is-selected { background: #2a3b21; border-color: #456b2e; }
+.dark .user-app-root .messages-page .message-row.is-outgoing .message-bubble { background: #2c4220; border-color: #456b2e; }
+.dark .user-app-root .messages-page .shared-card { background: var(--color-card); }
+.dark .user-app-root dialog::backdrop { background: #0009; }
+
+@media (max-width: 680px) {
+  .user-app-root .messages-page-body.messages-chat-open .bottom-nav { display: none; }
+}

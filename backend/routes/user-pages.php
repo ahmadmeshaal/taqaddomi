@@ -1,0 +1,52 @@
+<?php
+
+use App\Http\Controllers\User\AuthController;
+use App\Http\Controllers\User\PersonalDashboardController;
+use App\Http\Controllers\Web\ProfilePageController;
+use App\Http\Controllers\Web\UserPageController;
+use App\Http\Controllers\Web\TrackerPageController;
+use App\Http\Controllers\User\TrackerController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/preferences', [UserPageController::class, 'preferences'])->middleware('throttle:user-profile-write')->name('preferences');
+Route::view('/forgot-password', 'user.auth.recovery', ['mode' => 'forgot'])->name('forgot');
+Route::view('/reset-password', 'user.auth.recovery', ['mode' => 'reset'])->name('reset');
+Route::view('/verify-email', 'user.auth.recovery', ['mode' => 'verify'])->name('verify');
+Route::view('/google/error', 'user.auth.google-error')->name('google-error');
+Route::get('/google/complete', [UserPageController::class, 'google'])->name('google-complete');
+Route::view('/account/recover', 'user.auth.restore')->middleware('guest:web')->name('recover');
+Route::get('/login', [UserPageController::class, 'login'])->name('login');
+Route::get('/register', [UserPageController::class, 'register'])->name('register');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:user-login')->name('login.submit');
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:user-register')->name('register.submit');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:web')->name('logout');
+
+Route::get('/users/{username}', [ProfilePageController::class, 'publicProfile'])->middleware('throttle:user-auth-read')->name('public-profile');
+Route::get('/trackers/{id}', [TrackerPageController::class, 'show'])->whereNumber('id')->middleware('throttle:user-auth-read')->name('public-tracker');
+
+Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group(function () {
+    Route::get('/app/profile', [ProfilePageController::class, 'show'])->name('profile');
+    Route::view('/change-password', 'user.auth.recovery', ['mode' => 'change'])->name('change');
+    Route::get('/app/settings', [ProfilePageController::class, 'settings'])->name('settings');
+    foreach (['community-feed' => 'Community', 'messages' => 'Messages', 'insights-and-recap' => 'Insights and recap', 'notifications' => 'Notifications'] as $path => $title) {
+        Route::view('/app/'.$path, 'user.unavailable', ['title' => $title])->name($path);
+    }
+    Route::get('/app/onboarding', [ProfilePageController::class, 'onboarding'])->name('onboarding');
+    Route::get('/account/security', [UserPageController::class, 'security'])->name('security');
+    Route::get('/app/add-entry', [TrackerController::class, 'index'])->name('add-entry');
+    Route::prefix('app/my-trackers')->where(['id' => '[0-9]+', 'entry' => '[0-9]+'])->group(function () {
+        Route::get('/', [TrackerController::class, 'index'])->name('trackers');
+        Route::get('/{id}', [TrackerPageController::class, 'show'])->name('tracker');
+        Route::middleware('throttle:user-profile-write')->group(function () {
+            Route::post('/', [TrackerPageController::class, 'save'])->name('trackers.create');
+            Route::patch('/{id}', [TrackerPageController::class, 'save'])->name('trackers.update');
+            Route::post('/{id}/entries', [TrackerPageController::class, 'saveEntry'])->name('entries.create');
+            Route::post('/{id}/check-in', [TrackerPageController::class, 'checkIn'])->name('check-in');
+            Route::patch('/{id}/entries/{entry}', [TrackerPageController::class, 'saveEntry'])->name('entries.update');
+            Route::delete('/{id}/entries/{entry}', [TrackerPageController::class, 'removeEntry'])->name('entries.remove');
+            Route::post('/{id}/{action}', [TrackerPageController::class, 'transition'])->whereIn('action', ['archive', 'complete', 'restore', 'reopen'])->name('trackers.transition');
+        });
+    });
+    Route::patch('/app/profile', [ProfilePageController::class, 'update'])->middleware('throttle:user-profile-write')->name('profile.update');
+    Route::get('/app', [PersonalDashboardController::class, 'show'])->name('dashboard');
+});

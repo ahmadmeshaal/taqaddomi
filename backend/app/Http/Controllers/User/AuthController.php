@@ -53,6 +53,10 @@ class AuthController extends Controller
             }
         }
 
+        if ($request->routeIs('pages.*')) {
+            return to_route('pages.dashboard');
+        }
+
         return response()->json(['success' => true, 'data' => $this->identity($user), 'verification_submitted' => $submitted], 201)->header('Cache-Control', 'no-store, private');
     }
 
@@ -77,6 +81,10 @@ class AuthController extends Controller
         $request->session()->regenerate();
         app(UserSessions::class)->start($request, $user, $data['remember'] ?? false);
 
+        if ($request->routeIs('pages.*')) {
+            return to_route('pages.dashboard');
+        }
+
         return response()->json(['success' => true, 'data' => $this->identity($user)])->header('Cache-Control', 'no-store, private');
     }
 
@@ -88,6 +96,10 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         app(UserSessions::class)->end($request);
+
+        if ($request->routeIs('pages.*')) {
+            return to_route('pages.login');
+        }
 
         return response()->json(['success' => true])->header('Cache-Control', 'no-store, private');
     }

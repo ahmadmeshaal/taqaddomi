@@ -88,6 +88,7 @@ class PreparePersonalExport implements ShouldQueue
                 fclose($csv);
             }
             $entryManifest = app(PersonalExportScope::class)->entryManifest(collect($data['entries'] ?? []));
+            $ruleManifest = app(PersonalExportScope::class)->entryManifest(collect($data['habit_rules'] ?? []));
             $mediaIds = [];
             $messageIds = collect($data['authored_messages'] ?? [])->pluck('id')->all();
             if (in_array('media', $selection)) {
@@ -104,16 +105,16 @@ class PreparePersonalExport implements ShouldQueue
                 }
             }
             $zip->close();
-            DB::transaction(function () use ($export, $user, $path, $selection, $messageIds, $mediaIds, $entryManifest) {
+            DB::transaction(function () use ($export, $user, $path, $selection, $messageIds, $mediaIds, $entryManifest, $ruleManifest) {
                 $locked = User::lockForUpdate()->find($user->id);
                 $current = DataExport::lockForUpdate()->findOrFail($export->id);
                 abort_unless($locked && app(AccountAccess::class)->permits($locked, $current->auth_version) && $current->status === 'processing', 409);
-                abort_unless(app(PersonalExportScope::class)->permitsManifest($locked, $messageIds, $mediaIds, $entryManifest), 409);
+                abort_unless(app(PersonalExportScope::class)->permitsManifest($locked, $messageIds, $mediaIds, $entryManifest, $ruleManifest), 409);
                 $asset = new MediaAsset;
                 $asset->forceFill(['uploaded_by' => $user->id, 'storage_disk' => 'local', 'storage_path' => $path, 'mime_type' => 'application/zip',
                     'size_bytes' => Storage::disk('local')->size($path), 'processing_status' => 'ready'])->save();
                 $current->forceFill(['status' => 'completed', 'file_media_id' => $asset->id, 'completed_at' => now(), 'expires_at' => now()->addDays(7),
-                    'selection' => json_encode(['categories' => $selection, 'message_ids' => $messageIds, 'media_ids' => $mediaIds, 'entries' => $entryManifest])])->save();
+                    'selection' => json_encode(['categories' => $selection, 'message_ids' => $messageIds, 'media_ids' => $mediaIds, 'entries' => $entryManifest, 'habit_rules' => $ruleManifest])])->save();
                 $locked->notify(new UserAccountNotice('personal_export_ready'));
             });
         } catch (\Throwable $error) {
@@ -149,7 +150,7 @@ class PreparePersonalExport implements ShouldQueue
         if (in_array('tracking', $selection)) {
             $data['trackers'] = DB::table('trackers')->whereIn('id', $trackers)->get(['id', 'title', 'description', 'type', 'visibility', 'start_date', 'target_date', 'status', 'archived_at', 'color', 'icon', 'created_at', 'updated_at'])->toArray();
             $data['entries'] = app(PersonalExportScope::class)->trackingEntries($user)->all();
-            $data['habit_rules'] = DB::table('habit_rule_versions')->whereIn('tracker_id', $trackers)->get(['id', 'tracker_id', 'rule_type', 'weekdays', 'frequency_period', 'target_count', 'effective_from', 'effective_to'])->toArray();
+            $data['habit_rules'] = app(PersonalExportScope::class)->habitRules($user)->all();
             $data['tracker_history'] = DB::table('tracker_status_events')->whereIn('tracker_id', $trackers)->get(['id', 'tracker_id', 'old_status', 'new_status', 'occurred_at', 'effective_date'])->toArray();
         }
         if (in_array('community', $selection)) {
