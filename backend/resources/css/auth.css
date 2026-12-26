@@ -32,10 +32,23 @@ body { margin: 0; }
 .user-auth-root .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: #57534e; }
 .user-auth-root .auth-field input.auth-input { padding-inline-start: 44px !important; padding-inline-end: 16px !important; }
 .user-auth-root .auth-field:has(.password-toggle) input.auth-input { padding-inline-end: 44px !important; }
+/* Match the reference login's 44px field geometry while retaining visible borders. */
+.user-auth-root.reference-login .auth-field input.auth-input { box-sizing: border-box; height: 44px; min-height: 44px; padding-block: 0; }
+[dir=rtl] .user-auth-root .auth-card a.ml-1 { margin-left: 0; margin-inline-start: .25rem; }
 .user-auth-root .mobile-language { display: none !important; }
 @media (max-width: 1024px) {
   .user-auth-root .public-navbar nav { display: none !important; }
 }
 @media (max-width: 639px) {
   .user-auth-root .public-navbar .mobile-language { display: inline-flex !important; }
+  /* The mobile reference uses one header row. Keep the extra language control
+     without wrapping the brand and actions onto separate rows at normal widths. */
+  .user-auth-root:is(.reference-login, .reference-register) .public-navbar > div { padding-inline: 12px; gap: 6px; flex-wrap: nowrap; }
+  .user-auth-root:is(.reference-login, .reference-register) .public-navbar > div > a { gap: 6px; }
+  .user-auth-root:is(.reference-login, .reference-register) .public-navbar > div > a > span { font-size: 17px; }
+  .user-auth-root:is(.reference-login, .reference-register) .public-navbar form { gap: 6px; }
+  .user-auth-root:is(.reference-login, .reference-register) .public-navbar .btn-tactile-green { padding-inline: 12px; }
+}
+@media (max-width: 359px) {
+  .user-auth-root:is(.reference-login, .reference-register) .public-navbar > div { flex-wrap: wrap; }
 }

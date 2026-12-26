@@ -113,17 +113,11 @@
     @endif
 
     @unless($addEntry)
-        <dialog id="create-tracker" class="profile-editor-dialog" aria-labelledby="create-tracker-title">
-            <div class="editor-heading">
-                <h2 id="create-tracker-title">{{ $t('Create New Tracker', 'إنشاء متتبع جديد') }}</h2>
-                <button type="button" class="editor-close" aria-label="{{ $t('Close', 'إغلاق') }}" onclick="this.closest('dialog').close()">×</button>
-            </div>
-            <form method="post" action="{{ route('pages.trackers.create') }}" class="settings-stack">
-                @csrf
-                @include('user.trackers.fields', ['tracker' => null])
-                <button class="btn-tactile-green" type="submit">{{ $t('Save', 'حفظ') }}</button>
-            </form>
-        </dialog>
+        <x-user.tracker-dialog id="create-tracker" :title="$t('Create Tracker', 'إنشاء متتبع')"
+            :description="$t('Choose your goal, set your vibe, and start building unstoppable momentum today.', 'اختر هدفك وابدأ ببناء تقدمك اليوم.')"
+            :action="route('pages.trackers.create')" :submit="$t('Create Tracker', 'إنشاء متتبع')">
+            @include('user.trackers.fields', ['tracker' => null])
+        </x-user.tracker-dialog>
     @endunless
 </div>
 </x-user.app>

@@ -14,6 +14,7 @@
 @import './application/integration.css';
 @import './application/profile.css';
 @import './application/settings.css';
+@import './application/tracker-dialog.css';
 @import './user/consistency.css';
 body { margin: 0; }
 html { line-height: 1.5; }

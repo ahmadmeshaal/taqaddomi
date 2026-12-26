@@ -12,7 +12,8 @@ const backend = fileURLToPath(new URL('../../backend/', import.meta.url))
 const directory = mkdtempSync(join(tmpdir(), 'taqaddomi-blade-test-'))
 const m061 = process.env.BLADE_TEST_M061 === '1'
 const m062 = process.env.BLADE_TEST_M062 === '1'
-const isolatedStorage = m061 || m062
+const trackerDialog = process.env.BLADE_TEST_TRACKER_DIALOG === '1'
+const isolatedStorage = m061 || m062 || trackerDialog
 const database = join(directory, 'browser.sqlite')
 writeFileSync(database, '')
 const portProbe = createServer()
@@ -37,11 +38,17 @@ if (isolatedStorage) options.push('-d', 'variables_order=EGPCS')
 const run = args => execFileSync(php, [...options, ...args], { cwd: backend, env, stdio: ['ignore','pipe','pipe'] })
 run(['-r', String.raw`require 'vendor/autoload.php'; $app = require 'bootstrap/app.php'; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if (!app()->environment('testing') || config('database.default') !== 'sqlite' || realpath(DB::connection()->getDatabaseName()) !== realpath(getenv('DB_DATABASE'))) exit(3);
-if ((getenv('BLADE_TEST_M061') || getenv('BLADE_TEST_M062')) && realpath(storage_path()) !== realpath(getenv('LARAVEL_STORAGE_PATH'))) exit(4);`])
+if ((getenv('BLADE_TEST_M061') || getenv('BLADE_TEST_M062') || getenv('BLADE_TEST_TRACKER_DIALOG')) && realpath(storage_path()) !== realpath(getenv('LARAVEL_STORAGE_PATH'))) exit(4);`])
 run(['artisan', 'migrate', '--force'])
 const publicTracker = run(['-r', String.raw`require 'vendor/autoload.php'; $app = require 'bootstrap/app.php'; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if (!app()->environment('testing') || realpath(DB::connection()->getDatabaseName()) !== realpath(getenv('DB_DATABASE'))) exit(3);
 $owner = App\Models\Account\User::factory()->create(['username'=>'blade.browser','email'=>'blade-browser@example.test','password'=>getenv('BLADE_FIXTURE_PASSWORD'),'date_of_birth'=>'1990-01-01']);
+if (getenv('BLADE_TEST_TRACKER_DIALOG')) {
+    App\Models\Tracking\Category::factory()->create(['name_en'=>'Fitness','slug'=>'fitness']);
+    App\Models\Tracking\Category::factory()->create(['name_en'=>'Reading','slug'=>'reading']);
+    App\Models\Tracking\Tag::factory()->create(['name'=>'Artificial Intelligence','slug'=>'artificial-intelligence']);
+    App\Models\Tracking\Tag::factory()->count(12)->create();
+}
 if (getenv('BLADE_TEST_M061')) {
     App\Models\Tracking\Tracker::factory()->completed()->create(['user_id'=>$owner->id,'title'=>'Completed fixture']);
     App\Models\Tracking\Tracker::factory()->archived()->create(['user_id'=>$owner->id,'title'=>'Archived fixture']);
@@ -114,7 +121,7 @@ try {
     for (const path of ['/login','/register','/forgot-password','/reset-password','/verify-email','/account/recover','/google/error','/users/visual.public','/trackers/'+publicTracker]) await go(path)
     const pending = await page.goto(origin + '/google/complete')
     assert.equal(pending.status(),410,'Google completion must require pending identity proof')
-  } else if (!m061) for (const path of ['/login','/register','/forgot-password','/reset-password','/verify-email','/account/recover','/google/error']) {
+  } else if (!m061 && !trackerDialog) for (const path of ['/login','/register','/forgot-password','/reset-password','/verify-email','/account/recover','/google/error']) {
     await go(path)
     for (const width of [390,768,1440]) {
       await page.setViewportSize({width,height:900})
@@ -126,7 +133,63 @@ try {
   await page.locator('[name=password]').fill(password)
   await page.locator('form[action$="/login"] button[type=submit]').click()
   await page.waitForURL('**/app')
-  if (m062) {
+  if (trackerDialog) {
+    await go('/app/my-trackers')
+    if (await page.locator('html').getAttribute('lang') !== 'en') {
+      await page.locator('.topbar .language').click()
+      await page.waitForFunction(() => document.documentElement.lang === 'en')
+    }
+    assert.equal(await page.locator('html').getAttribute('lang'),'en')
+    await page.locator('button[onclick*="create-tracker"]').click()
+    const dialog = page.locator('#create-tracker')
+    await dialog.waitFor({state:'visible'})
+    assert.ok(await dialog.locator('.tag-options').last().isHidden())
+    for (const width of [1440,768,390]) {
+      await page.setViewportSize({width,height:900})
+      await capture('/app/my-trackers','tracker-create-en-light-'+width,false)
+      assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+    }
+    await page.setViewportSize({width:1440,height:900})
+    await dialog.locator('[name=title]').fill('Tracker dialog smoke')
+    await dialog.locator('.category-options label').filter({hasText:'Reading'}).click()
+    await dialog.locator('label:has(input[name=type][value=habit])').click()
+    await dialog.locator('[name="schedule[rule_type]"]').selectOption('daily')
+    await dialog.locator('summary').click()
+    await dialog.locator('.tracker-tag-options label').filter({hasText:'Artificial Intelligence'}).click()
+    assert.equal(await dialog.locator('[name="tag_ids[]"]:checked').count(),1)
+    assert.ok(await dialog.locator('[name=target_date]').isDisabled())
+    await capture('/app/my-trackers','tracker-tags-and-schedule',false)
+    await dialog.locator('button[type=submit]').click()
+    await page.waitForURL(/\/app\/my-trackers\/\d+$/)
+    const detail = new URL(page.url()).pathname
+    await page.locator('button[onclick*="edit-tracker"]').click()
+    const edit = page.locator('#edit-tracker')
+    assert.equal(await edit.locator('[name=title]').inputValue(),'Tracker dialog smoke')
+    assert.equal(await edit.locator('[name="tag_ids[]"]:checked').count(),1)
+    assert.equal(await edit.locator('[name="schedule[rule_type]"]').inputValue(),'daily')
+    assert.match(await edit.locator('.category-options label:has(input:checked)').textContent(),/Reading/)
+    await edit.locator('[name=title]').fill('Updated tracker dialog')
+    await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),edit.locator('button[type=submit]').click()])
+    assert.equal(new URL(page.url()).pathname,detail)
+    await page.getByText('Updated tracker dialog',{exact:true}).first().waitFor()
+    await go('/app/my-trackers')
+    if (await page.locator('html').getAttribute('lang') !== 'ar') {
+      await page.locator('.topbar .language').click()
+      await page.waitForFunction(() => document.documentElement.lang === 'ar')
+    }
+    for (let i=0; i<3 && await page.locator('html').getAttribute('data-theme') !== 'dark'; i++) {
+      const previous = await page.locator('html').getAttribute('data-theme')
+      await page.locator('.topbar button[title]').first().click()
+      await page.waitForFunction(value => document.documentElement.dataset.theme !== value, previous)
+    }
+    assert.equal(await page.locator('html').getAttribute('dir'),'rtl')
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
+    await page.setViewportSize({width:390,height:900})
+    await page.locator('button[onclick*="create-tracker"]').click()
+    await capture('/app/my-trackers','tracker-create-ar-dark-390',false)
+    assert.deepEqual(failures,[])
+    console.log('Tracker dialog create/edit and responsive theme checks passed.')
+  } else if (m062) {
     const rootResponse = await page.goto(origin + '/')
     assert.ok(rootResponse.ok())
     assert.equal(new URL(page.url()).pathname,'/app')
@@ -230,7 +293,7 @@ try {
     await go('/app/my-trackers')
     await page.locator('button[onclick*="create-tracker"]').click()
     await page.locator('#create-tracker [name=title]').fill('M061 browser habit')
-    await page.locator('#create-tracker [name=type]').selectOption('habit')
+    await page.locator('#create-tracker label:has(input[name=type][value=habit])').click()
     await page.locator('#create-tracker [name="schedule[rule_type]"]').selectOption('daily')
     await submit(page.locator('#create-tracker button[type=submit]'))
     assert.match(new URL(page.url()).pathname,/\/app\/my-trackers\/\d+$/,

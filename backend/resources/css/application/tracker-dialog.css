@@ -1,0 +1,100 @@
+/* Tracker dialog geometry and tactile choices from the approved My Trackers reference.
+   Native radio/checkbox inputs remain keyboard accessible and submit server IDs. */
+.user-app-root .tracker-dialog {
+  box-sizing: border-box; width: min(calc(100% - 32px), 820px); max-width: none;
+  max-height: min(90dvh, 900px); margin: auto; padding: 0; overflow: auto;
+  border: 0; border-radius: 30px; background: transparent; color: var(--user-text);
+  box-shadow: 0 18px 60px #1b1c1726; scrollbar-width: thin;
+  scrollbar-color: var(--user-muted) var(--user-surface);
+}
+.user-app-root .tracker-dialog::backdrop { background: #1b1c1766; backdrop-filter: blur(3px); }
+.dark .user-app-root .tracker-dialog { background: transparent; }
+.user-app-root .tracker-form, .user-app-root .tracker-form-card, .user-app-root .tracker-form-fields { display: flex; flex-direction: column; min-width: 0; }
+.user-app-root .tracker-form-card {
+  padding: 22px; gap: 18px; border: 2px solid var(--user-border); border-bottom-width: 4px;
+  border-radius: 28px; background: var(--user-surface);
+}
+.user-app-root .tracker-form-fields { gap: 18px; }
+.user-app-root .tracker-form :is(.tracker-form-heading, .tracker-form-title-row, .field-label-row, .format-card-top, .tracker-form-actions) { display: flex; align-items: center; }
+.user-app-root .tracker-form-heading { justify-content: space-between; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid var(--user-border); }
+.user-app-root .tracker-form-title-row { gap: 13px; min-width: 0; }
+.user-app-root .tracker-form-rocket {
+  width: 46px; height: 46px; display: grid; place-items: center; flex: 0 0 auto;
+  border-radius: 16px; border-bottom: 4px solid #3d8f01; background: var(--user-primary); color: var(--user-on-primary); font-size: 25px;
+}
+.user-app-root .tracker-form-heading h2 { margin: 0; font-size: 23px; line-height: 1.25; font-weight: 800; }
+.user-app-root .tracker-form-heading p { margin: 5px 0 0; color: var(--user-muted); font-size: 12px; font-weight: 600; line-height: 1.5; }
+.user-app-root .tracker-dialog .dialog-close {
+  width: 38px; height: 38px; display: grid; place-items: center; flex: 0 0 auto; padding: 0;
+  border: 2px solid var(--user-border); border-radius: 14px; background: var(--user-page); color: var(--user-text); font-size: 23px; cursor: pointer;
+}
+.user-app-root .tracker-form .tracker-field { min-width: 0; margin: 0; padding: 0; border: 0; }
+.user-app-root .tracker-form :is(.tracker-field > legend, .tracker-field > label, .field-label-row label, .field > label) { display: block; margin: 0 0 9px; color: var(--user-text); font-size: 13px; font-weight: 800; }
+.user-app-root .tracker-form :is(.tracker-field legend, .field-label-row label) > span { color: var(--user-error); }
+.user-app-root .tracker-form .field-label-row { justify-content: space-between; margin-bottom: 9px; }
+.user-app-root .tracker-form .field-label-row label { margin: 0; }
+.user-app-root .tracker-form .field-label-row small { padding: 3px 8px; border: 1px solid var(--user-border); border-radius: 8px; background: var(--user-page); color: var(--user-muted); font-size: 10px; font-weight: 800; }
+.user-app-root .tracker-form :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea, select) {
+  box-sizing: border-box; width: 100%; min-height: 42px; padding: 9px 12px;
+  border: 2px solid var(--user-control-border); border-radius: 14px; background: var(--user-page); color: var(--user-text); font: inherit; font-size: 12px;
+}
+.user-app-root .tracker-form textarea { min-height: 66px; resize: vertical; }
+.user-app-root .tracker-form .field { margin: 0; }
+.user-app-root .tracker-form .tracker-choice { position: relative; display: block; min-width: 0; margin: 0; cursor: pointer; }
+.user-app-root .tracker-form .tracker-choice-input {
+  position: absolute; inline-size: 1px !important; block-size: 1px !important;
+  min-inline-size: 0 !important; min-block-size: 0 !important; padding: 0 !important;
+  margin: 0; border: 0 !important; opacity: 0; clip-path: inset(50%);
+}
+.user-app-root .tracker-form .tracker-choice-input:focus-visible + span { outline: 3px solid var(--user-primary); outline-offset: -2px; }
+.user-app-root .tracker-form .category-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; max-height: 190px; overflow: auto; scrollbar-width: thin; }
+.user-app-root .tracker-form .tag-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.user-app-root .tracker-form .tracker-tag-options { max-height: 150px; overflow: auto; scrollbar-width: thin; padding: 2px; }
+.user-app-root .tracker-form .choice-chip {
+  box-sizing: border-box; min-height: 42px; padding: 7px 9px; display: flex; align-items: center; gap: 8px;
+  border: 2px solid var(--user-border); border-bottom-width: 4px; border-radius: 14px;
+  background: var(--user-page); color: var(--user-text); font-size: 12px; font-weight: 800; text-align: start; overflow-wrap: anywhere;
+}
+.user-app-root .tracker-form .choice-marker { font-size: 17px; opacity: 0; flex: 0 0 auto; }
+.user-app-root .tracker-form .tracker-choice-input:checked + .choice-chip { background: var(--user-primary); color: var(--user-on-primary); border-color: #46a302; }
+.user-app-root .tracker-form .tracker-choice-input:checked + .choice-chip .choice-marker { opacity: 1; }
+.user-app-root .tracker-form .format-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.user-app-root .tracker-form .format-card {
+  box-sizing: border-box; height: 100%; min-height: 98px; padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 9px;
+  border: 2px solid var(--user-border); border-bottom-width: 4px; border-radius: 16px;
+  background: var(--user-page); color: var(--user-text); text-align: start;
+}
+.user-app-root .tracker-form .privacy-options .format-card { min-height: 66px; }
+.user-app-root .tracker-form .privacy-options > :only-child { grid-column: 1 / -1; }
+.user-app-root .tracker-form .tracker-choice-input:checked + .format-card { border-color: var(--user-primary); background: var(--user-accent-surface); }
+.user-app-root .tracker-form .format-card-top { gap: 9px; }
+.user-app-root .tracker-form .format-emoji { width: 36px; height: 36px; display: grid; flex: 0 0 auto; place-items: center; border-radius: 12px; background: var(--user-hover); font-size: 18px; }
+.user-app-root .tracker-form .tracker-choice-input:checked + .format-card .format-emoji { background: var(--user-primary); color: var(--user-on-primary); }
+.user-app-root .tracker-form .format-title { flex: 1; min-width: 0; font-size: 12px; font-weight: 800; overflow-wrap: anywhere; }
+.user-app-root .tracker-form .format-title small { display: block; margin-top: 3px; color: var(--user-muted); font-size: 10px; font-weight: 700; }
+.user-app-root .tracker-form .tracker-choice-input:checked + .format-card .format-title small { color: var(--user-accent-text); }
+.user-app-root .tracker-form .format-check { width: 21px; height: 21px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--user-border); color: transparent; font-size: 15px; }
+.user-app-root .tracker-form .tracker-choice-input:checked + .format-card .format-check { background: var(--user-primary); color: var(--user-on-primary); }
+.user-app-root .tracker-form .format-description { color: var(--user-muted); font-size: 11px; font-weight: 600; line-height: 1.5; }
+.user-app-root .tracker-form .weekday-options, .user-app-root .tracker-form .frequency-options { margin-top: 12px; }
+.user-app-root .tracker-form .frequency-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.user-app-root .tracker-form .frequency-options label { display: block; margin-bottom: 9px; font-size: 13px; font-weight: 800; }
+.user-app-root .tracker-form .additional-options { padding-top: 15px; border-top: 2px solid var(--user-border); }
+.user-app-root .tracker-form .additional-options summary { color: var(--user-text); font-size: 13px; font-weight: 800; cursor: pointer; }
+.user-app-root .tracker-form .additional-options summary::marker { color: var(--user-accent-text); }
+.user-app-root .tracker-form .additional-fields { display: grid; gap: 14px; margin-top: 14px; }
+.user-app-root .tracker-form .tracker-form-actions { justify-content: flex-end; gap: 10px; }
+.user-app-root .tracker-form .tracker-form-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; font-size: 12px; font-weight: 800; }
+.user-app-root .tracker-form .tracker-form-actions .icon { font-size: 19px; }
+@media (max-width: 560px) {
+  .user-app-root .tracker-dialog { width: min(calc(100% - 24px), 820px); border-radius: 26px; }
+  .user-app-root .tracker-form-card { padding: 16px; gap: 15px; }
+  .user-app-root .tracker-form-fields { gap: 15px; }
+  .user-app-root .tracker-form-heading { gap: 8px; padding-bottom: 14px; }
+  .user-app-root .tracker-form-title-row { gap: 9px; }
+  .user-app-root .tracker-form-heading h2 { font-size: 19px; }
+  .user-app-root .tracker-form .category-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .user-app-root .tracker-form .format-options { grid-template-columns: minmax(0, 1fr); }
+  .user-app-root .tracker-form .tracker-form-actions { justify-content: stretch; }
+  .user-app-root .tracker-form .tracker-form-actions button { flex: 1; padding-inline: 10px; }
+}

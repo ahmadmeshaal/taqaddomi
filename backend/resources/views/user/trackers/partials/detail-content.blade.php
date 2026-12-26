@@ -215,16 +215,10 @@
     @endif
 
     @if($owner)
-        <dialog id="edit-tracker" class="profile-editor-dialog" aria-labelledby="edit-tracker-title">
-            <div class="editor-heading">
-                <h2 id="edit-tracker-title">{{ $t('Edit Tracker', 'تعديل المتتبع') }}</h2>
-                <button type="button" class="editor-close" aria-label="{{ $t('Close', 'إغلاق') }}" onclick="this.closest('dialog').close()">×</button>
-            </div>
-            <form method="post" action="{{ route('pages.trackers.update', $tracker['id']) }}" class="settings-stack">
-                @csrf @method('PATCH')
-                @include('user.trackers.fields', ['tracker' => $tracker])
-                <button class="btn-tactile-green" type="submit">{{ $t('Save changes', 'حفظ التغييرات') }}</button>
-            </form>
-        </dialog>
+        <x-user.tracker-dialog id="edit-tracker" :title="$t('Edit Tracker', 'تعديل المتتبع')"
+            :description="$t('Update your tracker details and keep moving forward.', 'حدّث تفاصيل متتبعك وواصل تقدمك.')"
+            :action="route('pages.trackers.update', $tracker['id'])" method="PATCH" :submit="$t('Save changes', 'حفظ التغييرات')">
+            @include('user.trackers.fields', ['tracker' => $tracker])
+        </x-user.tracker-dialog>
     @endif
 </div>

@@ -71,7 +71,7 @@
       @else
         <div class="flex items-center gap-2.5 pt-1">
           <label class="relative flex items-center cursor-pointer shrink-0"><input class="sr-only peer" id="remember" type="checkbox" name="remember" value="1"><span class="w-5 h-5 rounded-lg bg-[#FCF9F2] border border-[#ECE6D9] peer-checked:bg-[#58cc02] peer-checked:border-[#46a302] flex items-center justify-center text-transparent peer-checked:text-white transition-all shadow-xs"><span aria-hidden="true" class="material-symbols-outlined text-[16px] font-bold">check</span></span></label>
-          <label class="text-xs text-stone-600 cursor-pointer select-none" for="remember">{{ $t('Remember me', 'تذكرني') }}</label>
+          <label class="text-xs text-stone-600 cursor-pointer select-none" for="remember">{{ $t('Remember me for 30 days', 'تذكرني لمدة 30 يومًا') }}</label>
         </div>
       @endif
 
