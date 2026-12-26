@@ -42,6 +42,7 @@
     @endif
 
     <header class="profile-panel tracker-header">
+        <div class="tracker-detail-cover" aria-hidden="true"><span class="icon">{{ $isHabit ? 'spa' : 'track_changes' }}</span></div>
         <div>
             <span class="profile-eyebrow">{{ $isHabit ? $t('HABIT', 'عادة') : $t('JOURNEY', 'رحلة') }}@if($category) · {{ $category }}@endif</span>
             <h1>{{ $tracker['title'] }}</h1>

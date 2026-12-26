@@ -16,11 +16,11 @@
     };
 @endphp
 <article class="tracker-card">
-    <span class="today-tracker-icon"><span class="icon" aria-hidden="true">{{ $tracker['type'] === 'habit' ? 'spa' : 'track_changes' }}</span></span>
-    <div class="tracker-card-copy">
+    <div class="tracker-card-cover"><span class="icon" aria-hidden="true">{{ $tracker['type'] === 'habit' ? 'spa' : (($tracker['category']['name_en'] ?? null) === 'Reading' ? 'menu_book' : 'track_changes') }}</span></div>
+    <div class="tracker-card-content">
+        @if($category)<span class="tracker-card-category">{{ $category }}</span>@endif
         <h2><a href="{{ $href }}">{{ $tracker['title'] }}</a></h2>
-        <small>{{ $typeLabel }} · {{ $statusLabel }}@if($category) · {{ $category }}@endif</small>
-        @if($tracker['entry_count'] !== null)<small>{{ $tracker['entry_count'] }} {{ $t($tracker['entry_count'] === 1 ? 'entry' : 'entries', 'إدخال') }}</small>@endif
+        @if(!empty($tracker['description']))<p>{{ $tracker['description'] }}</p>@endif
         @if($hp)
             <small class="habit-card-progress">
                 @if(($hp['state'] ?? null) === 'paused')
@@ -34,8 +34,15 @@
                 @if(!empty($hp['streak'])) · {{ $t('Current streak', 'السلسلة الحالية') }} <bdi>{{ $hp['streak']['current'] }}</bdi>@endif
             </small>
         @endif
-    </div>
-    @if($addEntry)
+        @if($addEntry)
         <a class="today-tracker-action" href="{{ $href }}"><span class="icon" aria-hidden="true">add</span>{{ $t('Add entry', 'إضافة تقدم') }}</a>
-    @endif
+        @endif
+    </div>
+    <div class="tracker-card-footer">
+        <span>{{ $statusLabel }}</span>
+        <span>{{ match ($tracker['visibility'] ?? 'private') { 'public' => $t('Public', 'عام'), 'members_only' => $t('Members only', 'للأعضاء فقط'), default => $t('Private', 'خاص') } }}</span>
+        <span>{{ $typeLabel }}</span>
+        @if(isset($tracker['day']))<span>{{ $t('Day', 'اليوم') }} <bdi>{{ $tracker['day'] }}</bdi></span>@endif
+        @if($tracker['entry_count'] !== null)<span>{{ $tracker['entry_count'] }} {{ $t($tracker['entry_count'] === 1 ? 'entry' : 'entries', 'إدخال') }}</span>@endif
+    </div>
 </article>

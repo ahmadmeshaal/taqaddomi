@@ -1,0 +1,143 @@
+/* Shared Blade adjustments to the approved User theme and reference chrome. */
+:is(.user-app-root, .user-auth-root) [x-cloak] { display: none !important; }
+:is(.user-app-root, .user-auth-root) :is(.primary, .btn-tactile-green, .tactile-button-green, .user-tactile-primary) {
+  color: var(--user-on-primary) !important;
+}
+:is(.user-app-root, .user-auth-root) :is(.primary, .btn-tactile-green, .tactile-button-green, .user-tactile-primary):active:not(:disabled) {
+  transform: translateY(3px);
+}
+:is(.user-app-root, .user-auth-root) :is(button:disabled, [aria-busy="true"] button[type="submit"]) {
+  cursor: not-allowed;
+  opacity: .65;
+}
+:is(.user-app-root, .user-auth-root) :is([role="alert"], [data-feedback="error"], .user-form-error) {
+  color: var(--user-error) !important;
+  overflow-wrap: anywhere;
+}
+:is(.user-app-root, .user-auth-root) [data-feedback="success"] { color: var(--user-accent-text) !important; }
+:is(.user-app-root, .user-auth-root) [data-feedback="pending"] { color: var(--user-muted) !important; }
+:is(.user-app-root, .user-auth-root) [aria-invalid="true"] {
+  border-color: var(--user-error) !important;
+  box-shadow: inset 0 0 0 1px var(--user-error);
+}
+:is(.user-app-root, .user-auth-root) :focus-visible { outline: 2px solid var(--user-accent-text) !important; outline-offset: 3px; }
+:is(.user-app-root, .user-auth-root) input[type="checkbox"] { accent-color: var(--user-primary); }
+[lang="ar"] :is(.user-app-root, .user-auth-root) :is(h1, h2, h3, .profile-eyebrow, .dashboard-eyebrow) { letter-spacing: normal; }
+.user-app-root .account-menu { z-index: 45; min-width: 190px; }
+.user-app-root .account-menu form button { width: 100%; }
+.user-app-root .main-area, .user-app-root .dashboard-content { min-inline-size: 0; }
+.user-app-root.public-profile-root { width: 100%; background: var(--user-page); }
+.user-app-root.public-profile-root .main-area { margin-inline-start: 0; }
+.user-app-root.public-profile-root .topbar .btn-tactile-green { display: inline-flex; align-items: center; min-height: 36px; padding-inline: 12px; font-size: 12px; font-weight: 800; }
+.user-app-root .profile-page-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.user-app-root .profile-editor-dialog {
+  max-inline-size: calc(100vw - 24px);
+  max-block-size: 88dvh;
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.user-app-root .editor-close { flex-shrink: 0; }
+.user-app-root .field-control input { min-inline-size: 0; }
+.user-app-root :is(.field, .entry-card, .tracker-card, .profile-panel) { min-inline-size: 0; overflow-wrap: anywhere; }
+.user-app-root :is(.field label, .entry-card label) { display: block; font-size: 13px; font-weight: 700; margin-block-end: 4px; }
+.user-app-root :is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea):not(.search input) { border-color: var(--user-control-border); }
+.user-app-root input[type="file"] { max-inline-size: 100%; }
+.user-app-root .tracker-filter-options summary { color: var(--user-accent-text); font-weight: 700; cursor: pointer; padding-block: 8px; }
+.user-app-root .tracker-filter-options form { margin-block-start: 8px; }
+.user-app-root .tracker-status-tabs { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; gap: 4px; padding: 5px; border: 2px solid var(--user-border); border-radius: 16px; background: var(--user-elevated); }
+.user-app-root .tracker-status-tabs a { color: var(--user-text); font-size: 12px; font-weight: 700; padding: 8px 12px; border: 1px solid transparent; border-radius: 12px; }
+.user-app-root .tracker-status-tabs a[aria-current="page"] { color: var(--user-accent-text); background: var(--user-accent-surface); border-color: var(--user-control-border); }
+.user-app-root .trackers-page { width: min(100%, 1040px); margin-inline: auto; }
+.user-app-root .trackers-page .profile-page-heading h1 { font-size: 28px; }
+.user-app-root .trackers-page .profile-page-heading p { font-size: 13px; }
+.user-app-root .trackers-page .profile-page-heading .btn-tactile-green {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding-inline: 22px; font-size: 13px; font-weight: 800;
+}
+.user-app-root .tracker-header { overflow: hidden; padding: 0; gap: 0; }
+.user-app-root .tracker-detail-cover {
+  flex: 0 0 100%; min-height: 134px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--user-accent-surface), var(--user-elevated));
+  border-block-end: 2px solid var(--user-border);
+}
+.user-app-root .tracker-detail-cover .icon {
+  display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%;
+  border: 2px solid var(--user-border); color: var(--user-accent-text); background: var(--user-elevated); font-size: 36px;
+}
+.user-app-root .tracker-header > :not(.tracker-detail-cover) { padding: 16px; }
+.user-app-root .tracker-header > div:not(.tracker-detail-cover) { min-inline-size: 0; overflow-wrap: anywhere; }
+.user-app-root .tracker-header .text-stone-600 { color: var(--user-muted); }
+.user-app-root .tracker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.user-app-root .tracker-card {
+  display: flex; flex-direction: column; padding: 0; gap: 0; overflow: hidden; justify-content: space-between;
+  border: 2px solid var(--user-border); border-bottom-width: 4px; border-radius: 21px;
+  background: var(--user-surface); box-shadow: 0 2px 4px #00000008;
+}
+.user-app-root .tracker-card-cover {
+  height: 112px; display: grid; place-items: center;
+  background: var(--user-accent-surface); color: var(--user-accent-text); border-block-end: 2px solid var(--user-border);
+}
+.user-app-root .tracker-card-cover .icon {
+  width: 64px; height: 64px; display: grid; place-items: center; font-size: 32px;
+  border: 2px solid var(--user-border); border-radius: 50%; background: var(--user-elevated);
+}
+.user-app-root .tracker-card-content { padding: 16px; flex: 1; }
+.user-app-root .tracker-card h2 { margin: 0; font-size: 19px; font-weight: 800; }
+.user-app-root .tracker-card-content p { margin: 8px 0 0; font-size: 12px; color: var(--user-muted); white-space: pre-wrap; }
+.user-app-root .tracker-card-category {
+  display: inline-block; margin-block-end: 10px; padding: 5px 10px;
+  border: 1px solid var(--user-control-border); border-radius: 999px;
+  background: var(--user-accent-surface); color: var(--user-accent-text); font-size: 10px; font-weight: 800;
+}
+.user-app-root .tracker-card-footer {
+  display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: space-between; padding: 12px 16px;
+  border-block-start: 2px solid var(--user-border); background: var(--user-elevated);
+  color: var(--user-muted); font-size: 12px; font-weight: 800;
+}
+.user-app-root .tracker-summary-card {
+  display: grid; gap: 8px; padding: 16px; border: 2px solid var(--user-border);
+  border-bottom-width: 4px; border-radius: 20px; background: var(--user-surface);
+}
+.user-app-root .tracker-summary-card > span { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--user-muted); font-weight: 700; }
+.user-app-root .tracker-summary-card .icon { background: var(--user-accent-surface); color: var(--user-accent-text); padding: 5px; border-radius: 12px; }
+.user-app-root .tracker-summary-card strong { font-size: 24px; }
+.user-app-root .tracker-calendar-cell.has-activity { background: var(--user-accent-surface); border-color: var(--user-accent-border); }
+.user-app-root .tracker-calendar-cell.is-done { background: var(--user-primary); color: var(--user-on-primary); }
+.user-app-root .tracker-calendar-cell.is-done small { color: var(--user-on-primary); }
+.user-app-root .tracker-calendar-cell.is-missed { background: var(--user-elevated); color: var(--user-error); border-color: var(--user-error); }
+.user-app-root .tracker-calendar-cell.is-paused { background: var(--user-note-surface); color: var(--user-note-text); }
+.user-app-root .settings-stack :is(.text-stone-500, .text-stone-600) { color: var(--user-muted); }
+.user-app-root .profile-identity { min-width: 0; }
+[dir="rtl"] .user-app-root .profile-handle { text-align: right; }
+[dir="rtl"] .user-app-root .edit-profile-button { margin-inline-start: auto; margin-inline-end: 0; }
+.user-app-root .profile-page .tracker-card { max-inline-size: 100%; }
+.user-app-root .auth-card-wrap { max-width: 480px; margin-inline: auto; }
+.user-app-root .auth-card { padding: 24px; border: 2px solid var(--user-border); border-bottom-width: 4px; border-radius: 24px; background: var(--user-surface); }
+.user-app-root .auth-card h1 { font-size: 24px; margin-block: 0 8px; }
+.user-app-root .auth-card :is(p,a) { font-size: 13px; line-height: 1.6; }
+.user-app-root .auth-card a { color: var(--user-accent-text); text-decoration: underline; }
+.user-app-root .auth-card .user-password-policy { color: var(--user-muted); }
+.user-app-root fieldset { min-inline-size: 0; border: 1px solid var(--user-border); border-radius: 12px; padding: 12px; }
+.user-app-root fieldset legend { color: var(--user-muted); font-weight: 700; font-size: 13px; padding-inline: 5px; }
+.user-auth-root .field-control input:not([type="password"]) { padding-inline-end: .9rem; }
+.user-auth-root .field-toggle { color: var(--user-muted) !important; }
+.user-auth-root .checkbox-row { color: var(--user-text); }
+.user-auth-root .public-navbar form { min-inline-size: 0; }
+.user-auth-root .auth-card :is(a, .user-auth-switch a) { color: var(--user-accent-text); }
+@media (max-width: 680px) {
+  .user-app-root .bottom-nav { background: var(--user-surface); }
+  .user-app-root .bottom-nav a { flex: 1 1 0; min-width: 0; min-height: 46px; padding-inline: 2px; text-align: center; }
+  .user-app-root .bottom-nav a.selected { background: var(--user-accent-surface); color: var(--user-accent-text); }
+  .user-app-root.public-profile-root .topbar { height: auto; min-height: 62px; flex-wrap: wrap; padding-block: 8px; }
+  .user-app-root.public-profile-root .top-actions { flex-wrap: wrap; }
+  .user-app-root.public-profile-root .main-area { padding-bottom: 0; }
+  .user-auth-root .public-navbar > div { flex-wrap: wrap; padding-inline: 12px; gap: 8px; }
+  .user-auth-root .public-navbar form { gap: 6px; }
+}
+@media (max-width: 560px) {
+  .user-app-root .tracker-grid { grid-template-columns: minmax(0, 1fr); }
+  .user-app-root .tracker-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .user-app-root .tracker-calendar-cell { min-height: 42px; }
+  .user-app-root .tracker-calendar-cell small { max-inline-size: 100%; overflow-wrap: anywhere; }
+}

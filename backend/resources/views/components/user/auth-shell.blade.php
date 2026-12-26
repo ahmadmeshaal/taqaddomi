@@ -36,8 +36,9 @@
             <button type="submit" @click="$refs.locale.value = '{{ $value }}'" aria-pressed="{{ app()->isLocale($value) ? 'true' : 'false' }}" class="{{ app()->isLocale($value) ? 'px-3 py-1 rounded-full text-xs font-black bg-white text-[#2b2b24] shadow-sm border border-[#ded5c2]' : 'px-3 py-1 rounded-full text-xs font-black text-[#757264] hover:text-[#2b2b24] transition-colors' }}">{{ $label }}</button>
           @endforeach
         </div>
+        <button type="submit" class="theme-toggle-public mobile-language" @click="$refs.locale.value = '{{ $ar ? 'en' : 'ar' }}'" aria-label="{{ $ar ? 'تغيير اللغة' : 'Switch language' }}"><span class="material-symbols-outlined" aria-hidden="true">translate</span></button>
         <a class="hidden sm:inline-block text-xs font-bold text-[#525046] hover:text-[#22221b] px-3 py-2 transition-colors" href="{{ route('pages.login') }}">{{ $ar ? 'دخول' : 'Sign In' }}</a>
-        <a class="btn-tactile-green font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer shadow-sm" href="{{ route('pages.register') }}"><span>{{ $ar ? 'ابدأ مجانًا' : 'Start Free' }}</span><span class="material-symbols-outlined text-base font-black">arrow_forward</span></a>
+        <a class="btn-tactile-green font-black px-5 py-2.5 rounded-xl text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer shadow-sm" href="{{ route('pages.register') }}"><span>{{ $ar ? 'ابدأ مجانًا' : 'Start Free' }}</span><span class="material-symbols-outlined text-base font-black" aria-hidden="true">{{ $ar ? 'arrow_back' : 'arrow_forward' }}</span></a>
       </form>
     </div>
   </header>

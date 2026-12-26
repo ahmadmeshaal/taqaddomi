@@ -2,6 +2,8 @@
 
 Baseline reflects the Laravel Blade MVC implementation adopted on `taqaddomi-blade-primary`. API paths below are relative to `/api/v1/user`. Target URLs preserve existing paths. There is no dedicated Creator page in this router. Unknown URLs fall back via Laravel routing and are excluded from the count.
 
+M05 applies shared visual parity corrections across the implemented pages below without changing their migration or access status. See [M05 visual verification](m05-visual-parity.md) for the actual browser coverage, screenshots, and limitations.
+
 | URL and target URL | Blade view / controller | Access | Page or workflow | Primary API | Migration | Verification |
 |---|---|---|---|---|---|---|
 | / | `routes/web.php` | Guest/user | session redirect | `auth/me` | Implemented | Verified (M01) |

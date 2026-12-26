@@ -63,7 +63,7 @@
   </aside>
 
   <div class="main-area">
-    <header class="topbar">
+    <header class="topbar" x-data="{ accountOpen: false }" @keydown.escape="if (accountOpen) { accountOpen = false; $refs.accountTrigger.focus() }">
       <label class="search">
         <span class="icon" aria-hidden="true">search</span>
         <input type="search" disabled placeholder="{{ $ar ? 'البحث غير متاح بعد' : 'Search trackers, habits, streaks...' }}" aria-label="{{ $ar ? 'البحث غير متاح بعد' : 'Search is not available yet' }}">
@@ -82,11 +82,17 @@
           <button class="top-button icon-button" type="submit" title="{{ $theme }}" aria-label="{{ $ar ? 'تبديل المظهر' : 'Switch theme' }}"><span class="icon" aria-hidden="true">{{ $theme === 'dark' ? 'dark_mode' : ($theme === 'system' ? 'brightness_auto' : 'wb_sunny') }}</span></button>
         </form>
         <a class="top-button icon-button" href="{{ route('pages.notifications') }}" aria-label="{{ $ar ? 'الإشعارات' : 'View notifications' }}"><span class="icon" aria-hidden="true">notifications</span></a>
-        <form method="post" action="{{ route('pages.logout') }}" style="display:contents">
+        <button class="small-avatar" type="button" x-ref="accountTrigger" @click="accountOpen = !accountOpen" :aria-expanded="accountOpen.toString()" aria-controls="user-account-menu" aria-label="{{ $ar ? 'قائمة الحساب' : 'Account menu' }}">{{ $initial }}</button>
+      </div>
+      <div id="user-account-menu" class="account-menu" x-show="accountOpen" x-cloak @click.outside="accountOpen = false">
+        <a href="{{ route('pages.profile') }}">{{ $ar ? 'الملف الشخصي' : 'Profile' }}</a>
+        <a href="{{ route('pages.settings') }}">{{ $ar ? 'الإعدادات' : 'Settings' }}</a>
+        <a href="{{ route('pages.security') }}">{{ $ar ? 'أمان الحساب والجلسات' : 'Account security and sessions' }}</a>
+        <a href="{{ route('pages.change') }}">{{ $ar ? 'تغيير كلمة المرور' : 'Change password' }}</a>
+        <form method="post" action="{{ route('pages.logout') }}">
           @csrf
-          <button class="top-button icon-button" type="submit" aria-label="{{ $ar ? 'تسجيل الخروج' : 'Log out' }}"><span class="icon" aria-hidden="true">logout</span></button>
+          <button type="submit">{{ $ar ? 'تسجيل الخروج' : 'Log out' }}</button>
         </form>
-        <a class="small-avatar" href="{{ route('pages.profile') }}" aria-label="{{ $ar ? 'الملف الشخصي' : 'Profile' }}">{{ $initial }}</a>
       </div>
     </header>
 

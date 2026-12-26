@@ -16,16 +16,14 @@ Preserve the existing local RTK requirement: prefix shell commands with `rtk`; u
 ## 2. Context efficiency
 
 - Read `implementation-progress.md` before starting a task.
-- Inspect only files relevant to the current feature.
-- Read relevant documentation sections instead of repeatedly reading every project document.
+- Read only files and documentation sections directly relevant to the current task.
+- Use targeted searches instead of repeatedly scanning the repository.
 - Reuse existing services, models, policies, middleware, validators, and test helpers.
 - Do not scan `vendor`, `node_modules`, generated files, or unrelated modules.
 - Do not rebuild completed functionality.
 - Avoid unnecessary agents and duplicated research.
 - Keep reasoning summaries and implementation explanations concise.
 - Do not repeatedly print unchanged code or complete file contents.
-- Use targeted searches for the current task instead of repeatedly scanning the repository.
-- Read only the files and documentation directly relevant to the current task.
 
 ## 3. Implementation rules
 
@@ -206,10 +204,10 @@ Avoid long file-by-file explanations unless necessary.
 - Use conventional Laravel MVC for user-facing pages. Reuse existing business logic, services, models, validation, middleware, and authorization. Preserve existing API contracts.
 - Build Guest, User, and Creator pages with Laravel Blade, reusable Blade Components, and native forms. Use Alpine.js or vanilla JavaScript when interaction requires it.
 - Avoid unnecessary dependencies. Keep Admin and Super Admin React functionality unchanged during the User MVC migration.
-- Run targeted tests for changed behavior. Reuse recorded results for unaffected successful tests.
+- Run targeted tests for changed behavior. Reuse recorded passing results for unaffected tests unless section 5 requires a rerun.
 - Do not automatically start the next migration milestone.
 - Do not commit or push without explicit authorization.
-- At completion, give a concise report with changed files, tests actually run, unresolved issues, and a suggested Git commit command.
+- At completion, briefly list changed files, tests run and their results, unresolved issues, and a suggested Git commit command.
 
 ## User theme consistency (U02)
 

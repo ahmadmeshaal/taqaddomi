@@ -118,7 +118,7 @@
                     <h2>{{ $t('Your progress', 'تقدمك') }}</h2>
                 </div>
                 @if($owner)
-                    <a href="{{ route('pages.trackers') }}">{{ $t('View trackers', 'المتتبعات') }} <span class="icon" aria-hidden="true">arrow_forward</span></a>
+                    <a href="{{ route('pages.trackers') }}">{{ $t('View trackers', 'المتتبعات') }} <span class="icon" aria-hidden="true">{{ $ar ? 'arrow_back' : 'arrow_forward' }}</span></a>
                 @endif
             </div>
             <div class="progress-summary">

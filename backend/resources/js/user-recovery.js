@@ -22,9 +22,13 @@ async function prepareRecoveryForm() {
         } catch { valid = false; }
     }
     button.disabled = !valid;
-    if (!valid) form.querySelector('[role=status]').textContent = document.documentElement.lang === 'ar'
+    if (!valid) {
+        const status = form.querySelector('[role=status]');
+        status.dataset.feedback = 'error';
+        status.textContent = document.documentElement.lang === 'ar'
         ? 'تعذّر التحقق من الرابط. افتح أحدث رسالة أو اطلب رابطاً جديداً.'
         : 'Could not verify this link. Open the latest email or request a new link.';
+    }
 }
 
 prepareRecoveryForm();

@@ -75,7 +75,7 @@
         </div>
       @endif
 
-      <div class="pt-2"><button class="btn-tactile-green w-full py-3.5 px-6 font-bold text-base flex items-center justify-center gap-2 cursor-pointer" type="submit" :disabled="busy"><span x-text="busy ? @js($t('Please wait…', 'يرجى الانتظار…')) : @js($submit)">{{ $submit }}</span><span aria-hidden="true" class="material-symbols-outlined text-[18px]">arrow_forward</span></button></div>
+      <div class="pt-2"><button class="btn-tactile-green w-full py-3.5 px-6 font-bold text-base flex items-center justify-center gap-2 cursor-pointer" type="submit" :disabled="busy"><span x-text="busy ? @js($t('Please wait…', 'يرجى الانتظار…')) : @js($submit)">{{ $submit }}</span><span aria-hidden="true" class="material-symbols-outlined text-[18px]">{{ $ar ? 'arrow_back' : 'arrow_forward' }}</span></button></div>
     </form>
 
     <div class="{{ $register ? 'mt-8 text-center pt-2' : 'mt-6 pt-4 text-center border-t border-[#ECE6D9]/70' }}">
