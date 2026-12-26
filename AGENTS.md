@@ -6,7 +6,7 @@ Preserve the existing local RTK requirement: prefix shell commands with `rtk`; u
 
 ## 1. Project architecture
 
-- Laravel 12 backend and React frontend.
+- Laravel 12 backend, Laravel Blade for Guest, User, and Creator pages, and React for Admin and Super Admin.
 - PHP 8.4-compatible code.
 - MySQL/MariaDB application database; SQLite for isolated automated testing only.
 - REST APIs follow the existing API conventions.
@@ -24,6 +24,8 @@ Preserve the existing local RTK requirement: prefix shell commands with `rtk`; u
 - Avoid unnecessary agents and duplicated research.
 - Keep reasoning summaries and implementation explanations concise.
 - Do not repeatedly print unchanged code or complete file contents.
+- Use targeted searches for the current task instead of repeatedly scanning the repository.
+- Read only the files and documentation directly relevant to the current task.
 
 ## 3. Implementation rules
 
@@ -50,7 +52,7 @@ Preserve the existing local RTK requirement: prefix shell commands with `rtk`; u
 ### User Platform visual source of truth
 
 - Follow [USER-DESIGN.md](USER-DESIGN.md). The original User Platform reference UI is mandatory visual source of truth: replicate existing reference screens accurately; do not redesign, reinterpret or substitute default component styling.
-- Before each user feature, inspect and reuse its original HTML, CSS, shared components and assets. Convert presentation to React while retaining production APIs and security; never copy prototype authentication or localStorage business data.
+- Before each user feature, inspect and reuse its original HTML, CSS, shared components and assets. Convert presentation to Blade while retaining production APIs and security; never copy prototype authentication or localStorage business data.
 - Only design screens absent from the reference, using its exact visual language. Resolve fonts/icons/styles locally and compare original and implemented pages at identical viewport sizes. Document necessary security/business additions and unavoidable differences.
 
 - Preserve authentication, authorization, CSRF, mandatory administrative TOTP, and session isolation.
@@ -142,7 +144,7 @@ Document new behavior and changes only. Reference existing shared documentation 
 
 ## 8. Git workflow
 
-For each feature:
+For each feature, complete the applicable steps below. Commit and push only with explicit authorization:
 
 1. Inspect Git status, branch, remote, and recent commits.
 2. Fetch the remote.
@@ -152,9 +154,9 @@ For each feature:
 6. Run the required tests.
 7. Review the relevant staged changes.
 8. Verify formatting and whitespace.
-9. Commit the implementation.
-10. Push the feature branch.
-11. Verify the remote commit hash.
+9. When authorized, commit the implementation.
+10. When authorized, push the feature branch.
+11. When pushed, verify the remote commit hash.
 
 Do not automatically merge, force push, discard unrelated changes, or commit secrets. Do not push unresolved critical security failures.
 
@@ -169,6 +171,7 @@ Keep the final implementation report concise. Include only:
 - Whether full regression was executed or deferred.
 - Known limitations and documentation updates.
 - Git branch, commit hash, and verified push result.
+- When changes remain uncommitted, list the changed files and suggest a Git commit command.
 - Readiness for the next prompt.
 
 Avoid long file-by-file explanations unless necessary.
@@ -195,6 +198,18 @@ Avoid long file-by-file explanations unless necessary.
 - Introduce interfaces or patterns only for a demonstrated need; do not add repository layers over Eloquent by default.
 - Preserve behavior when moving code; use existing affected tests and explain non-obvious security decisions rather than obvious syntax.
 - Follow [code structure and conventions](docs/architecture/code-structure-and-conventions.md) for future Admin and User Platform work.
+
+## User MVC migration
+
+- Maintain [the migration inventory](docs/migration/react-to-blade-inventory.md) and [migration progress](docs/migration/react-to-blade-progress.md) as the source of truth for migrated pages and remaining work.
+- Preserve [USER-DESIGN.md](USER-DESIGN.md) and the existing React visual references. Keep approved layouts and behavior; do not redesign pages.
+- Use conventional Laravel MVC for user-facing pages. Reuse existing business logic, services, models, validation, middleware, and authorization. Preserve existing API contracts.
+- Build Guest, User, and Creator pages with Laravel Blade, reusable Blade Components, and native forms. Use Alpine.js or vanilla JavaScript when interaction requires it.
+- Avoid unnecessary dependencies. Keep Admin and Super Admin React functionality unchanged during the User MVC migration.
+- Run targeted tests for changed behavior. Reuse recorded results for unaffected successful tests.
+- Do not automatically start the next migration milestone.
+- Do not commit or push without explicit authorization.
+- At completion, give a concise report with changed files, tests actually run, unresolved issues, and a suggested Git commit command.
 
 ## User theme consistency (U02)
 
