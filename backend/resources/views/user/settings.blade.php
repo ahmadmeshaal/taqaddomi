@@ -17,6 +17,7 @@
         <a href="{{ route('pages.change') }}">{{ $ar ? 'تغيير كلمة المرور' : 'Change password' }}</a>
         <a href="{{ route('pages.onboarding') }}">{{ $ar ? 'الاهتمامات' : 'Interests' }}</a>
     </nav>
+    <p>{{ $ar ? 'لتغيير اسم المستخدم أو تصدير بياناتك أو تغيير حالة الحساب، أدخل كلمة مرورك الحالية أو أكّد هويتك باستخدام Google. تأكيد Google صالح لعملية واحدة.' : 'To change your username, export data or change account status, enter your current password or confirm your identity with Google. Google confirmation is valid for one action.' }}</p>
 
     <section class="profile-panel">
         <h2>{{ $ar ? 'التفضيلات' : 'Preferences' }}</h2>
@@ -64,7 +65,7 @@
         <h2>{{ $ar ? 'اسم المستخدم' : 'Username' }}</h2>
         <x-user.action :action="url('/api/v1/user/me/username')" :destination="route('pages.profile')" :label="$ar ? 'تغيير اسم المستخدم' : 'Change username'">
             <x-user.field name="username" :label="$ar ? 'اسم المستخدم الجديد' : 'New username'" required />
-            <x-user.field name="current_password" type="password" :label="$ar ? 'كلمة المرور الحالية' : 'Current password'" autocomplete="current-password" required />
+            <x-user.field name="current_password" type="password" :label="$ar ? 'كلمة المرور الحالية' : 'Current password'" autocomplete="current-password" />
         </x-user.action>
     </section>
 
@@ -81,14 +82,15 @@
             @foreach(array_keys($exportLabels) as $key)
                 <label class="checkbox-row"><input type="checkbox" name="selection[]" value="{{ $key }}"> {{ $ar ? $exportLabels[$key][0] : $exportLabels[$key][1] }}</label>
             @endforeach
-            <x-user.field name="current_password" type="password" :label="$ar ? 'كلمة المرور الحالية' : 'Current password'" autocomplete="current-password" required />
+            <x-user.field name="current_password" type="password" :label="$ar ? 'كلمة المرور الحالية' : 'Current password'" autocomplete="current-password" />
         </x-user.action>
         @foreach($exports as $export)
             <p class="export-row">{{ $export->id }} · {{ $export->status }}</p>
             @if($export->status === 'completed' && $export->expires_at?->isFuture())
-                <form method="post" action="{{ url('/api/v1/user/me/exports/'.$export->id.'/download') }}">@csrf
-                    <x-user.field name="current_password" type="password" :label="$ar ? 'كلمة المرور الحالية' : 'Current password'" autocomplete="current-password" required />
+                <form method="post" action="{{ url('/api/v1/user/me/exports/'.$export->id.'/download') }}" data-user-action data-user-download>@csrf
+                    <x-user.field name="current_password" type="password" :label="$ar ? 'كلمة المرور الحالية' : 'Current password'" autocomplete="current-password" />
                     <button class="btn-tactile-white" type="submit">{{ $ar ? 'تنزيل' : 'Download' }}</button>
+                    <p role="status" aria-live="polite"></p>
                 </form>
             @endif
         @endforeach
@@ -103,7 +105,7 @@
                     <input type="hidden" name="action" value="{{ $action }}">
                     <p>{{ $ar ? 'اكتب العبارة التالية للتأكيد:' : 'Type the following confirmation:' }} <strong>{{ $confirmation }}</strong></p>
                     <x-user.field name="confirmation" :label="$ar ? 'التأكيد' : 'Confirmation'" required />
-                    <x-user.field name="current_password" type="password" :label="$ar ? 'كلمة المرور الحالية' : 'Current password'" autocomplete="current-password" required />
+                    <x-user.field name="current_password" type="password" :label="$ar ? 'كلمة المرور الحالية' : 'Current password'" autocomplete="current-password" />
                     <label class="checkbox-row"><input type="checkbox" name="acknowledged" value="1" required> {{ $ar ? 'أفهم أثر ذلك على حسابي.' : 'I understand the effect on my account.' }}</label>
                 </x-user.action>
             </details>

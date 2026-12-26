@@ -7,6 +7,9 @@
     $user = auth('web')->user();
     $parts = preg_split('/\s+/u', trim($user->full_name));
     $initial = mb_strtoupper(mb_substr($user->full_name, 0, 1));
+    $profiles = app(\App\Services\Account\UserProfiles::class);
+    $avatarUrl = $profiles->profile($user)['avatar_url'];
+    $onboarding = $current === 'dashboard' ? ($profiles->settings($user)->onboarding_state ?? []) : [];
     $destinations = [
         ['dashboard', 'space_dashboard', 'Dashboard', 'لوحة التحكم', 'pages.dashboard'],
         ['community-feed', 'explore', 'Community & Discover', 'المجتمع والاكتشاف', 'pages.community-feed'],
@@ -56,7 +59,7 @@
       </nav>
     </div>
     <a class="profile{{ $current === 'profile' ? ' is-current' : '' }}" href="{{ route('pages.profile') }}">
-      <span class="avatar">{{ $initial }}</span>
+      <span class="avatar">@if($avatarUrl)<img src="{{ $avatarUrl }}" alt="">@else{{ $initial }}@endif</span>
       <span class="profile-copy"><strong>{{ $user->full_name }}</strong><small dir="ltr">{{ '@'.$user->username }}</small></span>
       <i class="icon profile-arrow" aria-hidden="true">expand_more</i>
     </a>
@@ -82,7 +85,7 @@
           <button class="top-button icon-button" type="submit" title="{{ $theme }}" aria-label="{{ $ar ? 'تبديل المظهر' : 'Switch theme' }}"><span class="icon" aria-hidden="true">{{ $theme === 'dark' ? 'dark_mode' : ($theme === 'system' ? 'brightness_auto' : 'wb_sunny') }}</span></button>
         </form>
         <a class="top-button icon-button" href="{{ route('pages.notifications') }}" aria-label="{{ $ar ? 'الإشعارات' : 'View notifications' }}"><span class="icon" aria-hidden="true">notifications</span></a>
-        <button class="small-avatar" type="button" x-ref="accountTrigger" @click="accountOpen = !accountOpen" :aria-expanded="accountOpen.toString()" aria-controls="user-account-menu" aria-label="{{ $ar ? 'قائمة الحساب' : 'Account menu' }}">{{ $initial }}</button>
+        <button class="small-avatar" type="button" x-ref="accountTrigger" @click="accountOpen = !accountOpen" :aria-expanded="accountOpen.toString()" aria-controls="user-account-menu" aria-label="{{ $ar ? 'قائمة الحساب' : 'Account menu' }}">@if($avatarUrl)<img src="{{ $avatarUrl }}" alt="">@else{{ $initial }}@endif</button>
       </div>
       <div id="user-account-menu" class="account-menu" x-show="accountOpen" x-cloak @click.outside="accountOpen = false">
         <a href="{{ route('pages.profile') }}">{{ $ar ? 'الملف الشخصي' : 'Profile' }}</a>
@@ -103,6 +106,9 @@
             <p>{{ $ar ? 'بريدك الإلكتروني غير مُفعّل بعد.' : 'Your email is not verified yet.' }}</p>
             <x-user.action :action="url('/api/v1/user/auth/verification-resend')" :label="$ar ? 'إرسال رابط التفعيل' : 'Send verification link'" />
           </section>
+        @endif
+        @if($current === 'dashboard' && !($onboarding['completed'] ?? false) && !($onboarding['skipped'] ?? false))
+          <p class="profile-feedback"><a href="{{ route('pages.onboarding') }}">{{ $ar ? 'أكمل إعداد حسابك (اختياري)' : 'Finish setting up your account (optional)' }}</a></p>
         @endif
         @if($errors->any())
           <ul role="alert" class="profile-feedback">@foreach($errors->all() as $message)<li>{{ $message }}</li>@endforeach</ul>

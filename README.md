@@ -26,9 +26,11 @@ Instead of focusing on posts and followers alone, Taqaddomi puts
 journeys and habits, record entries, follow other people's journeys, and
 build supportive communities around shared interests.
 
-The platform is being developed as a full-stack application with a
-Laravel API backend and a React frontend. It includes a dedicated
-administration experience for managing users, content, moderation,
+The platform uses Laravel 12 for REST APIs and server-rendered Blade MVC
+Guest and User pages, with a separate React/TypeScript Admin and Super
+Admin frontend. The obsolete User React runtime has been retired after
+the M06 acceptance gate; approved visual references and styles are retained.
+The Admin frontend provides a dedicated administration experience for managing users, content, moderation,
 creators, marketplace activity, subscriptions, AI features, and system
 operations.
 
@@ -106,11 +108,11 @@ confirmation or reauthentication where required.
   Area                Technology
   ------------------- ---------------------------
   Backend             PHP, Laravel 12
-  Frontend            React, TypeScript, Vite
-  Styling & UI        Tailwind CSS, shadcn/ui
+  Frontend            Laravel Blade, Alpine.js, React (Admin), TypeScript, Vite
+  Styling & UI        Scoped User CSS, Tailwind CSS and shadcn/ui (Admin)
   Database            MySQL / MariaDB
   API                 Versioned REST API
-  Frontend routing    React Router
+  Frontend routing    Laravel web routes (User), React Router (Admin)
   Testing             Laravel tests, Playwright
   Development tools   Composer, npm, Git
 
@@ -122,7 +124,7 @@ frontend package manifests.
 ``` text
 taqaddomi/
 ├── backend/                 # Laravel application and REST API
-├── frontend/                # React administration and application UI
+├── frontend/                # Admin React and retained User visual reference styles
 ├── docs/                    # Product, technical, admin and demo documentation
 ├── AGENTS.md                # Repository-wide development instructions
 └── README.md
@@ -163,16 +165,18 @@ php artisan key:generate
 php artisan migrate
 ```
 
-Start the API:
+Install and build the dedicated Blade User assets, then start Laravel:
 
 ``` bash
+npm install
+npm run build
 php artisan serve
 ```
 
 The default Laravel development address is `http://127.0.0.1:8000`,
 unless your local configuration specifies another host or port.
 
-### 3. Set up the frontend
+### 3. Set up the Admin frontend
 
 In a separate terminal:
 
@@ -182,9 +186,29 @@ npm install
 npm run dev
 ```
 
-Vite prints the local frontend URL after startup.
+Vite prints the local Admin frontend URL after startup. Open `/admin/login`
+on that origin; open `/login` on the Laravel origin for the Blade User
+experience. For production, build both projects independently.
+
+### User MVC migration status
+
+All 24 original named User route destinations have Laravel equivalents:
+20 implemented workflow/redirect destinations and four intentionally
+unavailable future-feature screens (Community Feed, Messages, Insights and
+Recap, Notifications). M01–M06.2 are documented; local MVC acceptance and
+React runtime cleanup are complete. Live Google OAuth is deferred until
+pre-production by owner approval. See the [route inventory](docs/migration/react-to-blade-inventory.md),
+[migration progress](docs/migration/react-to-blade-progress.md), and
+[M06 integration report](docs/migration/m06-integration-report.md).
 
 ### 4. Environment configuration
+
+Serve User and Guest URLs on the Laravel origin and Admin URLs on the
+React Admin origin. Set `APP_URL` and, if explicitly overridden,
+`USER_FRONTEND_URL` to the Laravel origin (for User OAuth and recovery links).
+Preserve the configured Google callback and verify it live before production.
+Install FFprobe on the PHP execution host; set `JOURNEY_FFPROBE` to a stable
+executable path when it is not on PATH. Do not use a temporary test binary in production.
 
 Keep backend and frontend environment settings local. Never commit:
 

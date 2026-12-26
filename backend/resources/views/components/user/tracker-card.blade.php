@@ -7,6 +7,7 @@
     $category = $tracker['category'] ? ($ar ? $tracker['category']['name_ar'] : $tracker['category']['name_en']) : null;
     $href = route($public ? 'pages.public-tracker' : 'pages.tracker', $tracker['id']).($addEntry ? '#add-entry' : '');
     $hp = $tracker['habit_progress'] ?? null;
+    $pickerDisabled = $addEntry && $tracker['type'] === 'habit' && !($tracker['can_check_in'] ?? false);
     $periodStatus = fn ($s) => match ($s) {
         'completed' => $t('Completed', 'مكتمل'),
         'partial' => $t('Partial', 'جزئي'),
@@ -19,7 +20,7 @@
     <div class="tracker-card-cover"><span class="icon" aria-hidden="true">{{ $tracker['type'] === 'habit' ? 'spa' : (($tracker['category']['name_en'] ?? null) === 'Reading' ? 'menu_book' : 'track_changes') }}</span></div>
     <div class="tracker-card-content">
         @if($category)<span class="tracker-card-category">{{ $category }}</span>@endif
-        <h2><a href="{{ $href }}">{{ $tracker['title'] }}</a></h2>
+        <h2>@if($pickerDisabled){{ $tracker['title'] }}@else<a href="{{ $href }}">{{ $tracker['title'] }}</a>@endif</h2>
         @if(!empty($tracker['description']))<p>{{ $tracker['description'] }}</p>@endif
         @if($hp)
             <small class="habit-card-progress">
@@ -34,8 +35,17 @@
                 @if(!empty($hp['streak'])) · {{ $t('Current streak', 'السلسلة الحالية') }} <bdi>{{ $hp['streak']['current'] }}</bdi>@endif
             </small>
         @endif
-        @if($addEntry)
-        <a class="today-tracker-action" href="{{ $href }}"><span class="icon" aria-hidden="true">add</span>{{ $t('Add entry', 'إضافة تقدم') }}</a>
+        @if($pickerDisabled)
+            <button class="today-tracker-action" type="button" disabled>{{ $t('Add entry', 'إضافة تقدم') }}</button>
+        @elseif($addEntry)
+            <a class="today-tracker-action" href="{{ $href }}"><span class="icon" aria-hidden="true">add</span>{{ $t('Add entry', 'إضافة تقدم') }}</a>
+        @elseif(!$public && $tracker['type'] === 'habit' && ($tracker['can_check_in'] ?? false))
+            <form method="post" action="{{ route('pages.check-in', $tracker['id']) }}">
+                @csrf
+                <input type="hidden" name="request_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
+                <input type="hidden" name="activity_date" value="{{ $tracker['local_today'] }}">
+                <button class="today-tracker-action" type="submit">{{ $t('Check in', 'تم اليوم') }}</button>
+            </form>
         @endif
     </div>
     <div class="tracker-card-footer">

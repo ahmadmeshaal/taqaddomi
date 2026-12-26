@@ -5,9 +5,11 @@
     <label>{{ __('Entry') }} <textarea name="content" maxlength="20000">{{ old('content', $entry['content'] ?? '') }}</textarea></label>
     <x-user.field name="activity_date" type="date" label="Date" :value="$entry['activity_date'] ?? $tracker['local_today']" required />
     <x-user.field name="duration_minutes" type="number" label="Minutes" :value="$entry['duration_minutes'] ?? null" min="1" max="1440" />
-    <x-user.field name="link" type="url" label="Link" />
+    @php($existingLink = collect($entry['attachments'] ?? [])->firstWhere('type', 'link')['url'] ?? '')
+    <x-user.field name="link" type="url" label="Link" :value="$existingLink" :data-original-entry-link="$entry ? $existingLink : null" maxlength="2048" dir="ltr" />
     <label>{{ __('Attachments') }} <input type="file" name="files[]" multiple accept="image/*,video/*"></label>
     @foreach($entry['attachments'] ?? [] as $attachment)
+        @continue($attachment['type'] === 'link')
         <label><input type="checkbox" name="remove_attachments[]" value="{{ $attachment['id'] }}"> {{ __('Remove attachment') }} {{ $loop->iteration }}</label>
     @endforeach
     <label>{{ __('Visibility') }} <select name="visibility"><option value="private">{{ __('Private') }}</option>

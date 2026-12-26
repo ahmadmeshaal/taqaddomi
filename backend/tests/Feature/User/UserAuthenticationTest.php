@@ -6,6 +6,7 @@ use App\Models\Account\User;
 use App\Models\Admin\Admin;
 use App\Services\Account\UserPassword;
 use Illuminate\Database\QueryException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -58,6 +59,14 @@ class UserAuthenticationTest extends TestCase
         $hash = app(UserPassword::class)->hash($password);
         $this->assertTrue(app(UserPassword::class)->matches($password, $hash));
         $this->assertFalse(app(UserPassword::class)->matches(substr($password, 0, 127).'y', $hash));
+    }
+
+    public function test_breach_check_tls_connection_failure_does_not_create_an_account(): void
+    {
+        Http::fake(fn () => throw new ConnectionException('TLS verification failed'));
+
+        $this->postJson('/api/v1/user/auth/register', $this->payload())->assertStatus(503);
+        $this->assertDatabaseCount('users', 0);
     }
 
     public function test_login_identity_logout_and_admin_isolation(): void

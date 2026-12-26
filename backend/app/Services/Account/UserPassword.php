@@ -15,12 +15,12 @@ class UserPassword
         return ['bail', 'required', 'string', 'max:128', 'confirmed', 'regex:/[\p{S}\p{P}]/u', Password::min(8)->mixedCase()->numbers()->symbols()];
     }
 
-    public function hash(string $password): string
+    public function hash(#[\SensitiveParameter] string $password): string
     {
         return Hash::driver('argon2id')->make($password);
     }
 
-    public function matches(string $password, ?string $hash): bool
+    public function matches(#[\SensitiveParameter] string $password, #[\SensitiveParameter] ?string $hash): bool
     {
         if (! $hash) {
             return false;
@@ -34,12 +34,18 @@ class UserPassword
         return in_array($algorithm, ['bcrypt', 'argon2id'], true) && password_verify($password, $hash);
     }
 
-    public function ensureNotCompromised(string $password): void
+    public function ensureNotCompromised(#[\SensitiveParameter] string $password): void
     {
         $hash = strtoupper(sha1($password));
         try {
-            $response = Http::timeout(5)->connectTimeout(3)->withHeaders(['Add-Padding' => 'true'])
-                ->get('https://api.pwnedpasswords.com/range/'.substr($hash, 0, 5));
+            $client = Http::timeout(5)->connectTimeout(3)->withHeaders(['Add-Padding' => 'true']);
+            // On Windows, use the OS trust store when supported by libcurl.
+            // Keep peer and hostname verification enabled; a stale PEM must not
+            // force developers to disable TLS verification for the breach check.
+            if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')) {
+                $client = $client->withOptions(['curl' => [CURLOPT_SSL_OPTIONS => CURLSSLOPT_NATIVE_CA]]);
+            }
+            $response = $client->get('https://api.pwnedpasswords.com/range/'.substr($hash, 0, 5));
         } catch (ConnectionException) {
             abort(503, 'Password safety check is temporarily unavailable.');
         }

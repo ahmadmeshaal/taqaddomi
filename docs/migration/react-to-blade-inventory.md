@@ -4,6 +4,8 @@ Baseline reflects the Laravel Blade MVC implementation adopted on `taqaddomi-bla
 
 M05 applies shared visual parity corrections across the implemented pages below without changing their migration or access status. See [M05 visual verification](m05-visual-parity.md) for the actual browser coverage, screenshots, and limitations.
 
+M06 audited all 24 destinations against the original React route declarations and Laravel web routes: 24/24 mapped (20 implemented workflow/redirect destinations, four explicit unavailable destinations). M06.1 resolved the remaining local verification blocker and M06.2 checked all 24 destinations after retiring the obsolete User React runtime. The four placeholders remain intentionally unavailable; live Google OAuth is deferred to pre-production. Historical per-page labels below retain their original milestone evidence. See [M06 integration report](m06-integration-report.md).
+
 | URL and target URL | Blade view / controller | Access | Page or workflow | Primary API | Migration | Verification |
 |---|---|---|---|---|---|---|
 | / | `routes/web.php` | Guest/user | session redirect | `auth/me` | Implemented | Verified (M01) |
@@ -26,7 +28,7 @@ M05 applies shared visual parity corrections across the implemented pages below 
 | /app/my-trackers | `TrackerController@index` (`user.trackers.index`) | Owner | List, filter and create trackers | `trackers` | Implemented | Verified (M03) |
 | /app/my-trackers/{id} | `TrackerPageController@show` (`user.trackers.show`) | Authorized user | Manage tracker, entries, media, habit and calendar | `trackers/{id}` | Implemented | Verified (M03) |
 | /app/add-entry | `TrackerController@index` (`user.trackers.index`) | Owner | Log progress | `trackers/{id}/entries` | Implemented | Verified (M03) |
-| /app/community-feed | `user.unavailable` | User | Unavailable screen | — | Implemented | Verified (M04) |
-| /app/messages | `user.unavailable` | User | Unavailable screen | — | Implemented | Verified (M04) |
-| /app/insights-and-recap | `user.unavailable` | User | Unavailable screen | — | Implemented | Verified (M04) |
-| /app/notifications | `user.unavailable` | User | Unavailable screen | — | Implemented | Verified (M04) |
+| /app/community-feed | `user.unavailable` | User | Unavailable screen | - | Placeholder only | Verified screen (M04/M06) |
+| /app/messages | `user.unavailable` | User | Unavailable screen | - | Placeholder only | Verified screen (M04/M06) |
+| /app/insights-and-recap | `user.unavailable` | User | Unavailable screen | - | Placeholder only | Verified screen (M04/M06) |
+| /app/notifications | `user.unavailable` | User | Unavailable screen | - | Placeholder only | Verified screen (M04/M06) |

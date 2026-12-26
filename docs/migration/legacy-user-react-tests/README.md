@@ -1,0 +1,3 @@
+# Retired User React browser tests
+
+These fifteen specs and twelve dedicated Playwright configurations are preserved as historical evidence of the pre-Blade User React behavior and reference screens. They are no longer executable against the Admin-only React entry point, and are intentionally outside the active Playwright test tree. Their relative paths originally referred to `frontend/`; use the M05/M06.1 captures, current Laravel feature tests and `frontend/tests/blade-browser.mjs` for live verification. They are not counted as passing current tests. The original source remains accessible through Git history.

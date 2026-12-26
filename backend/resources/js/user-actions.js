@@ -11,10 +11,37 @@ document.addEventListener('submit', async (event) => {
     status.textContent = ar ? 'جارٍ الحفظ…' : 'Saving…';
     status.dataset.feedback = 'pending';
     try {
+        const fields = new FormData(form, event.submitter || undefined);
+        const headers = { Accept: 'application/json' };
+        let method = 'POST';
+        let body = fields;
+        if (fields.has('external_links_text')) {
+            const links = String(fields.get('external_links_text'));
+            const profile = Object.fromEntries(fields);
+            delete profile._token;
+            delete profile._method;
+            delete profile.external_links_text;
+            profile.external_links = links.split(/\r?\n/).map(link => link.trim()).filter(Boolean);
+            method = 'PATCH';
+            headers['Content-Type'] = 'application/json';
+            headers['X-CSRF-TOKEN'] = String(fields.get('_token'));
+            body = JSON.stringify(profile);
+        }
         const response = await fetch(form.getAttribute('action'), {
-            method: 'POST', body: new FormData(form, event.submitter || undefined), credentials: 'same-origin',
-            headers: { Accept: 'application/json' },
+            method, body, credentials: 'same-origin', headers,
         });
+        if (response.ok && form.hasAttribute('data-user-download')) {
+            const file = await response.blob();
+            const url = URL.createObjectURL(file);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'taqaddomi-personal-data.zip';
+            link.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            status.dataset.feedback = 'success';
+            status.textContent = ar ? 'تم تنزيل الملف.' : 'Download started.';
+            return;
+        }
         const result = await response.json();
         if (!response.ok) {
             status.dataset.feedback = 'error';

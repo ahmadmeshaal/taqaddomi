@@ -42,7 +42,7 @@ class AdminSecurityInvalidationTest extends AdminAuthTestCase
         $pending = $this->beginLogin($admin);
         [$other, , $otherCodes] = $this->createAdminWithTotp();
         $otherSession = $this->authenticate($other, $otherCodes[0]);
-        $web = $this->get('/')->assertOk()->getCookie(config('session.cookie'))->getValue();
+        $web = $this->get('/', ['Accept' => 'text/html'])->assertRedirect('/login')->getCookie(config('session.cookie'))->getValue();
 
         $version = $admin->refresh()->auth_version;
         $service = app(TwoFactorService::class);

@@ -32,7 +32,7 @@ class TrackerController extends Controller
         $type = $filters['type'] ?? ($request->routeIs('pages.*') ? 'all' : 'journey');
         $owned = $owner->trackers()->whereIn('type', $type === 'all' ? ['journey', 'habit'] : [$type]);
         $query = (clone $owned)->with('category', 'tags');
-        $status = $filters['status'] ?? 'all';
+        $status = $request->routeIs('pages.add-entry') ? 'active' : ($filters['status'] ?? 'all');
         if ($status === 'archived') {
             $query->whereNotNull('archived_at');
         } else {

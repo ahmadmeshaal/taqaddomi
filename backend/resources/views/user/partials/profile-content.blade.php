@@ -145,6 +145,11 @@
                 <x-user.field name="occupation" :label="$t('Occupation', 'المهنة')" :value="$profile['occupation'] ?? null" maxlength="80" />
                 <x-user.field name="country" :label="$t('Country', 'الدولة')" :value="$profile['country'] ?? null" maxlength="80" />
                 <x-user.field name="city" :label="$t('City', 'المدينة')" :value="$profile['city'] ?? null" maxlength="100" />
+                @if($profile['can_add_links'] ?? false)
+                    <label>{{ $t('External links (up to five, one per line)', 'الروابط الخارجية (خمسة كحد أقصى، رابط في كل سطر)') }}
+                        <textarea name="external_links_text" rows="3" dir="ltr">{{ implode("\n", $profile['external_links'] ?? []) }}</textarea>
+                    </label>
+                @endif
             </x-user.action>
         </dialog>
 

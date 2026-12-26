@@ -30,7 +30,7 @@ class AdminLogoutTest extends AdminAuthTestCase
         [$admin, $secret, $codes] = $this->createAdminWithTotp();
         $first = $this->authenticate($admin, $this->otp($secret));
         $second = $this->authenticate($admin, $codes[0]);
-        $regular = $this->get('/')->assertOk()->getCookie(config('session.cookie'))->getValue();
+        $regular = $this->get('/', ['Accept' => 'text/html'])->assertRedirect('/login')->getCookie(config('session.cookie'))->getValue();
 
         $this->adminRequest('POST', 'auth/logout', $first)->assertOk();
         $this->adminRequest('GET', 'auth/me', $second)->assertOk()->assertJsonPath('data.admin.id', $admin->id);

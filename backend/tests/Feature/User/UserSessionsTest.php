@@ -114,12 +114,12 @@ class UserSessionsTest extends TestCase
         $this->browser($one, 'GET', '/api/v1/user/auth/me')->assertOk();
         $this->browser($other, 'GET', '/api/v1/user/auth/me')->assertUnauthorized();
         $this->browser($remember, 'GET', '/api/v1/user/auth/me')->assertUnauthorized();
-        $this->assertSame(1, DB::table('user_auth_devices')->whereNull('revoked_at')->count());
+        $this->assertSame(1, DB::table('user_auth_devices')->where('user_id', $user->id)->whereNull('revoked_at')->count());
         $user->refresh();
         $token = Password::broker()->getRepository()->create($user);
         app(UserRecovery::class)->reset($user->email, $token, 'Reset!Password123');
         $this->browser($one, 'GET', '/api/v1/user/auth/me')->assertUnauthorized();
-        $this->assertSame(0, DB::table('user_auth_devices')->whereNull('revoked_at')->count());
+        $this->assertSame(0, DB::table('user_auth_devices')->where('user_id', $user->id)->whereNull('revoked_at')->count());
     }
 
     public function test_user_and_admin_cookies_and_google_accounts_remain_isolated(): void

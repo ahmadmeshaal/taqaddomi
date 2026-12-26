@@ -8,9 +8,12 @@
     $selectedTags = collect($tracker['tags'] ?? [])->pluck('id')->map(fn ($id) => (int) $id)->all();
     $canPublic = ($canShare ?? false) || (($tracker['visibility'] ?? 'private') === 'public');
 @endphp
+<div class="settings-stack" x-data="{ type: '{{ $initialType }}', rule: '{{ $initialRule }}' }">
 <x-user.field name="title" :label="$t('Title', 'العنوان')" :value="$tracker['title'] ?? ''" required maxlength="150" />
 <x-user.field name="description" :label="$t('Description', 'الوصف')" :value="$tracker['description'] ?? ''" maxlength="5000" />
-<x-user.field name="target_date" type="date" :label="$t('Target date', 'تاريخ الهدف')" :value="$tracker['target_date'] ?? null" />
+<div x-show="type === 'journey'">
+    <x-user.field name="target_date" type="date" :label="$t('Target date', 'تاريخ الهدف')" :value="$tracker['target_date'] ?? null" x-bind:disabled="type !== 'journey'" />
+</div>
 @if(isset($categories) && $categories->isNotEmpty())
     <label>{{ $t('Category', 'الفئة') }} <select name="category_id">
         <option value="">{{ $t('None', 'بدون') }}</option>
@@ -33,7 +36,6 @@
         <option value="public" @selected(($tracker['visibility'] ?? 'private') === 'public')>{{ $t('Public', 'عام') }}</option>
     @endif
 </select></label>
-<div x-data="{ type: '{{ $initialType }}', rule: '{{ $initialRule }}' }">
     @if(!$tracker)
         <label>{{ $t('Type', 'النوع') }} <select name="type" x-model="type"><option value="journey">{{ $t('Journey', 'رحلة') }}</option><option value="habit">{{ $t('Habit', 'عادة') }}</option></select></label>
     @endif

@@ -54,6 +54,59 @@ class BladeAccountPagesTest extends TestCase
         $this->assertGuest('admin');
     }
 
+    public function test_m06_profile_links_and_sensitive_settings_use_existing_api_validation(): void
+    {
+        $this->withoutVite();
+        $owner = \App\Models\Account\User::factory()->create([
+            'username' => 'profile-m06', 'password' => 'Safe!Password123', 'date_of_birth' => '1990-01-01',
+        ]);
+        $login = $this->post('/login', ['identity' => $owner->email, 'password' => 'Safe!Password123'])->assertRedirect('/app');
+        $this->withUnencryptedCookie(config('session.cookie'), $login->getCookie(config('session.cookie'), false)->getValue());
+        $this->get('/app/profile')->assertOk()->assertSee('name="external_links_text"', false);
+        $this->withCredentials();
+        $this->patchJson('/api/v1/user/me/profile', ['external_links' => ['https://example.test']])->assertOk()
+            ->assertJsonPath('data.external_links', ['https://example.test']);
+        $this->patchJson('/api/v1/user/me/profile', ['external_links' => []])->assertOk()
+            ->assertJsonPath('data.external_links', []);
+        $response = $this->get('/app/settings')->assertOk();
+        preg_match_all('/<input\b[^>]*name="current_password"[^>]*>/', $response->getContent(), $inputs);
+        $this->assertNotEmpty($inputs[0]);
+        foreach ($inputs[0] as $input) {
+            $this->assertDoesNotMatchRegularExpression('/\brequired\b/', $input);
+        }
+        $this->postJson('/api/v1/user/me/username', ['username' => 'no_proof'])->assertUnprocessable()->assertJsonValidationErrors('current_password');
+    }
+
+    public function test_m061_entry_link_edit_filter_and_onboarding_prompt(): void
+    {
+        $this->withoutVite();
+        $owner = \App\Models\Account\User::factory()->create(['password' => 'Safe!Password123', 'date_of_birth' => '1990-01-01']);
+        $active = \App\Models\Tracking\Tracker::factory()->active()->create(['user_id' => $owner->id, 'title' => 'Active M061']);
+        \App\Models\Tracking\Tracker::factory()->completed()->create(['user_id' => $owner->id, 'title' => 'Completed M061']);
+        \App\Models\Tracking\Tracker::factory()->archived()->create(['user_id' => $owner->id, 'title' => 'Archived M061']);
+        $login = $this->post('/login', ['identity' => $owner->email, 'password' => 'Safe!Password123'])->assertRedirect('/app');
+        $this->withUnencryptedCookie(config('session.cookie'), $login->getCookie(config('session.cookie'), false)->getValue());
+        $this->post('/preferences', ['locale' => 'en', 'theme' => 'light'])->assertRedirect();
+        $this->get('/app')->assertOk()->assertSee('Finish setting up your account (optional)');
+        $this->get('/app/add-entry?status=archived')->assertOk()->assertSee('Active M061')->assertDontSee('Completed M061')->assertDontSee('Archived M061');
+        $this->get('/app/my-trackers?status=completed')->assertOk()->assertSee('Completed M061')->assertDontSee('Active M061');
+
+        $path = '/app/my-trackers/'.$active->id;
+        $this->post($path.'/entries', ['content' => 'Linked entry', 'link' => 'https://example.test/original'])->assertRedirect($path);
+        $entry = $active->entries()->firstOrFail();
+        $link = $entry->attachments()->firstOrFail();
+        $this->get($path)->assertOk()->assertSee('value="https://example.test/original"', false);
+        $this->patch($path.'/entries/'.$entry->id, ['content' => 'Preserved link'])->assertRedirect($path);
+        $this->assertSame($link->id, $entry->attachments()->firstOrFail()->id);
+        $this->patch($path.'/entries/'.$entry->id, ['link' => 'https://example.test/changed'])->assertRedirect($path);
+        $this->assertSame('https://example.test/changed', $entry->attachments()->firstOrFail()->external_url);
+        $this->patch($path.'/entries/'.$entry->id, ['link' => ''])->assertRedirect($path);
+        $this->assertFalse($entry->attachments()->exists());
+
+        $this->withCredentials()->postJson('/api/v1/user/me/onboarding', ['action' => 'skip'])->assertOk();
+        $this->get('/app')->assertOk()->assertDontSee('Finish setting up your account (optional)');
+    }
+
     public function test_m01_auth_views_preferences_remember_me_and_logout(): void
     {
         $this->withoutVite();

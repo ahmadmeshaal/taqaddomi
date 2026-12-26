@@ -19,11 +19,13 @@
         @endunless
     </div>
 
+    @unless($addEntry)
     <nav class="tracker-status-tabs" aria-label="{{ $t('Status', 'الحالة') }}">
         @foreach(['all' => $t('All', 'الكل'), 'active' => $t('Active', 'نشط'), 'completed' => $t('Completed', 'مكتمل'), 'archived' => $t('Archived', 'مؤرشف')] as $value => $label)
             <a href="{{ request()->fullUrlWithQuery(['status' => $value, 'page' => 1]) }}" @if($filter('status', 'all') === $value) aria-current="page" @endif>{{ $label }} @if(isset($counts[$value])) <bdi>{{ $counts[$value] }}</bdi>@endif</a>
         @endforeach
     </nav>
+    @endunless
     <details class="tracker-filter-options" @if(request()->hasAny(['q','type','visibility','category_id','tag_id','sort'])) open @endif>
     <summary>{{ $t('Search, filter and sort', 'البحث والتصفية والترتيب') }}</summary>
     <form method="get" class="profile-panel tracker-filters" role="search" aria-label="{{ $t('Filter trackers', 'تصفية المتتبعات') }}">
@@ -37,6 +39,7 @@
                 @endforeach
             </select>
         </label>
+        @unless($addEntry)
         <label>{{ $t('Status', 'الحالة') }}
             <select name="status">
                 @foreach(['all' => $t('All', 'الكل'), 'active' => $t('Active', 'نشط'), 'completed' => $t('Completed', 'مكتمل'), 'archived' => $t('Archived', 'مؤرشف')] as $value => $label)
@@ -44,6 +47,7 @@
                 @endforeach
             </select>
         </label>
+        @endunless
         <label>{{ $t('Visibility', 'الظهور') }}
             <select name="visibility">
                 <option value="">{{ $t('All', 'الكل') }}</option>
@@ -81,7 +85,7 @@
         <button class="btn-tactile-white" type="submit">{{ $t('Apply', 'تطبيق') }}</button>
     </form>
     </details>
-    @if(isset($counts))
+    @if(isset($counts) && !$addEntry)
         <section class="tracker-stats" aria-label="{{ $t('Tracker summary', 'ملخص المتتبعات') }}">
             @foreach(['all' => [$t('Total Trackers', 'إجمالي المتتبعات'), 'track_changes'], 'active' => [$t('Active', 'نشط'), 'trending_up'], 'completed' => [$t('Completed', 'مكتمل'), 'check_circle'], 'archived' => [$t('Archived', 'مؤرشف'), 'archive']] as $key => [$label, $icon])
                 <article class="tracker-summary-card"><span>{{ $label }} <span class="icon" aria-hidden="true">{{ $icon }}</span></span><strong>{{ $counts[$key] ?? 0 }}</strong></article>

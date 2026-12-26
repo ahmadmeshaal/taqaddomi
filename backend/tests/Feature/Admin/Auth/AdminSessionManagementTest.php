@@ -84,7 +84,7 @@ class AdminSessionManagementTest extends AdminAuthTestCase
         $first = $this->authenticate($admin, $codes[1]);
         $second = $this->authenticate($admin, $codes[2]);
         $unrelated = $this->authenticate($other, $otherCodes[0]);
-        $regular = $this->get('/')->assertOk()->getCookie(config('session.cookie'))->getValue();
+        $regular = $this->get('/', ['Accept' => 'text/html'])->assertRedirect('/login')->getCookie(config('session.cookie'))->getValue();
         $before = $this->adminRequest('GET', 'auth/me', $current)->assertOk()->json('data.session.expires_at');
 
         $inFlight = null;
