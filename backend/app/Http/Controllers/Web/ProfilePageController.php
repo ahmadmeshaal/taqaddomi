@@ -4,23 +4,51 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\User\ProfileUpdateRequest;
+use App\Http\Resources\User\TrackerResource;
 use App\Models\Account\User;
+use App\Models\Moderation\ModerationAction;
 use App\Services\Account\UserProfiles;
+use App\Services\Tracking\HabitSchedules;
+use App\Services\Tracking\JourneyProgress;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ProfilePageController extends Controller
 {
-    public function show(Request $request, UserProfiles $profiles)
-    {
-        return view('user.profile', ['owner' => true, 'profile' => $profiles->profile($request->user('web'), true)]);
+    public function show(
+        Request $request,
+        UserProfiles $profiles,
+        JourneyProgress $progress,
+        HabitSchedules $schedules,
+    ) {
+        return view('user.profile', $this->profileViewData(
+            $request->user('web'),
+            true,
+            $request,
+            $profiles,
+            $progress,
+            $schedules,
+        ));
     }
 
-    public function publicProfile(Request $request, string $username, UserProfiles $profiles)
-    {
+    public function publicProfile(
+        Request $request,
+        string $username,
+        UserProfiles $profiles,
+        JourneyProgress $progress,
+        HabitSchedules $schedules,
+    ) {
         $user = User::where('username', $username)->firstOrFail();
         abort_unless($profiles->publiclyVisible($user, $request->user('web')), 404);
 
-        return view('user.public-profile', ['owner' => false, 'profile' => $profiles->profile($user)]);
+        return view('user.public-profile', $this->profileViewData(
+            $user,
+            false,
+            $request,
+            $profiles,
+            $progress,
+            $schedules,
+        ));
     }
 
     public function settings(Request $request, UserProfiles $profiles)
@@ -46,5 +74,67 @@ class ProfilePageController extends Controller
         $profiles->update($request->user('web'), $request->validated());
 
         return to_route('pages.profile')->with('status', 'Profile saved');
+    }
+
+    private function profileViewData(
+        User $target,
+        bool $owner,
+        Request $request,
+        UserProfiles $profiles,
+        JourneyProgress $progress,
+        HabitSchedules $schedules,
+    ): array {
+        $query = $target->trackers()->whereIn('type', ['journey', 'habit'])->whereNull('archived_at');
+
+        if ($owner) {
+            $query->latest('created_at')->orderBy('id');
+            $entriesCount = DB::table('entries')
+                ->join('trackers', 'trackers.id', '=', 'entries.tracker_id')
+                ->where('trackers.user_id', $target->id)
+                ->whereIn('trackers.type', ['journey', 'habit'])
+                ->whereNull('trackers.archived_at')
+                ->count();
+        } else {
+            $restrictedTrackers = ModerationAction::query()->select('target_id')
+                ->where('target_type', 'tracker')
+                ->where('action_type', 'restrict_distribution')
+                ->whereNull('revoked_at')
+                ->effectiveAt(now());
+            $restrictedEntries = ModerationAction::query()->select('target_id')
+                ->where('target_type', 'entry')
+                ->where('action_type', 'restrict_distribution')
+                ->whereNull('revoked_at')
+                ->effectiveAt(now());
+
+            $query->where('visibility', 'shared')
+                ->whereNotIn('id', $restrictedTrackers)
+                ->latest('id');
+
+            $entriesCount = DB::table('entries')
+                ->join('trackers', 'trackers.id', '=', 'entries.tracker_id')
+                ->where('trackers.user_id', $target->id)
+                ->whereIn('trackers.type', ['journey', 'habit'])
+                ->where('trackers.visibility', 'shared')
+                ->whereNull('trackers.archived_at')
+                ->where('entries.visibility', 'shared')
+                ->whereNotIn('trackers.id', $restrictedTrackers)
+                ->whereNotIn('entries.id', $restrictedEntries)
+                ->count();
+        }
+
+        $trackers = $query->with('category', 'tags')->paginate(12)->withQueryString();
+        $progress->addCardCounts($trackers, ! $owner);
+        $schedules->loadFor($trackers->getCollection());
+        $trackers->through(fn ($tracker) => (new TrackerResource($tracker))->resolve($request));
+
+        return [
+            'owner' => $owner,
+            'profile' => $profiles->profile($target, $owner),
+            'trackers' => $trackers,
+            'stats' => [
+                'trackers' => $trackers->total(),
+                'entries' => $entriesCount,
+            ],
+        ];
     }
 }

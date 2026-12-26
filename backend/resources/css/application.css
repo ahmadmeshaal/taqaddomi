@@ -10,6 +10,7 @@
 @import './user/reference/user-theme.css';
 @import './application/dashboard.css';
 @import './application/personal-dashboard.css';
+@import './application/personal-analytics.css';
 @import './application/integration.css';
 @import './application/profile.css';
 @import './application/settings.css';

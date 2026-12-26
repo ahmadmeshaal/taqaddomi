@@ -14,5 +14,6 @@
                 <label class="checkbox-row"><input type="checkbox" name="reviewed_visibility" value="1" required> {{ $ar ? 'أفهم أن حسابي سيكون خاصًا.' : 'I understand that my account will be private.' }}</label>
             </x-user.action>
         @endunless
+        <x-slot:footer><a class="font-bold text-[#58cc02] hover:text-[#46a302] underline underline-offset-4" href="{{ route('pages.login') }}">{{ $ar ? 'العودة لتسجيل الدخول' : 'Back to login' }}</a></x-slot:footer>
     </x-user.auth-card>
 </x-user.auth-shell>

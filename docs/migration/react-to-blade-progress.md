@@ -1,8 +1,23 @@
 # Migration checkpoint
 
-- Isolated branch `feature/user-blade` starts at `618bacd84267c8b334729e8c1dd80be38d4e629a`. Uncommitted U06.2 changes were copied here for migration. Original worktrees retain their changes.
-- The U06.2 frontend production build and TypeScript completed successfully before migration, with the existing chunk-size warning.
-- Admin uses the shared React entry point, a dedicated `/admin/*` router, administrative cookie, and two-factor verification endpoint. Preserve existing behavior.
-- User and Admin require separate asset entry points. User remember cookies are currently scoped to the API path. Test restoration across page and API requests before cutover.
-- The inventory identifies the authenticated shell’s four unavailable destinations separately from working features. No creator workspace was discovered.
-- Release gate remains open. Page parity, isolated workflow tests, responsive browser checks and React cleanup are pending.
+- **M01 (User Authentication and Laravel MVC Foundation): Completed.**
+  - Laravel Vite configuration (`backend/vite.config.js`) builds dedicated User entry points (`resources/css/user.css`, `resources/css/auth.css`, `resources/css/application.css`, `resources/js/user.js`) with production manifest at `backend/public/build/manifest.json`. Admin continues using the separate React `/admin/*` entry point.
+  - All M01 Blade auth routes and views are implemented and verified: `/`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-email`, `/change-password`, `/account/recover`, `/google/complete`, `/google/error`, and `/account/security`.
+  - Native form submissions (`POST /login`, `POST /register`, `POST /logout`, `POST /preferences`) and asynchronous fragment-token/API actions (`user-actions.js`, `user-recovery.js`) preserve Remember Me, CSRF protection, session regeneration, validation, authentication redirects, Arabic/English RTL/LTR, light/dark/system themes, and User/Admin session isolation.
+  - Parity updates applied to `google.blade.php` (readonly email, age/privacy intro, back-to-login link), `google-error.blade.php` (account recovery link), `restore.blade.php` (back-to-login link), and `security.blade.php` (set-password link for Google-only accounts, session policy summary, `expires_at`, and `remembered` indicator).
+- **M02 (User Profile, Settings, and Onboarding MVC Parity): Completed.**
+  - Updated [ProfilePageController.php](backend/app/Http/Controllers/Web/ProfilePageController.php) to compute real tracker and entry counts (respecting owner vs public visibility and moderation restrictions) and load paginated tracker cards for both personal (`/app/profile`) and public (`/users/{username}`) profiles.
+  - Extracted reusable `<x-user.tracker-card>` and `user/partials/profile-content.blade.php` shared across `profile.blade.php`, `public-profile.blade.php`, and `trackers/index.blade.php`.
+  - Updated `public-profile.blade.php` to match the styled `application.css` public-profile shell for both guests and authenticated visitors, preserving privacy projections, minor protections, and Arabic/English RTL/LTR + light/dark theme support.
+  - Verified settings (`settings.blade.php`: preferences, privacy, username, Google proof, personal data exports, account lifecycle) and onboarding (`onboarding.blade.php`: up to 10 active interests, save/complete/skip).
+- **M03 (Tracker and Progress Entry MVC Parity): Completed.**
+  - Updated [TrackerController.php](backend/app/Http/Controllers/User/TrackerController.php), [TrackerPageController.php](backend/app/Http/Controllers/Web/TrackerPageController.php), and [TrackerResource.php](backend/app/Http/Resources/User/TrackerResource.php) to include `habit_progress` on Blade tracker cards, category/tag/visibility filters and status counts on `/app/my-trackers`, and `HabitProgress::summary()` (current/longest streaks, period completion, schedule summary) on `/app/my-trackers/{id}`.
+  - Updated [fields.blade.php](backend/resources/views/user/trackers/fields.blade.php) with category, tags, visibility gating, and Habit schedule editing.
+  - Replaced legacy public tracker rendering with styled [detail-content.blade.php](backend/resources/views/user/trackers/partials/detail-content.blade.php) and [show.blade.php](backend/resources/views/user/trackers/show.blade.php) supporting guests, authenticated visitors, and owners across EN/AR RTL/LTR and light/dark/system themes.
+- **M04 (Personal Dashboard and Analytics MVC Parity): Completed.**
+  - Updated [dashboard.blade.php](backend/resources/views/user/dashboard.blade.php) with full parity for greeting, Weekly Rhythm, Today's Focus (with Habit progress & quick check-ins), Activity Calendar with month/date navigation, Progress overview (`tracker_counts`, `completed_periods`, `displayed month activity`), and Recent activity.
+  - Upgraded [analytics.blade.php](backend/resources/views/user/analytics.blade.php) and added [personal-analytics.css](backend/resources/css/application/personal-analytics.css) (imported in [application.css](backend/resources/css/application.css)) to provide date-range/type/interval/tracker filtering, previous-period comparisons, interactive Alpine.js metric bar chart + accessible data table, Habit scoring periods table, and paginated tracker & category breakdowns.
+  - Rebuilt production Vite assets (`npm --prefix backend run build`).
+- **Remaining:**
+  - Final React user-surface cleanup and live browser responsive verification.
+  - Blade views and controllers are implemented in the repository; dedicated milestone verification, responsive browser checks, and final React cleanup remain pending.

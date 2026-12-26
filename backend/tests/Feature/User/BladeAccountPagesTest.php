@@ -53,4 +53,143 @@ class BladeAccountPagesTest extends TestCase
         $this->assertAuthenticated('web');
         $this->assertGuest('admin');
     }
+
+    public function test_m01_auth_views_preferences_remember_me_and_logout(): void
+    {
+        $this->withoutVite();
+
+        foreach (['/forgot-password', '/reset-password', '/verify-email', '/account/recover', '/google/error'] as $path) {
+            $this->get($path)->assertOk()->assertDontSee('id="root"', false);
+        }
+        $this->get('/google/error')->assertSee(route('pages.recover'), false);
+
+        $this->withSession(['user_google_pending' => [
+            'full_name' => 'Google Tester', 'email' => 'google.tester@example.test', 'expires' => now()->addMinutes(10)->timestamp,
+        ]])->get('/google/complete')->assertOk()->assertSee('google.tester@example.test')->assertSee(route('pages.login'), false);
+
+        $this->from('/login')->post('/preferences', ['locale' => 'ar', 'theme' => 'dark'])->assertRedirect('/login');
+        $this->get('/login')->assertOk()->assertSee('lang="ar"', false)->assertSee('dir="rtl"', false)->assertSee('data-theme="dark"', false);
+
+        $this->from('/login')->post('/preferences', ['locale' => 'en', 'theme' => 'light'])->assertRedirect('/login');
+        $this->get('/login')->assertOk()->assertSee('lang="en"', false)->assertSee('dir="ltr"', false)->assertSee('data-theme="light"', false);
+
+        $user = \App\Models\Account\User::factory()->create(['username' => 'remember-owner', 'password' => 'Safe!Password123', 'account_visibility' => 'private']);
+        $login = $this->post('/login', ['identity' => $user->email, 'password' => 'Safe!Password123', 'remember' => '1'])->assertRedirect('/app');
+        $cookie = config('session.cookie');
+        $this->withUnencryptedCookie($cookie, $login->getCookie($cookie, false)->getValue());
+
+        $this->get('/account/security')->assertOk()->assertSee('Remember Me enabled');
+        $this->post('/logout')->assertRedirect('/login');
+        $this->assertGuest('web');
+    }
+
+    public function test_m02_profile_real_counts_tracker_cards_and_public_visibility(): void
+    {
+        $this->withoutVite();
+
+        $owner = \App\Models\Account\User::factory()->create([
+            'username' => 'public-m02', 'password' => 'Safe!Password123', 'date_of_birth' => '1990-01-01',
+            'email_verified_at' => now(), 'account_visibility' => 'public',
+            'bio' => 'Public bio', 'city' => 'Hidden city', 'profile_preferences' => ['show_bio' => true, 'show_city' => false],
+        ]);
+        $sharedTracker = \App\Models\Tracking\Tracker::factory()->create(['user_id' => $owner->id, 'type' => 'journey', 'title' => 'Shared Journey', 'visibility' => 'shared']);
+        $privateTracker = \App\Models\Tracking\Tracker::factory()->create(['user_id' => $owner->id, 'type' => 'journey', 'title' => 'Secret Journey', 'visibility' => 'private']);
+        \App\Models\Tracking\Entry::factory()->create(['tracker_id' => $sharedTracker->id, 'visibility' => 'shared']);
+        \App\Models\Tracking\Entry::factory()->create(['tracker_id' => $sharedTracker->id, 'visibility' => 'private']);
+        \App\Models\Tracking\Entry::factory()->create(['tracker_id' => $privateTracker->id, 'visibility' => 'private']);
+
+        // Guest viewing public profile sees only public bio, shared tracker, and public counts (1 tracker, 1 entry).
+        $this->get('/users/public-m02')->assertOk()
+            ->assertDontSee('id="root"', false)
+            ->assertSee('Public bio')->assertDontSee('Hidden city')
+            ->assertSee('Shared Journey')->assertDontSee('Secret Journey')
+            ->assertSee('1 متتبع · 1 إدخال');
+
+        // Owner viewing own profile sees all non-archived trackers and entries (2 trackers, 3 entries).
+        $login = $this->post('/login', ['identity' => $owner->email, 'password' => 'Safe!Password123'])->assertRedirect('/app');
+        $this->withUnencryptedCookie(config('session.cookie'), $login->getCookie(config('session.cookie'), false)->getValue());
+        $this->get('/app/profile')->assertOk()
+            ->assertSee('Shared Journey')->assertSee('Secret Journey')
+            ->assertSee('2 متتبع · 3 إدخال');
+    }
+
+    public function test_m03_habit_streaks_check_in_filters_and_public_tracker_blade(): void
+    {
+        $this->withoutVite();
+
+        $owner = \App\Models\Account\User::factory()->create([
+            'username' => 'tracker-m03', 'password' => 'Safe!Password123', 'date_of_birth' => '1990-01-01',
+            'email_verified_at' => now(), 'account_visibility' => 'public',
+        ]);
+        $category = \App\Models\Tracking\Category::factory()->create(['is_active' => true, 'name_en' => 'Focus', 'name_ar' => 'تركيز']);
+        $login = $this->post('/login', ['identity' => $owner->email, 'password' => 'Safe!Password123'])->assertRedirect('/app');
+        $this->withUnencryptedCookie(config('session.cookie'), $login->getCookie(config('session.cookie'), false)->getValue());
+
+        $this->post('/app/my-trackers', [
+            'type' => 'habit', 'title' => 'Daily Walk', 'visibility' => 'public', 'category_id' => $category->id,
+            'schedule' => ['rule_type' => 'daily'],
+        ])->assertRedirect();
+        $habit = $owner->trackers()->where('title', 'Daily Walk')->firstOrFail();
+
+        $this->get('/app/my-trackers?visibility=public&category_id='.$category->id)->assertOk()->assertSee('Daily Walk');
+        $this->get('/app/add-entry')->assertOk()->assertSee('Daily Walk');
+
+        $this->post('/app/my-trackers/'.$habit->id.'/check-in', [
+            'request_key' => (string) \Illuminate\Support\Str::uuid(),
+            'activity_date' => $habit->localToday()->toDateString(),
+        ])->assertRedirect('/app/my-trackers/'.$habit->id);
+
+        $this->get('/app/my-trackers/'.$habit->id)->assertOk()
+            ->assertSee('السلسلة الحالية')
+            ->assertSee('أطول سلسلة')
+            ->assertSee('1 / 1');
+
+        // Public tracker view for guest hides private entries and shows shared tracker.
+        \App\Models\Tracking\Entry::factory()->create(['tracker_id' => $habit->id, 'title' => 'Shared Note', 'visibility' => 'shared']);
+        \App\Models\Tracking\Entry::factory()->create(['tracker_id' => $habit->id, 'title' => 'Private Note', 'visibility' => 'private']);
+        $this->post('/logout')->assertRedirect('/login');
+
+        $this->get('/trackers/'.$habit->id)->assertOk()
+            ->assertDontSee('id="root"', false)
+            ->assertSee('Daily Walk')
+            ->assertSee('Shared Note')
+            ->assertDontSee('Private Note');
+    }
+
+    public function test_m04_dashboard_activity_calendar_overview_and_analytics_blade(): void
+    {
+        $this->withoutVite();
+
+        $owner = \App\Models\Account\User::factory()->create([
+            'username' => 'dash-m04', 'password' => 'Safe!Password123', 'date_of_birth' => '1990-01-01',
+        ]);
+        $category = \App\Models\Tracking\Category::factory()->create(['is_active' => true, 'name_en' => 'Health', 'name_ar' => 'صحة']);
+        $journey = \App\Models\Tracking\Tracker::factory()->create(['user_id' => $owner->id, 'type' => 'journey', 'title' => 'Morning Run', 'category_id' => $category->id]);
+        \App\Models\Tracking\Entry::factory()->create(['tracker_id' => $journey->id, 'title' => 'Ran 5k', 'duration_minutes' => 30]);
+
+        $login = $this->post('/login', ['identity' => $owner->email, 'password' => 'Safe!Password123'])->assertRedirect('/app');
+        $this->withUnencryptedCookie(config('session.cookie'), $login->getCookie(config('session.cookie'), false)->getValue());
+
+        $this->get('/app?range=7&interval=day')->assertOk()
+            ->assertDontSee('id="root"', false)
+            ->assertSee('إيقاع الأسبوع')
+            ->assertSee('تقويم النشاط')
+            ->assertSee('ملخص التقدم')
+            ->assertSee('تحليلاتك الشخصية')
+            ->assertSee('النشاط حسب المتتبع')
+            ->assertSee('النشاط حسب التصنيف')
+            ->assertSee('Morning Run')
+            ->assertSee('صحة');
+
+        $this->from('/app')->post('/preferences', ['locale' => 'en', 'theme' => 'dark'])->assertRedirect('/app');
+        $this->get('/app?range=30&type=journey&tracker_id='.$journey->id)->assertOk()
+            ->assertSee('Weekly rhythm')
+            ->assertSee('Activity Calendar')
+            ->assertSee('Progress overview')
+            ->assertSee('Personal analytics')
+            ->assertSee('Clear tracker filter')
+            ->assertSee('Habit scoring periods')
+            ->assertSee('Activity by category')
+            ->assertSee('Health');
+    }
 }

@@ -7,7 +7,11 @@ use App\Http\Requests\User\JourneyEntryRequest;
 use App\Http\Requests\User\TrackerRequest;
 use App\Http\Resources\User\JourneyEntryResource;
 use App\Http\Resources\User\TrackerResource;
+use App\Models\Tracking\Category;
+use App\Models\Tracking\Tag;
+use App\Services\Account\UserProfiles;
 use App\Services\Tracking\HabitCalendar;
+use App\Services\Tracking\HabitProgress;
 use App\Services\Tracking\HabitSchedules;
 use App\Services\Tracking\JourneyEntries;
 use App\Services\Tracking\JourneyEntryAccess;
@@ -17,7 +21,7 @@ use Illuminate\Http\Request;
 
 class TrackerPageController extends Controller
 {
-    public function show(Request $request, int $id, JourneyEntryAccess $access, JourneyProgress $progress, HabitCalendar $habits, HabitSchedules $schedules)
+    public function show(Request $request, int $id, JourneyEntryAccess $access, JourneyProgress $progress, HabitCalendar $habits, HabitSchedules $schedules, HabitProgress $habitProgress, UserProfiles $profiles)
     {
         $public = $request->routeIs('pages.public-tracker');
         if ($public) {
@@ -37,8 +41,18 @@ class TrackerPageController extends Controller
             return (new JourneyEntryResource($entry->setRelation('tracker', $tracker)))->resolve($request);
         });
 
-        return view('user.trackers.show', ['tracker' => (new TrackerResource($tracker))->resolve($request),
-            'entries' => $entries, 'calendar' => $calendar]);
+        $resolved = (new TrackerResource($tracker))->resolve($request);
+        $habitSummary = (! $public && $resolved['owner'] && $tracker->isHabit()) ? $habitProgress->summary($tracker) : null;
+
+        return view('user.trackers.show', [
+            'tracker' => $resolved,
+            'entries' => $entries,
+            'calendar' => $calendar,
+            'habitProgress' => $habitSummary,
+            'categories' => $resolved['owner'] ? Category::active()->orderBy('id')->get(['id', 'name_en', 'name_ar']) : collect(),
+            'tags' => $resolved['owner'] ? Tag::where('is_active', true)->orderBy('name')->get(['id', 'name']) : collect(),
+            'canShare' => $resolved['owner'] && $profiles->publiclyVisible($viewer),
+        ]);
     }
 
     public function checkIn(Request $request, int $id, JourneyEntries $entries)

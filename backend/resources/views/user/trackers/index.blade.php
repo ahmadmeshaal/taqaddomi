@@ -33,10 +33,37 @@
         <label>{{ $t('Status', 'الحالة') }}
             <select name="status">
                 @foreach(['all' => $t('All', 'الكل'), 'active' => $t('Active', 'نشط'), 'completed' => $t('Completed', 'مكتمل'), 'archived' => $t('Archived', 'مؤرشف')] as $value => $label)
-                    <option value="{{ $value }}" @selected($filter('status', 'all') === $value)>{{ $label }}</option>
+                    <option value="{{ $value }}" @selected($filter('status', 'all') === $value)>{{ $label }}@if(isset($counts[$value])) ({{ $counts[$value] }})@endif</option>
                 @endforeach
             </select>
         </label>
+        <label>{{ $t('Visibility', 'الظهور') }}
+            <select name="visibility">
+                <option value="">{{ $t('All', 'الكل') }}</option>
+                <option value="private" @selected($filter('visibility') === 'private')>{{ $t('Private', 'خاص') }}</option>
+                <option value="public" @selected($filter('visibility') === 'public')>{{ $t('Public', 'عام') }}</option>
+            </select>
+        </label>
+        @if(isset($categories) && $categories->isNotEmpty())
+            <label>{{ $t('Category', 'الفئة') }}
+                <select name="category_id">
+                    <option value="">{{ $t('All', 'الكل') }}</option>
+                    @foreach($categories as $category)
+                        <option value="{{ $category->id }}" @selected((string) $filter('category_id') === (string) $category->id)>{{ $ar ? $category->name_ar : $category->name_en }}</option>
+                    @endforeach
+                </select>
+            </label>
+        @endif
+        @if(isset($tags) && $tags->isNotEmpty())
+            <label>{{ $t('Tag', 'الوسم') }}
+                <select name="tag_id">
+                    <option value="">{{ $t('All', 'الكل') }}</option>
+                    @foreach($tags as $tag)
+                        <option value="{{ $tag->id }}" @selected((string) $filter('tag_id') === (string) $tag->id)>{{ $tag->name }}</option>
+                    @endforeach
+                </select>
+            </label>
+        @endif
         <label>{{ $t('Sort', 'الترتيب') }}
             <select name="sort">
                 @foreach(['recent' => $t('Newest', 'الأحدث'), 'oldest' => $t('Oldest', 'الأقدم'), 'title' => $t('Title', 'الاسم')] as $value => $label)
@@ -54,21 +81,7 @@
     @else
         <div class="tracker-grid">
             @foreach($trackers as $tracker)
-                @php
-                    $category = $tracker['category'] ? ($ar ? $tracker['category']['name_ar'] : $tracker['category']['name_en']) : null;
-                    $href = route('pages.tracker', $tracker['id']).($addEntry ? '#add-entry' : '');
-                @endphp
-                <article class="tracker-card">
-                    <span class="today-tracker-icon"><span class="icon" aria-hidden="true">{{ $tracker['type'] === 'habit' ? 'spa' : 'track_changes' }}</span></span>
-                    <div class="tracker-card-copy">
-                        <h2><a href="{{ $href }}">{{ $tracker['title'] }}</a></h2>
-                        <small>{{ $typeLabel($tracker['type']) }} · {{ $statusLabel($tracker['status'] ?? 'active') }}@if($category) · {{ $category }}@endif</small>
-                        @if($tracker['entry_count'] !== null)<small>{{ $tracker['entry_count'] }} {{ $t($tracker['entry_count'] === 1 ? 'entry' : 'entries', 'إدخال') }}</small>@endif
-                    </div>
-                    @if($addEntry)
-                        <a class="today-tracker-action" href="{{ $href }}"><span class="icon" aria-hidden="true">add</span>{{ $t('Add entry', 'إضافة تقدم') }}</a>
-                    @endif
-                </article>
+                <x-user.tracker-card :tracker="$tracker" :add-entry="$addEntry" />
             @endforeach
         </div>
 

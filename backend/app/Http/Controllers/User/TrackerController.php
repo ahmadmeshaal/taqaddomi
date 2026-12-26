@@ -75,7 +75,19 @@ class TrackerController extends Controller
         if ($request->routeIs('pages.trackers', 'pages.add-entry')) {
             $page->through(fn ($tracker) => (new TrackerResource($tracker))->resolve($request));
 
-            return view('user.trackers.index', ['trackers' => $page, 'addEntry' => $request->routeIs('pages.add-entry')]);
+            return view('user.trackers.index', [
+                'trackers' => $page,
+                'addEntry' => $request->routeIs('pages.add-entry'),
+                'categories' => \App\Models\Tracking\Category::active()->orderBy('id')->get(['id', 'name_en', 'name_ar']),
+                'tags' => Tag::where('is_active', true)->orderBy('name')->get(['id', 'name']),
+                'canShare' => $ownerCanShare,
+                'counts' => [
+                    'all' => (clone $owned)->whereNull('archived_at')->count(),
+                    'active' => (clone $owned)->active()->count(),
+                    'completed' => (clone $owned)->whereNull('archived_at')->completed()->count(),
+                    'archived' => (clone $owned)->archived()->count(),
+                ],
+            ]);
         }
 
         return TrackerResource::collection($page)
