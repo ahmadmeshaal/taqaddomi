@@ -50,6 +50,9 @@
         </div>
         @if($owner)
             <button class="btn-tactile-white tracker-edit-button" type="button" onclick="document.getElementById('edit-tracker').showModal()"><span class="icon" aria-hidden="true">edit</span>{{ $t('Edit Tracker', 'تعديل المتتبع') }}</button>
+        @elseif(($trackerFollowed ?? null) !== null)
+            <x-user.social-action :route="route('pages.relationships.tracker-change', ['tracker' => $tracker['id'], 'operation' => $trackerFollowed ? 'unfollow' : 'follow'])"
+                :label="$trackerFollowed ? $t('Unfollow tracker', 'إلغاء متابعة المتتبع') : $t('Follow tracker', 'متابعة المتتبع')" :primary="!$trackerFollowed" />
         @endif
     </header>
     <section class="profile-panel tracker-information">

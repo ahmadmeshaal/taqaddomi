@@ -17,6 +17,7 @@ use App\Services\Tracking\JourneyEntries;
 use App\Services\Tracking\JourneyEntryAccess;
 use App\Services\Tracking\JourneyProgress;
 use App\Services\Tracking\ManageTrackers;
+use App\Services\Tracking\TrackerFollows;
 use Illuminate\Http\Request;
 
 class TrackerPageController extends Controller
@@ -52,6 +53,7 @@ class TrackerPageController extends Controller
             'categories' => $resolved['owner'] ? Category::active()->orderBy('id')->get(['id', 'name_en', 'name_ar']) : collect(),
             'tags' => $resolved['owner'] ? Tag::where('is_active', true)->orderBy('name')->get(['id', 'name']) : collect(),
             'canShare' => $resolved['owner'] && $profiles->publiclyVisible($viewer),
+            'trackerFollowed' => app(TrackerFollows::class)->state($viewer, $tracker),
         ]);
     }
 

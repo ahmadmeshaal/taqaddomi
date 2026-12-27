@@ -1,0 +1,27 @@
+.user-app-root .social-relationships .profile-panel { margin-block-start: 18px; }
+.user-app-root .social-relationships .social-tabs,
+.user-app-root .social-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.user-app-root .social-actions { align-items: center; }
+.user-app-root .social-lookup { padding-block-start: 12px; font-size: 12px; }
+.user-app-root .social-lookup input {
+  max-width: 100%; min-height: 36px; padding: 5px 8px;
+  border: 2px solid var(--user-control-border); border-radius: 10px;
+  color: var(--user-text); background: var(--user-surface);
+}
+.user-app-root .social-lookup button { padding: 6px 11px; }
+.user-app-root .social-relationships .profile-panel > a,
+.user-app-root .social-lookup > a { color: var(--user-accent-text); font-weight: 800; }
+.user-app-root .social-stat-link:focus-visible { outline-offset: -2px; }
+.user-app-root .social-action { margin: 0; }
+.user-app-root .social-action button { min-height: 36px; padding: 6px 11px; font-size: 11px; }
+.user-app-root .social-person { flex-wrap: wrap; border-color: var(--user-border); }
+.user-app-root .social-person .person-avatar { background: var(--user-accent-surface); color: var(--user-accent-text); }
+.user-app-root .social-person .person-copy { overflow-wrap: anywhere; font-weight: 800; }
+.user-app-root .social-person a,
+.user-app-root .social-stat-link { color: var(--user-text); }
+.user-app-root .social-relationships .social-tab,
+.user-app-root .social-stat-link { text-decoration: none; }
+.user-app-root .social-stat-link:hover { background: var(--user-accent-surface); }
+.user-app-root :is(.social-relationships a, .social-action button, .social-stat-link):focus-visible {
+  outline: 2px solid var(--user-accent-text); outline-offset: 2px;
+}

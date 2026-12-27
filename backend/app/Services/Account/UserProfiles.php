@@ -31,8 +31,7 @@ class UserProfiles
             return false;
         }
 
-        return ! $viewer || ! DB::table('blocks')->where(fn ($q) => $q->where('blocker_id', $viewer->id)->where('blocked_id', $user->id))
-            ->orWhere(fn ($q) => $q->where('blocker_id', $user->id)->where('blocked_id', $viewer->id))->exists();
+        return ! $viewer || ! app(SocialBlocks::class)->between($viewer->id, $user->id);
     }
 
     public function profile(User $user, bool $owner = false): array

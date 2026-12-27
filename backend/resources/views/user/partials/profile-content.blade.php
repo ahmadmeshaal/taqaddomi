@@ -38,6 +38,8 @@
             </div>
             @if($owner)
                 <button class="btn-tactile-white edit-profile-button" type="button" @click="$refs.editor.showModal()"><span class="icon" aria-hidden="true">edit</span>{{ $t('Edit Profile', 'تعديل الملف') }}</button>
+            @elseif($canFollow ?? false)
+                <x-user.user-follow-actions :target="$profile['username']" :state="$followState" :request-approval="!auth('web')->user()->isAdult()" />
             @endif
         </div>
     </section>
@@ -51,11 +53,19 @@
             <span class="stat-icon icon" aria-hidden="true">edit_note</span>
             <div><strong>{{ $stats['entries'] }}</strong><small>{{ $t('Entries', 'الإدخالات') }}</small></div>
         </article>
-        @foreach([['public', 'منشورات المجتمع', 'Community posts'], ['person_add', 'المتابَعون', 'Following'], ['groups', 'المتابِعون', 'Followers']] as [$icon, $arLabel, $en])
-            <article class="profile-stat">
+        <article class="profile-stat">
+            <span class="stat-icon icon" aria-hidden="true">public</span>
+            <div><strong aria-label="{{ $t('Unavailable', 'غير متاح') }}">—</strong><small>{{ $t('Community posts', 'منشورات المجتمع') }}</small></div>
+        </article>
+        @foreach(['following' => ['person_add', 'المتابَعون', 'Following'], 'followers' => ['groups', 'المتابِعون', 'Followers']] as $key => [$icon, $arLabel, $en])
+            @if($owner)
+                <a class="profile-stat social-stat-link" href="{{ route('pages.relationships', ['section' => $key]) }}">
+            @else
+                <article class="profile-stat">
+            @endif
                 <span class="stat-icon icon" aria-hidden="true">{{ $icon }}</span>
-                <div><strong aria-label="{{ $t('Unavailable', 'غير متاح') }}">—</strong><small>{{ $ar ? $arLabel : $en }}</small></div>
-            </article>
+                <div><strong>{{ $stats[$key] }}</strong><small>{{ $ar ? $arLabel : $en }}</small></div>
+            @if($owner)</a>@else</article>@endif
         @endforeach
     </section>
 

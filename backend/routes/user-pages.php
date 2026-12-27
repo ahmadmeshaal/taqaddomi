@@ -2,10 +2,11 @@
 
 use App\Http\Controllers\User\AuthController;
 use App\Http\Controllers\User\PersonalDashboardController;
-use App\Http\Controllers\Web\ProfilePageController;
-use App\Http\Controllers\Web\UserPageController;
-use App\Http\Controllers\Web\TrackerPageController;
 use App\Http\Controllers\User\TrackerController;
+use App\Http\Controllers\Web\ProfilePageController;
+use App\Http\Controllers\Web\SocialRelationshipController;
+use App\Http\Controllers\Web\TrackerPageController;
+use App\Http\Controllers\Web\UserPageController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/preferences', [UserPageController::class, 'preferences'])->middleware('throttle:user-profile-write')->name('preferences');
@@ -25,6 +26,17 @@ Route::get('/users/{username}', [ProfilePageController::class, 'publicProfile'])
 Route::get('/trackers/{id}', [TrackerPageController::class, 'show'])->whereNumber('id')->middleware('throttle:user-auth-read')->name('public-tracker');
 
 Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group(function () {
+    Route::get('/app/relationships/lookup', [SocialRelationshipController::class, 'lookup'])->name('relationships.lookup');
+    Route::get('/app/relationships/trackers', [SocialRelationshipController::class, 'trackers'])->name('relationships.trackers');
+    Route::get('/app/relationships/people/{username}', [SocialRelationshipController::class, 'person'])->name('relationships.person');
+    Route::get('/app/relationships/{section?}', [SocialRelationshipController::class, 'index'])
+        ->whereIn('section', ['followers', 'following', 'incoming', 'outgoing', 'blocked'])->name('relationships');
+    Route::middleware('throttle:user-profile-write')->group(function () {
+        Route::post('/app/relationships/people/{target}/{operation}', [SocialRelationshipController::class, 'change'])
+            ->whereIn('operation', ['follow', 'unfollow', 'accept', 'reject', 'cancel', 'remove', 'block', 'unblock'])->name('relationships.change');
+        Route::post('/app/relationships/trackers/{tracker}/{operation}', [SocialRelationshipController::class, 'tracker'])
+            ->whereNumber('tracker')->whereIn('operation', ['follow', 'unfollow'])->name('relationships.tracker-change');
+    });
     Route::get('/app/profile', [ProfilePageController::class, 'show'])->name('profile');
     Route::view('/change-password', 'user.auth.recovery', ['mode' => 'change'])->name('change');
     Route::get('/app/settings', [ProfilePageController::class, 'settings'])->name('settings');

@@ -7,7 +7,9 @@ use App\Http\Requests\User\ProfileUpdateRequest;
 use App\Http\Resources\User\TrackerResource;
 use App\Models\Account\User;
 use App\Models\Moderation\ModerationAction;
+use App\Policies\SocialRelationshipPolicy;
 use App\Services\Account\UserProfiles;
+use App\Services\Account\UserRelationships;
 use App\Services\Tracking\HabitSchedules;
 use App\Services\Tracking\JourneyProgress;
 use Illuminate\Http\Request;
@@ -126,14 +128,21 @@ class ProfilePageController extends Controller
         $progress->addCardCounts($trackers, ! $owner);
         $schedules->loadFor($trackers->getCollection());
         $trackers->through(fn ($tracker) => (new TrackerResource($tracker))->resolve($request));
+        $viewer = $request->user('web');
+        $relationships = app(UserRelationships::class);
+        $canFollow = ! $owner && $viewer && app(SocialRelationshipPolicy::class)->followUser($viewer, $target);
 
         return [
             'owner' => $owner,
             'profile' => $profiles->profile($target, $owner),
             'trackers' => $trackers,
+            'canFollow' => $canFollow,
+            'followState' => $canFollow ? $relationships->state($viewer, $target) : null,
             'stats' => [
                 'trackers' => $trackers->total(),
                 'entries' => $entriesCount,
+                'followers' => $relationships->people($target, 'followers', $viewer)->count(),
+                'following' => $relationships->people($target, 'following', $viewer)->count(),
             ],
         ];
     }

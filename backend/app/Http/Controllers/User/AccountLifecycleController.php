@@ -10,6 +10,7 @@ use App\Services\Account\PersonalExportFiles;
 use App\Services\Account\UserAccountProof;
 use App\Services\Account\UserPassword;
 use App\Services\Account\UserProfiles;
+use App\Services\Account\UserRelationships;
 use App\Services\Account\UserSessions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -29,6 +30,7 @@ class AccountLifecycleController extends Controller
             $user->forceFill($data['action'] === 'delete'
                 ? ['account_status' => 'pending_deletion', 'deletion_requested_at' => now()]
                 : ['account_status' => 'deactivated', 'deactivated_at' => now()])->save();
+            app(UserRelationships::class)->clearLocked($user);
             app(AccountAccess::class)->invalidateLocked($user);
             DB::table('reminders')->where('user_id', $user->id)->update(['is_active' => false, 'next_run_at' => null]);
             $settings = app(UserProfiles::class)->settings($user);
@@ -89,6 +91,8 @@ class AccountLifecycleController extends Controller
                     && $user->deletion_requested_at?->copy()->addDays(config('user_auth.deletion_cancellation_days'))->isFuture()), 409);
             // Clear only voluntary state. Never erase administrative actions/restrictions.
             app(UserProfiles::class)->makeContentPrivate($user);
+            // Also clear legacy follows from accounts deactivated before U07.
+            app(UserRelationships::class)->clearLocked($user);
             $user->forceFill(['account_status' => 'active', 'deactivated_at' => null, 'deletion_requested_at' => null, 'account_visibility' => 'private'])->save();
             if (! app(AccountAccess::class)->permits($user)) {
                 abort(403);
