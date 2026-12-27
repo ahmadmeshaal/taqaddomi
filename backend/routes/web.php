@@ -11,11 +11,11 @@ Route::middleware([UserSessionAccess::class, \App\Http\Middleware\UserPageLocale
 
 Route::get('/', function (\Illuminate\Http\Request $request) {
     if ($request->acceptsHtml() && ! $request->acceptsAnyContentType() && ! $request->expectsJson()) {
-        return to_route($request->user('web') ? 'pages.dashboard' : 'pages.login');
+        return $request->user('web') ? to_route('pages.dashboard') : view('user.landing');
     }
 
     return response()->json([
         'success' => true,
         'message' => 'Taqaddomi API.',
     ]);
-});
+})->middleware([UserSessionAccess::class, \App\Http\Middleware\UserPageLocale::class]);

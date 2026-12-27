@@ -1,0 +1,31 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+@import '@fontsource/tajawal/400.css';
+@import '@fontsource/tajawal/500.css';
+@import '@fontsource/tajawal/700.css';
+@import 'material-symbols/outlined.css';
+@import './landing/reference-utilities.css';
+@import './landing/reference-page.css';
+
+html { scroll-behavior: smooth; overflow-x: clip; }
+body.landing-root { max-width: 100%; overflow-x: clip; }
+.landing-root main > section { overflow-x: hidden; }
+.landing-root [class*="-right-16"][class*="w-56"] { right: 0; }
+.landing-root .public-navbar { min-height: 62px; }
+.landing-root main > section:first-child .btn-tactile-green,
+.landing-root main > section:first-child .btn-tactile-white { white-space: nowrap; }
+.landing-root .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; line-height: 1; letter-spacing: normal; text-transform: none; white-space: nowrap; direction: ltr; }
+.landing-root :focus-visible { outline: 3px solid #347a01; outline-offset: 3px; }
+.landing-root [dir=rtl], html[dir=rtl] .landing-root { font-family: Tajawal, 'Plus Jakarta Sans', sans-serif; }
+html[dir=rtl] .landing-root main,
+html[dir=rtl] .landing-root footer { font-family: 'Plus Jakarta Sans', sans-serif; }
+.landing-root .mobile-language { display: none; }
+@media (max-width: 1024px) { .landing-root .public-navbar nav { display: none; } }
+@media (max-width: 639px) {
+  .landing-root .public-navbar .mobile-language { display: inline-flex; }
+  .landing-root .public-navbar > div { padding-inline: 12px; gap: 6px; flex-wrap: nowrap; }
+  .landing-root .public-navbar > div > a { gap: 6px; }
+  .landing-root .public-navbar form { gap: 6px; }
+  .landing-root .public-navbar .btn-tactile-green { padding-inline: 12px; }
+}
+@media (max-width: 359px) { .landing-root .public-navbar > div { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .landing-root *, .landing-root *::before, .landing-root *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

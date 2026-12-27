@@ -10,6 +10,18 @@ class BladeAccountPagesTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_landing_is_available_to_guests_and_keeps_root_api_and_user_redirects(): void
+    {
+        $this->withoutVite();
+        $this->get('/', ['Accept' => 'text/html'])->assertOk()->assertViewIs('user.landing')
+            ->assertSee('id="tracker-types"', false)->assertSee('id="community-feed"', false)
+            ->assertSee('id="pricing-faq"', false)->assertSee('id="faq"', false);
+        $this->getJson('/')->assertOk()->assertJsonPath('message', 'Taqaddomi API.');
+
+        $user = \App\Models\Account\User::factory()->create();
+        $this->actingAs($user, 'web')->get('/', ['Accept' => 'text/html'])->assertRedirect('/app');
+    }
+
     public function test_guest_forms_render_without_react_and_dashboard_requires_authentication(): void
     {
         $this->withoutVite();
@@ -33,6 +45,9 @@ class BladeAccountPagesTest extends TestCase
         }
         $this->post('/app/my-trackers', ['type' => 'journey', 'title' => 'Reading log'])->assertRedirect();
         $tracker = $user->trackers()->firstOrFail();
+        $this->get('/app')->assertOk()->assertSee('type="search" name="q"', false);
+        $this->get('/app/my-trackers?q=Reading')->assertOk()->assertSee('Reading log');
+        $this->get('/app/my-trackers?q=Missing')->assertOk()->assertDontSee('Reading log');
         $this->get('/app/my-trackers/'.$tracker->id)->assertOk()->assertSee('Reading log');
         $this->post('/app/my-trackers/'.$tracker->id.'/entries', ['content' => 'Read a chapter'])->assertRedirect();
         $this->get('/app/my-trackers/'.$tracker->id)->assertOk()->assertSee('Read a chapter');

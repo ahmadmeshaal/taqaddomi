@@ -1,0 +1,14 @@
+.user-app-root .auth-card .field-control { position: relative; }
+.user-app-root .auth-card .field-control .auth-field-icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--user-muted);
+  pointer-events: none;
+}
+.user-app-root .auth-card .field-control:has(.auth-field-icon) input { padding-inline-start: 44px !important; }
+.user-app-root .auth-card form[data-user-action] { display: flex; flex-direction: column; gap: 16px; }
+.user-app-root .auth-card form[data-user-action] .field { margin: 0; }
+.user-app-root .auth-card form[data-user-action] .primary { width: 100%; min-height: 56px; margin-top: 4px; }
+.user-app-root .auth-card > p { margin-top: 16px; }

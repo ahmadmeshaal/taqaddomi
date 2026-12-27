@@ -77,9 +77,13 @@
                     @if($trackers->isEmpty())
                         <p class="people-empty">{{ $t('No trackers to show.', 'لا توجد متتبعات لعرضها.') }}</p>
                     @else
-                        <div class="tracker-grid">
+                        <div class="profile-tracker-list">
                             @foreach($trackers as $tracker)
-                                <x-user.tracker-card :tracker="$tracker" :public="!$owner" />
+                                <a class="person-row profile-tracker-row" href="{{ route($owner ? 'pages.tracker' : 'pages.public-tracker', $tracker['id']) }}">
+                                    <span class="person-avatar icon" aria-hidden="true">{{ $tracker['type'] === 'habit' ? 'spa' : 'track_changes' }}</span>
+                                    <span class="person-copy"><strong>{{ $tracker['title'] }}</strong><small>{{ $tracker['type'] === 'habit' ? $t('Habit', 'عادة') : $t('Journey', 'رحلة') }}@if($tracker['entry_count'] !== null) · {{ $tracker['entry_count'] }} {{ $t('entries', 'إدخالات') }}@endif</small></span>
+                                    <span class="icon" aria-hidden="true">{{ $ar ? 'arrow_back' : 'arrow_forward' }}</span>
+                                </a>
                             @endforeach
                         </div>
                         @if($trackers->hasPages())

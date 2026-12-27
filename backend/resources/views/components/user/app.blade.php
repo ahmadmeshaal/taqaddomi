@@ -67,10 +67,10 @@
 
   <div class="main-area">
     <header class="topbar" x-data="{ accountOpen: false }" @keydown.escape="if (accountOpen) { accountOpen = false; $refs.accountTrigger.focus() }">
-      <label class="search">
+      <form class="search" method="get" action="{{ route('pages.trackers') }}" role="search">
         <span class="icon" aria-hidden="true">search</span>
-        <input type="search" disabled placeholder="{{ $ar ? 'البحث غير متاح بعد' : 'Search trackers, habits, streaks...' }}" aria-label="{{ $ar ? 'البحث غير متاح بعد' : 'Search is not available yet' }}">
-      </label>
+        <input type="search" name="q" value="{{ $current === 'my-trackers' ? request('q', '') : '' }}" maxlength="150" placeholder="{{ $ar ? 'ابحث في المتتبعات والعادات...' : 'Search trackers, habits, streaks...' }}" aria-label="{{ $ar ? 'ابحث في متتبعاتك' : 'Search your trackers' }}">
+      </form>
       <div class="top-actions">
         <form method="post" action="{{ route('pages.preferences') }}" class="top-actions" style="display:contents">
           @csrf

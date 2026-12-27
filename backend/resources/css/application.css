@@ -15,6 +15,9 @@
 @import './application/profile.css';
 @import './application/settings.css';
 @import './application/tracker-dialog.css';
+@import './application/entry-composer.css';
+@import './application/auth-flow.css';
+@import './application/ui04-parity.css';
 @import './user/consistency.css';
 body { margin: 0; }
 html { line-height: 1.5; }

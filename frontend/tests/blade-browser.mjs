@@ -13,7 +13,8 @@ const directory = mkdtempSync(join(tmpdir(), 'taqaddomi-blade-test-'))
 const m061 = process.env.BLADE_TEST_M061 === '1'
 const m062 = process.env.BLADE_TEST_M062 === '1'
 const trackerDialog = process.env.BLADE_TEST_TRACKER_DIALOG === '1'
-const isolatedStorage = m061 || m062 || trackerDialog
+const restoration = process.env.BLADE_TEST_UI_RESTORATION === '1'
+const isolatedStorage = m061 || m062 || trackerDialog || restoration
 const database = join(directory, 'browser.sqlite')
 writeFileSync(database, '')
 const portProbe = createServer()
@@ -38,7 +39,7 @@ if (isolatedStorage) options.push('-d', 'variables_order=EGPCS')
 const run = args => execFileSync(php, [...options, ...args], { cwd: backend, env, stdio: ['ignore','pipe','pipe'] })
 run(['-r', String.raw`require 'vendor/autoload.php'; $app = require 'bootstrap/app.php'; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if (!app()->environment('testing') || config('database.default') !== 'sqlite' || realpath(DB::connection()->getDatabaseName()) !== realpath(getenv('DB_DATABASE'))) exit(3);
-if ((getenv('BLADE_TEST_M061') || getenv('BLADE_TEST_M062') || getenv('BLADE_TEST_TRACKER_DIALOG')) && realpath(storage_path()) !== realpath(getenv('LARAVEL_STORAGE_PATH'))) exit(4);`])
+if ((getenv('BLADE_TEST_M061') || getenv('BLADE_TEST_M062') || getenv('BLADE_TEST_TRACKER_DIALOG') || getenv('BLADE_TEST_UI_RESTORATION')) && realpath(storage_path()) !== realpath(getenv('LARAVEL_STORAGE_PATH'))) exit(4);`])
 run(['artisan', 'migrate', '--force'])
 const publicTracker = run(['-r', String.raw`require 'vendor/autoload.php'; $app = require 'bootstrap/app.php'; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
 if (!app()->environment('testing') || realpath(DB::connection()->getDatabaseName()) !== realpath(getenv('DB_DATABASE'))) exit(3);
@@ -121,7 +122,7 @@ try {
     for (const path of ['/login','/register','/forgot-password','/reset-password','/verify-email','/account/recover','/google/error','/users/visual.public','/trackers/'+publicTracker]) await go(path)
     const pending = await page.goto(origin + '/google/complete')
     assert.equal(pending.status(),410,'Google completion must require pending identity proof')
-  } else if (!m061 && !trackerDialog) for (const path of ['/login','/register','/forgot-password','/reset-password','/verify-email','/account/recover','/google/error']) {
+  } else if (!m061 && !trackerDialog && !restoration) for (const path of ['/login','/register','/forgot-password','/reset-password','/verify-email','/account/recover','/google/error']) {
     await go(path)
     for (const width of [390,768,1440]) {
       await page.setViewportSize({width,height:900})
@@ -133,7 +134,58 @@ try {
   await page.locator('[name=password]').fill(password)
   await page.locator('form[action$="/login"] button[type=submit]').click()
   await page.waitForURL('**/app')
-  if (trackerDialog) {
+  if (restoration) {
+    await go('/app/my-trackers')
+    if (await page.locator('html').getAttribute('lang') !== 'en') {
+      await page.locator('.topbar .language').click()
+      await page.waitForFunction(() => document.documentElement.lang === 'en')
+    }
+    await page.locator('button[onclick*="create-tracker"]').click()
+    await page.locator('#create-tracker [name=title]').fill('Restoration journey')
+    await page.locator('#create-tracker button[type=submit]').click()
+    await page.waitForURL(/\/app\/my-trackers\/\d+$/)
+    const detail = new URL(page.url()).pathname
+    await go('/app/my-trackers')
+    const card = page.locator('.tracker-card').filter({hasText:'Restoration journey'})
+    await capture('/app/my-trackers','restored-tracker-list',false)
+    await card.locator('.tracker-card-add-entry').click()
+    const composer = page.locator('#add-entry')
+    await composer.waitFor({state:'visible'})
+    for (const width of [1440,768,390]) {
+      await page.setViewportSize({width,height:900})
+      await capture(detail,'restored-entry-'+width,false)
+      assert.ok(await composer.evaluate(el => el.scrollWidth <= el.clientWidth + 1))
+    }
+    await composer.locator('[name=content]').fill('Restored entry workflow')
+    await composer.locator('[name=link]').fill('https://example.com/progress')
+    await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),composer.locator('button[type=submit]').click()])
+    const entry = page.locator('.entry-card').filter({hasText:'Restored entry workflow'})
+    await entry.locator('a[href="https://example.com/progress"]').waitFor()
+    await entry.locator('summary').click()
+    await entry.locator('[name=content]').fill('Edited restored entry')
+    await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),entry.locator('button.primary').click()])
+    await page.locator('.entry-card').filter({hasText:'Edited restored entry'}).locator('a[href="https://example.com/progress"]').waitFor()
+    await page.setViewportSize({width:1440,height:900})
+    await capture(detail,'restored-detail',false)
+    await capture('/app/profile','restored-profile')
+    await page.locator('.profile-tracker-row').filter({hasText:'Restoration journey'}).waitFor()
+    await capture('/app','restored-dashboard')
+    if (await page.locator('html').getAttribute('lang') !== 'ar') {
+      await page.locator('.topbar .language').click()
+      await page.waitForFunction(() => document.documentElement.lang === 'ar')
+    }
+    for (let i=0; i<3 && await page.locator('html').getAttribute('data-theme') !== 'dark'; i++) {
+      const previous = await page.locator('html').getAttribute('data-theme')
+      await page.locator('.topbar button[title]').first().click()
+      await page.waitForFunction(value => document.documentElement.dataset.theme !== value, previous)
+    }
+    await page.setViewportSize({width:390,height:900})
+    await go(detail)
+    await page.locator('a[href="#add-entry"]').click()
+    await capture(detail,'restored-entry-ar-dark-390',false)
+    assert.deepEqual(failures,[])
+    console.log('Targeted original-design restoration workflows passed.')
+  } else if (trackerDialog) {
     await go('/app/my-trackers')
     if (await page.locator('html').getAttribute('lang') !== 'en') {
       await page.locator('.topbar .language').click()
@@ -201,6 +253,7 @@ try {
     await page.waitForURL(/\/app\/my-trackers\/\d+$/)
     const detail = new URL(page.url()).pathname
     await go(detail)
+    await page.locator('a[href="#add-entry"]').click()
     await page.locator('#add-entry [name=content]').fill('Protected video entry')
     await page.locator('#add-entry input[type=file]').setInputFiles(['journey-progress.mp4','journey-progress.webm'].map(name=>join(backend,'tests','Fixtures',name)))
     await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}),page.locator('#add-entry button.primary').click()])
@@ -244,6 +297,7 @@ try {
     await page.locator('#create-tracker button[type=submit]').click()
     await page.waitForURL(/\/app\/my-trackers\/\d+$/)
     const detail = new URL(page.url()).pathname
+    await page.locator('a[href="#add-entry"]').click()
     await page.locator('#add-entry [name=content]').fill('Linked browser entry')
     await page.locator('#add-entry [name=link]').fill('https://example.com/original')
     await submit(page.locator('#add-entry button.primary'))
@@ -357,6 +411,7 @@ try {
   await page.locator('#create-tracker button[type=submit]').click()
   await page.waitForURL(/\/app\/my-trackers\/\d+$/)
   const detail = new URL(page.url()).pathname
+  await page.locator('a[href="#add-entry"]').click()
   await page.locator('#add-entry [name=content]').fill('First browser entry')
   await page.locator('#add-entry button.primary').click()
   await page.locator('.entry-card p').getByText('First browser entry', {exact:true}).waitFor()

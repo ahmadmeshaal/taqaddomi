@@ -8,7 +8,7 @@ M06 audited all 24 destinations against the original React route declarations an
 
 | URL and target URL | Blade view / controller | Access | Page or workflow | Primary API | Migration | Verification |
 |---|---|---|---|---|---|---|
-| / | `routes/web.php` | Guest/user | session redirect | `auth/me` | Implemented | Verified (M01) |
+| / | `routes/web.php` (`user.landing`) | Guest/user | Original landing for HTML guests, dashboard redirect for signed-in users, unchanged JSON API response | — | Implemented | Verified (UI02) |
 | /login | `UserPageController@login` (`user.auth.credentials`) | Guest | Sign in and remember device | `auth/login` | Implemented | Verified (M01) |
 | /register | `UserPageController@register` (`user.auth.credentials`) | Guest | Register private account | `auth/register` | Implemented | Verified (M01) |
 | /forgot-password | `user.auth.recovery` (`mode=forgot`) | Guest | Request reset | `auth/forgot-password` | Implemented | Verified (M01) |

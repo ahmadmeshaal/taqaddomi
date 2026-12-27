@@ -18,7 +18,7 @@
 <div class="user-app-root public-profile-root">
     <div class="main-area">
         <header class="topbar">
-            <a class="brand" href="{{ route('pages.login') }}" aria-label="Taqaddomi home">
+            <a class="brand" href="{{ url('/') }}" aria-label="Taqaddomi home">
                 <span class="brand-icon icon" aria-hidden="true">verified</span>
                 <span><strong>Taqaddomi</strong></span>
             </a>

@@ -17,13 +17,13 @@
 <div class="user-auth-root reference-{{ $register ? 'register bg-[#FAF8F5] text-stone-800 min-h-screen flex flex-col justify-between' : 'login bg-[#FAF8F5] font-body-md text-body-md text-on-surface min-h-screen flex flex-col' }}">
   <header class="public-navbar sticky top-0 z-50 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#ECE6D9]">
     <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-      <a class="flex items-center gap-3 group shrink-0" href="{{ route('pages.login') }}" aria-label="Taqaddomi home">
+      <a class="flex items-center gap-3 group shrink-0" href="{{ url('/') }}" aria-label="Taqaddomi home">
         <div class="w-10 h-10 rounded-2xl bg-[#58cc02] flex items-center justify-center text-white border-2 border-[#46a302] border-b-4 border-b-[#347a01] shadow-sm group-hover:scale-105 transition-transform"><span class="material-symbols-outlined text-2xl font-black">bolt</span></div>
         <span class="text-xl font-black text-[#22221b] tracking-tight">Taqaddomi</span>
       </a>
       <nav class="hidden md:flex items-center gap-1.5 text-sm font-bold text-[#525046]" aria-label="Main navigation">
-        @foreach([['Features', 'الميزات'], ['Community', 'المجتمع'], ['Pricing', 'الأسعار'], ['FAQ', 'الأسئلة']] as [$en, $arabic])
-          <a aria-disabled="true" title="{{ $ar ? 'هذه الصفحة لم تُنفّذ بعد' : 'This page is not implemented yet' }}" class="px-4 py-1.5 rounded-full hover:text-[#22221b] hover:bg-[#ede7d8]/60 transition-all">{{ $ar ? $arabic : $en }}</a>
+        @foreach([['Features', 'الميزات', 'tracker-types'], ['Community', 'المجتمع', 'community-feed'], ['Pricing', 'الأسعار', 'pricing-faq'], ['FAQ', 'الأسئلة', 'faq']] as [$en, $arabic, $section])
+          <a class="px-4 py-1.5 rounded-full hover:text-[#22221b] hover:bg-[#ede7d8]/60 transition-all" href="{{ url('/').'#'.$section }}">{{ $ar ? $arabic : $en }}</a>
         @endforeach
       </nav>
       <form method="post" action="{{ route('pages.preferences') }}" class="flex items-center gap-3 shrink-0" x-data>

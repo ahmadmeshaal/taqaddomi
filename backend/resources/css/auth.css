@@ -35,11 +35,27 @@ body { margin: 0; }
 /* Match the reference login's 44px field geometry while retaining visible borders. */
 .user-auth-root.reference-login .auth-field input.auth-input { box-sizing: border-box; height: 44px; min-height: 44px; padding-block: 0; }
 [dir=rtl] .user-auth-root .auth-card a.ml-1 { margin-left: 0; margin-inline-start: .25rem; }
+.user-auth-root.reference-login .auth-card { padding-bottom: 19px !important; }
+.user-auth-root .auth-card .field-control:has(.auth-field-icon) input { padding-inline-start: 44px !important; }
+.user-auth-root .auth-card .field-control .auth-field-icon { position: absolute; inset-inline-start: 14px; color: #a8a29e; font-size: 20px; pointer-events: none; }
+.user-auth-root .auth-card .field-control { position: relative; }
+.user-auth-root .auth-card .field-control input { min-height: 44px; }
+.user-auth-root .auth-card .field-control input:focus-visible { background: var(--user-surface); }
+.user-auth-root .auth-card .field-control input[aria-invalid="true"] { border-color: var(--user-error); }
+.user-auth-root .auth-card .field > p[role="alert"] { color: var(--user-error); font-size: 12px; }
+.user-auth-root .auth-card .field-control:has(.auth-field-icon) .field-toggle { inset-inline-end: 8px; }
+[dir=rtl] .user-auth-root .auth-card .field-control .auth-field-icon { left: auto; right: 14px; }
+.user-auth-root .auth-card form[data-user-action] { display: flex; flex-direction: column; gap: 16px; }
+.user-auth-root .auth-card form[data-user-action] .field { margin: 0; }
+.user-auth-root .auth-card form[data-user-action] .field label { margin-bottom: 6px; }
+.user-auth-root .auth-card form[data-user-action] .primary { min-height: 56px; display: flex; align-items: center; justify-content: center; margin-top: 4px; font-weight: 800; }
+.user-auth-root .auth-card > p { margin-top: 16px; line-height: 1.5; }
 .user-auth-root .mobile-language { display: none !important; }
 @media (max-width: 1024px) {
   .user-auth-root .public-navbar nav { display: none !important; }
 }
 @media (max-width: 639px) {
+  .user-auth-root.reference-login .auth-card { padding-bottom: 15px !important; }
   .user-auth-root .public-navbar .mobile-language { display: inline-flex !important; }
   /* The mobile reference uses one header row. Keep the extra language control
      without wrapping the brand and actions onto separate rows at normal widths. */

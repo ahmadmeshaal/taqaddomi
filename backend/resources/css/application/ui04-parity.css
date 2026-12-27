@@ -1,0 +1,43 @@
+/* UI04: keep production controls within the original dashboard and tracker geometry. */
+.user-app-root .topbar .search { box-sizing: border-box; }
+.user-app-root .topbar .search input[type='search'] {
+  width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 0;
+  background: transparent; box-shadow: none; font-size: 12px;
+}
+.user-app-root .topbar .search input[type='search']:focus-visible { outline: 0; }
+.user-app-root .topbar .search:focus-within { outline: 2px solid var(--user-accent-text); outline-offset: 2px; }
+.user-app-root main .trackers-page { display: block; }
+.user-app-root .trackers-page .tracker-controls {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px 16px; margin-block: 18px 0;
+}
+.user-app-root .trackers-page .tracker-filter-options { flex: 0 1 auto; margin: 0; min-width: 0; }
+.user-app-root .trackers-page .tracker-filter-options[open] { flex-basis: 100%; }
+.user-app-root .trackers-page .tracker-filter-options summary {
+  display: flex; align-items: center; min-height: 38px; padding: 0 12px;
+  border: 2px solid var(--user-border); border-radius: 13px;
+  background: var(--user-surface); color: var(--user-accent-text);
+  font-size: 11px; font-weight: 800;
+}
+.user-app-root .trackers-page .tracker-filter-options summary:hover { background: var(--user-accent-surface); }
+.user-app-root .trackers-page .tracker-filter-options summary:focus-visible { outline: 2px solid var(--user-accent-text); outline-offset: 2px; }
+.user-app-root .trackers-page .tracker-filter-options .tracker-filters { margin-block: 10px 0; }
+.user-app-root .trackers-page .tracker-stats { margin-block: 16px 24px; }
+.user-app-root .trackers-page .tracker-grid { gap: 16px; }
+.user-app-root .trackers-page .tracker-summary-card { border-radius: 19px; padding: 15px; gap: 11px; }
+.user-app-root .trackers-page .tracker-summary-card > span { font-size: 10px; font-weight: 800; }
+.user-app-root .trackers-page .tracker-summary-card strong { font-size: 23px; line-height: 1; }
+.user-app-root .trackers-page .tracker-pager { min-height: 40px; margin-block-start: 12px; }
+@media (max-width: 680px) {
+  .user-app-root .trackers-page .profile-page-heading { flex-wrap: nowrap; align-items: flex-start; }
+  .user-app-root .trackers-page .profile-page-heading > div { min-width: 0; }
+  .user-app-root .trackers-page .profile-page-heading > .btn-tactile-green {
+    flex: 0 0 148px; width: 148px; min-height: 54px; padding-inline: 10px;
+    line-height: 1.1; text-align: center;
+  }
+  .user-app-root .trackers-page .tracker-controls { margin-block-start: 4px; }
+  .user-app-root .trackers-page .tracker-stats { margin-block-start: 8px; }
+  .user-app-root .trackers-page .tracker-controls { align-items: stretch; }
+  .user-app-root .trackers-page .tracker-status-tabs { width: 100%; }
+  .user-app-root .trackers-page .tracker-filter-options:not([open]) { margin-inline-start: auto; }
+}

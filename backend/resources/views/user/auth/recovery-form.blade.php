@@ -25,14 +25,14 @@
         @endif
         @if($mode === 'verify')<input type="hidden" name="id" value="">@endif
         @if(in_array($mode, ['forgot', 'reset']))
-            <x-user.field name="email" :label="$t('Email address', 'البريد الإلكتروني')" type="email" autocomplete="email" :value="is_string(request('email')) ? request('email') : ''" maxlength="254" required />
+            <x-user.field name="email" :label="$t('Email address', 'البريد الإلكتروني')" type="email" icon="mail" autocomplete="email" :value="is_string(request('email')) ? request('email') : ''" maxlength="254" required />
         @endif
         @if($mode === 'change')
-            <x-user.field name="current_password" :label="$t('Current password', 'كلمة المرور الحالية')" type="password" autocomplete="current-password" required />
+            <x-user.field name="current_password" :label="$t('Current password', 'كلمة المرور الحالية')" type="password" icon="lock" autocomplete="current-password" required />
         @endif
         @if($passwordForm)
-            <x-user.field name="password" :label="$t('New password', 'كلمة المرور الجديدة')" type="password" autocomplete="new-password" aria-describedby="recovery-policy" required />
-            <x-user.field name="password_confirmation" :label="$t('Confirm password', 'تأكيد كلمة المرور')" type="password" autocomplete="new-password" required />
+            <x-user.field name="password" :label="$t('New password', 'كلمة المرور الجديدة')" type="password" icon="lock" autocomplete="new-password" aria-describedby="recovery-policy" required />
+            <x-user.field name="password_confirmation" :label="$t('Confirm password', 'تأكيد كلمة المرور')" type="password" icon="lock" autocomplete="new-password" required />
             <p id="recovery-policy" class="demo-login-note">{{ $policy }}</p>
         @endif
     </x-user.action>

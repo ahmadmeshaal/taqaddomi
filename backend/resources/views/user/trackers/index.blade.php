@@ -10,7 +10,6 @@
 <div class="trackers-page">
     <div class="profile-page-heading">
         <div>
-            <span class="profile-eyebrow">{{ $t('KEEP TRACK', 'تابع تقدمك') }}</span>
             <h1>{{ $addEntry ? $t('Add entry', 'إضافة تقدم') : $t('My Trackers', 'متتبعاتي') }}</h1>
             <p>{{ $addEntry ? $t('Choose a tracker to add today’s progress to.', 'اختر متتبعاً لإضافة تقدم اليوم إليه.') : $t('Keep track of your journeys and habits.', 'تابع رحلاتك وعاداتك في مكان واحد.') }}</p>
         </div>
@@ -19,6 +18,7 @@
         @endunless
     </div>
 
+    <div class="tracker-controls">
     @unless($addEntry)
     <nav class="tracker-status-tabs" aria-label="{{ $t('Status', 'الحالة') }}">
         @foreach(['all' => $t('All', 'الكل'), 'active' => $t('Active', 'نشط'), 'completed' => $t('Completed', 'مكتمل'), 'archived' => $t('Archived', 'مؤرشف')] as $value => $label)
@@ -85,6 +85,7 @@
         <button class="btn-tactile-white" type="submit">{{ $t('Apply', 'تطبيق') }}</button>
     </form>
     </details>
+    </div>
     @if(isset($counts) && !$addEntry)
         <section class="tracker-stats" aria-label="{{ $t('Tracker summary', 'ملخص المتتبعات') }}">
             @foreach(['all' => [$t('Total Trackers', 'إجمالي المتتبعات'), 'track_changes'], 'active' => [$t('Active', 'نشط'), 'trending_up'], 'completed' => [$t('Completed', 'مكتمل'), 'check_circle'], 'archived' => [$t('Archived', 'مؤرشف'), 'archive']] as $key => [$label, $icon])
