@@ -3,11 +3,9 @@
 namespace App\Services\Account;
 
 use App\Models\Account\User;
-use App\Models\Moderation\ModerationAction;
 use App\Models\Social\UserFollow;
 use App\Policies\SocialRelationshipPolicy;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 
 class UserRelationships
 {
@@ -55,17 +53,8 @@ class UserRelationships
             'outgoing' => $subject->followingRelationships()->pending()->select('following_id'),
         };
 
-        $query = User::whereIn('id', $edges)->whereNotIn('id', $this->blocks->blockedIds($subject->id))
-            ->whereNull('deactivated_at')->whereNull('deletion_requested_at')
-            ->where(function (Builder $eligible) {
-                $eligible->active();
-                foreach (['suspended' => AccountAccess::SUSPENSION, 'banned' => AccountAccess::BAN] as $status => $action) {
-                    // AccountAccess allows a cleared restriction when its historical action exists.
-                    $eligible->orWhere(fn (Builder $cleared) => $cleared->where('account_status', $status)
-                        ->whereIn('id', ModerationAction::where('target_type', 'user')->where('action_type', $action)->select('target_id')));
-                }
-            })
-            ->whereNotIn('id', app(AccountAccess::class)->effectiveActions()->select('target_id'))
+        $query = app(AccountAccess::class)->restrictToPermitted(User::query())
+            ->whereIn('id', $edges)->whereNotIn('id', $this->blocks->blockedIds($subject->id))
             ->verified()->where('email_verified_at', '<=', now())->whereNotNull('date_of_birth');
 
         if ($viewer?->id !== $subject->id) {
@@ -76,14 +65,6 @@ class UserRelationships
         }
 
         return $query;
-    }
-
-    /** Called while holding the account lock during voluntary lifecycle changes. */
-    public function clearLocked(User $user): void
-    {
-        UserFollow::where('follower_id', $user->id)->orWhere('following_id', $user->id)->delete();
-        DB::table('tracker_follows')->where('user_id', $user->id)
-            ->orWhereIn('tracker_id', $user->trackers()->select('trackers.id'))->delete();
     }
 
     private function edge(User $actor, User $target): Builder

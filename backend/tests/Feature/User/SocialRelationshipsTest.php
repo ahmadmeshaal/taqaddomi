@@ -9,6 +9,7 @@ use App\Models\Tracking\Tracker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class SocialRelationshipsTest extends TestCase
@@ -137,40 +138,94 @@ class SocialRelationshipsTest extends TestCase
         $this->asMember($unverified)->post($this->action($adult, 'follow'))->assertNotFound();
     }
 
-    public function test_lifecycle_removes_user_and_tracker_edges_and_keeps_blocks(): void
+    public static function lifecycleOperations(): array
     {
-        foreach (['deactivate' => 'DEACTIVATE', 'delete' => 'DELETE'] as $operation => $confirmation) {
-            $actor = $this->member(['password' => 'Safe!Password123']);
-            $other = $this->member();
-            $this->edge($actor, $other, 'accepted');
-            $this->edge($other, $actor, 'pending');
-            $tracker = Tracker::factory()->for($other, 'user')->create();
-            $actor->followedTrackers()->attach($tracker->id);
-            $blocked = $this->member();
-            $actor->blockedUsers()->attach($blocked->id);
-            $this->asMember($actor)->withCredentials()->postJson('/api/v1/user/me/lifecycle', [
-                'action' => $operation, 'confirmation' => $confirmation, 'acknowledged' => true, 'current_password' => 'Safe!Password123',
-            ])->assertOk();
-            $this->assertDatabaseCount('user_follows', 0);
-            $this->assertDatabaseCount('tracker_follows', 0);
-            $this->assertTrue(DB::table('blocks')->where('blocker_id', $actor->id)->exists());
-        }
+        return [
+            'deactivation' => ['deactivate', 'DEACTIVATE', 'REACTIVATE'],
+            'deletion request' => ['delete', 'DELETE', 'CANCEL DELETION'],
+        ];
     }
 
-    public function test_restoring_an_account_deactivated_before_u07_clears_legacy_follows(): void
+    #[DataProvider('lifecycleOperations')]
+    public function test_lifecycle_hides_and_restores_eligible_edges_without_approving_requests(string $operation, string $confirmation, string $restore): void
     {
-        $actor = $this->member(['account_status' => 'deactivated', 'deactivated_at' => now()]);
-        $other = $this->member();
-        $this->edge($actor, $other, 'accepted');
-        $this->edge($other, $actor, 'pending');
-        $this->withCredentials();
+        $actor = $this->member(['account_visibility' => 'public', 'bio' => 'Selected biography', 'profile_preferences' => ['show_bio' => true]]);
+        $other = $this->member(['account_visibility' => 'public']);
+        $blocked = $this->member();
+        $requester = $this->member();
+        $this->edge($other, $actor, 'accepted');
+        $this->edge($actor, $other, 'pending');
+        $this->edge($requester, $actor, 'pending');
+        $this->edge($blocked, $actor, 'accepted');
+        $this->asMember($actor)->post($this->action($blocked, 'block'))->assertRedirect();
+        $this->assertDatabaseMissing('user_follows', ['follower_id' => $blocked->id, 'following_id' => $actor->id]);
+        $this->assertDatabaseCount('user_follows', 3);
+
+        $tracker = Tracker::factory()->for($actor, 'user')->create(['visibility' => 'shared', 'type' => 'journey']);
+        $entry = Entry::factory()->create(['tracker_id' => $tracker->id, 'visibility' => 'shared']);
+        $other->followedTrackers()->attach($tracker->id);
+        $followed = Tracker::factory()->for($other, 'user')->create(['visibility' => 'shared', 'type' => 'journey']);
+        $actor->followedTrackers()->attach($followed->id);
+        $edges = DB::table('user_follows')->orderBy('id')->get()->toArray();
+
+        $this->withCredentials()->postJson('/api/v1/user/me/lifecycle', [
+            'action' => $operation, 'confirmation' => $confirmation, 'acknowledged' => true, 'current_password' => 'Safe!Password123',
+        ])->assertOk();
+        $this->asMember($actor)->post($this->action($requester, 'accept'))->assertRedirect('/login');
+        $this->post($this->action($other, 'follow'))->assertRedirect('/login');
+
+        $this->asMember($other)->get('/app/relationships/following')->assertOk()->assertViewHas('people', fn ($page) => $page->total() === 0);
+        $this->get('/app/relationships/incoming')->assertOk()->assertViewHas('people', fn ($page) => $page->total() === 0);
+        $this->get('/app/relationships/trackers')->assertOk()->assertViewHas('trackers', fn ($page) => $page->total() === 0);
+        $this->get(route('pages.relationships.person', $actor->username))->assertNotFound();
+        $this->get('/trackers/'.$tracker->id)->assertNotFound();
+        $this->post($this->action($actor, 'accept'))->assertNotFound();
+        $this->post($this->action($actor, 'follow'))->assertNotFound();
+        $this->assertEquals($edges, DB::table('user_follows')->orderBy('id')->get()->toArray());
+        $this->assertDatabaseCount('tracker_follows', 2);
+
+        Auth::forgetGuards();
+        $cookie = config('session.cookie');
+        $this->withServerVariables(['REMOTE_ADDR' => '192.0.2.1'])->withUnencryptedCookie($cookie, '');
         $response = $this->postJson('/api/v1/user/lifecycle/prove', [
             'identity' => $actor->email, 'password' => 'Safe!Password123',
         ])->assertOk();
-        $cookie = config('session.cookie');
         $this->withUnencryptedCookie($cookie, $response->getCookie($cookie, false)->getValue());
-        $this->postJson('/api/v1/user/lifecycle/restore', ['confirmation' => 'REACTIVATE', 'reviewed_visibility' => true])->assertOk();
-        $this->assertDatabaseCount('user_follows', 0);
+        $this->postJson('/api/v1/user/lifecycle/restore', ['confirmation' => $restore, 'reviewed_visibility' => true])->assertOk();
+        $this->assertDatabaseHas('users', ['id' => $actor->id, 'account_status' => 'active', 'deactivated_at' => null, 'deletion_requested_at' => null]);
+        $this->assertEquals($edges, DB::table('user_follows')->orderBy('id')->get()->toArray());
+
+        unset($this->sessions[$other->id]);
+        $following = $this->asMember($other)->get('/app/relationships/following')->assertOk();
+        $this->assertAuthenticatedAs($other, 'web');
+        $following->assertViewHas('section', 'following');
+        $this->assertSame(1, $following->viewData('people')->total());
+        $this->get('/app/relationships/incoming')->assertOk()->assertViewHas('people', fn ($page) => $page->total() === 1);
+        $this->get(route('pages.relationships.person', $actor->username))->assertOk()->assertSee('Selected biography');
+        $this->get('/app/relationships/trackers')->assertOk()->assertViewHas('trackers', fn ($page) => $page->total() === 1 && $page->items()[0]['title'] === null);
+        $this->get('/trackers/'.$tracker->id)->assertNotFound();
+        $this->assertSame('private', $tracker->refresh()->visibility);
+        $this->assertSame('private', $entry->refresh()->visibility);
+        $this->assertEquals($edges, DB::table('user_follows')->orderBy('id')->get()->toArray());
+        $this->assertDatabaseCount('tracker_follows', 2);
+        $this->assertDatabaseHas('blocks', ['blocker_id' => $actor->id, 'blocked_id' => $blocked->id]);
+
+        unset($this->sessions[$actor->id]);
+        $this->asMember($actor)->post($this->action($blocked, 'unblock'))->assertRedirect();
+        $this->assertEquals($edges, DB::table('user_follows')->orderBy('id')->get()->toArray());
+    }
+
+    public function test_switching_to_private_retains_accepted_relationship_and_hides_shared_content(): void
+    {
+        $owner = $this->member(['account_visibility' => 'public', 'bio' => 'Selected biography', 'profile_preferences' => ['show_bio' => true]]);
+        $follower = $this->member();
+        $this->edge($follower, $owner, 'accepted');
+        $tracker = Tracker::factory()->for($owner, 'user')->create(['visibility' => 'shared', 'type' => 'journey']);
+        $this->asMember($owner)->withCredentials()->patchJson('/api/v1/user/me/profile', ['account_visibility' => 'private'])->assertOk();
+        $this->assertDatabaseHas('user_follows', ['follower_id' => $follower->id, 'following_id' => $owner->id, 'status' => 'accepted']);
+        $this->asMember($follower)->get(route('pages.relationships.person', $owner->username))->assertOk()->assertSee('Selected biography');
+        $this->get('/users/'.$owner->username)->assertNotFound();
+        $this->get('/trackers/'.$tracker->id)->assertNotFound();
     }
 
     private function member(array $overrides = []): User
@@ -182,6 +237,7 @@ class SocialRelationshipsTest extends TestCase
     private function asMember(User $user): self
     {
         Auth::forgetGuards();
+        $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.'.(1 + $user->id % 253)]);
         $cookie = config('session.cookie');
         if (! isset($this->sessions[$user->id])) {
             $this->withUnencryptedCookie($cookie, '');

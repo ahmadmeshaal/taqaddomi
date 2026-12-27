@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\User\SocialActionRequest;
 use App\Models\Account\User;
 use App\Policies\SocialRelationshipPolicy;
+use App\Services\Account\AccountAccess;
 use App\Services\Account\SocialBlocks;
 use App\Services\Account\UserProfiles;
 use App\Services\Account\UserRelationships;
@@ -23,10 +24,11 @@ class SocialRelationshipController extends Controller
         return to_route('pages.relationships.person', strtolower($data['username']));
     }
 
-    public function trackers(Request $request, ManageTrackers $access)
+    public function trackers(Request $request, ManageTrackers $access, AccountAccess $accounts)
     {
         $actor = $request->user('web');
-        $trackers = $actor->followedTrackers()->with('user')->orderBy('trackers.id')->paginate(15)
+        $trackers = $actor->followedTrackers()->whereHas('user', $accounts->restrictToPermitted(...))
+            ->with('user')->orderBy('trackers.id')->paginate(15)
             ->through(fn ($tracker) => [
                 'id' => $tracker->id,
                 'title' => $access->visible($tracker, $actor) && ! app(ModerationContentAccess::class)->restricted($tracker) ? $tracker->title : null,

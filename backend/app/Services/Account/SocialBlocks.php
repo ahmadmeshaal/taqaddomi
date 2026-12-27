@@ -14,10 +14,9 @@ class SocialBlocks
 
     public function between(int $first, int $second): bool
     {
-        return DB::table('blocks')->where(function (Builder $query) use ($first, $second) {
-            $query->where(['blocker_id' => $first, 'blocked_id' => $second])
-                ->orWhere(['blocker_id' => $second, 'blocked_id' => $first]);
-        })->exists();
+        return DB::table('blocks')->where(['blocker_id' => $first, 'blocked_id' => $second])
+            ->orWhere(fn (Builder $reverse) => $reverse->where(['blocker_id' => $second, 'blocked_id' => $first]))
+            ->exists();
     }
 
     public function blockedIds(int $viewer): Builder
@@ -38,7 +37,8 @@ class SocialBlocks
 
             DB::table('blocks')->insertOrIgnore($pair + ['created_at' => now(), 'updated_at' => now()]);
             UserFollow::where(['follower_id' => $actor->id, 'following_id' => $target->id])
-                ->orWhere(['follower_id' => $target->id, 'following_id' => $actor->id])->delete();
+                ->orWhere(fn ($reverse) => $reverse->where(['follower_id' => $target->id, 'following_id' => $actor->id]))
+                ->delete();
 
             $this->removeTrackerFollows($actor->id, $target->id);
             $this->removeTrackerFollows($target->id, $actor->id);

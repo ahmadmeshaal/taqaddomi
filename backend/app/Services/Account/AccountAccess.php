@@ -73,6 +73,21 @@ class AccountAccess
             && ($sessionVersion === null || $sessionVersion === (int) $user->auth_version);
     }
 
+    /** Filter account lists before pagination using the same effective access rules. */
+    public function restrictToPermitted(Builder $query): Builder
+    {
+        return $query->whereNull('deactivated_at')->whereNull('deletion_requested_at')
+            ->where(function (Builder $eligible) {
+                $eligible->active();
+                foreach (['suspended' => self::SUSPENSION, 'banned' => self::BAN] as $status => $action) {
+                    // Stored restrictions without a historical action still require reconciliation.
+                    $eligible->orWhere(fn (Builder $cleared) => $cleared->where('account_status', $status)
+                        ->whereIn('id', ModerationAction::where('target_type', 'user')->where('action_type', $action)->select('target_id')));
+                }
+            })
+            ->whereNotIn('id', $this->effectiveActions()->select('target_id'));
+    }
+
     // The caller holds the user row lock and persists this change with the moderation transaction.
     public function invalidateLocked(User $user): array
     {
