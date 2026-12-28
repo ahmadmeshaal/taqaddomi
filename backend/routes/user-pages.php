@@ -4,6 +4,7 @@ use App\Http\Controllers\User\AuthController;
 use App\Http\Controllers\User\PersonalDashboardController;
 use App\Http\Controllers\User\TrackerController;
 use App\Http\Controllers\Web\PostPageController;
+use App\Http\Controllers\Web\PostInteractionController;
 use App\Http\Controllers\Web\ProfilePageController;
 use App\Http\Controllers\Web\SocialRelationshipController;
 use App\Http\Controllers\Web\TrackerPageController;
@@ -28,8 +29,11 @@ Route::get('/trackers/{id}', [TrackerPageController::class, 'show'])->whereNumbe
 Route::get('/posts/{post}', [PostPageController::class, 'show'])->whereNumber('post')->middleware('throttle:user-auth-read')->name('posts.show');
 Route::get('/posts/{post}/media/{attachment}', [PostPageController::class, 'media'])->whereNumber(['post', 'attachment'])
     ->middleware('throttle:user-auth-read')->name('posts.media');
+Route::get('/posts/{post}/comments/{root}/replies', [PostPageController::class, 'show'])->whereNumber(['post', 'root'])
+    ->middleware('throttle:user-auth-read')->name('posts.replies');
 
 Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group(function () {
+    Route::get('/app/saved-posts', [PostInteractionController::class, 'saved'])->name('posts.saved');
     Route::get('/app/posts/create', [PostPageController::class, 'compose'])->name('posts.create');
     Route::get('/app/posts/share/{entry}', [PostPageController::class, 'compose'])->whereNumber('entry')->name('posts.share');
     Route::get('/app/posts/{post}/edit', [PostPageController::class, 'edit'])->whereNumber('post')->name('posts.edit');
@@ -39,6 +43,18 @@ Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group
         Route::patch('/app/posts/{post}', [PostPageController::class, 'update'])->whereNumber('post')->name('posts.update');
         Route::delete('/app/posts/{post}', [PostPageController::class, 'remove'])->whereNumber('post')->name('posts.remove');
     });
+    Route::prefix('/app/posts/{post}')->where(['post' => '[0-9]+', 'comment' => '[0-9]+', 'root' => '[0-9]+'])
+        ->middleware('throttle:user-profile-write')->name('posts.')->group(function () {
+            Route::post('/comments', [PostInteractionController::class, 'comment'])->name('comments.create');
+            Route::post('/comments/{root}/replies', [PostInteractionController::class, 'comment'])->name('comments.reply');
+            Route::patch('/comments/{comment}', [PostInteractionController::class, 'editComment'])->name('comments.edit');
+            Route::delete('/comments/{comment}', [PostInteractionController::class, 'removeComment'])->name('comments.remove');
+            Route::put('/reaction', [PostInteractionController::class, 'react'])->name('reaction.set');
+            Route::delete('/reaction', [PostInteractionController::class, 'unreact'])->name('reaction.remove');
+            Route::match(['put', 'delete'], '/save', [PostInteractionController::class, 'save'])->name('save');
+            Route::post('/report', [PostInteractionController::class, 'report'])->name('report');
+            Route::post('/comments/{comment}/report', [PostInteractionController::class, 'report'])->name('comments.report');
+        });
     Route::get('/app/relationships/lookup', [SocialRelationshipController::class, 'lookup'])->name('relationships.lookup');
     Route::get('/app/relationships/trackers', [SocialRelationshipController::class, 'trackers'])->name('relationships.trackers');
     Route::get('/app/relationships/people/{username}', [SocialRelationshipController::class, 'person'])->name('relationships.person');

@@ -33,4 +33,5 @@
         <span>{{ ! $post['published'] ? ($ar ? 'مسودة خاصة' : 'Private draft') : ($post['visibility'] === 'followers' ? ($ar ? 'للمتابعين فقط' : 'Followers only') : ($ar ? 'عام' : 'Public')) }}</span>
         @unless($detail)<a href="{{ route('pages.posts.show', $post['id']) }}">{{ $ar ? 'عرض المنشور' : 'View post' }}</a>@endunless
     </footer>
+    @if($post['engagement'] ?? null)<x-user.post-reactions :post="$post" />@endif
 </article>

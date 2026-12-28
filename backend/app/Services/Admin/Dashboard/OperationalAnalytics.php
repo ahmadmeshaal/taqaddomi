@@ -121,7 +121,7 @@ class OperationalAnalytics
         }
 
         // Normalize unrecognized reasons so legacy free text cannot become an analytics label.
-        $reasonCodes = ['spam', 'harassment', 'hate_speech', 'violence', 'nudity', 'scam', 'privacy', 'other'];
+        $reasonCodes = \App\Models\Moderation\Report::REASONS;
         $placeholders = implode(', ', array_fill(0, count($reasonCodes), '?'));
         $safeReasons = (clone $cohort)->selectRaw("CASE WHEN reason IN ($placeholders) THEN reason ELSE 'other' END AS reason", $reasonCodes);
         $reasonDistribution = AnalyticsQuery::distribution(DB::query()->fromSub($safeReasons, 'reason_codes'), 'reason', 'reason');

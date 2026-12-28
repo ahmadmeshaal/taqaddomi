@@ -110,7 +110,12 @@
                 @endif
                 @if($posts)
                     <div class="post-list">
-                        @if($owner)<a class="btn-tactile-green post-create" href="{{ route('pages.posts.create') }}">{{ $t('Create post', 'إنشاء منشور') }}</a>@endif
+                        @if($owner)
+                            <div class="post-profile-actions">
+                                <a class="btn-tactile-green post-create" href="{{ route('pages.posts.create') }}">{{ $t('Create post', 'إنشاء منشور') }}</a>
+                                <a class="btn-tactile-white" href="{{ route('pages.posts.saved') }}">{{ $t('Saved Posts', 'المنشورات المحفوظة') }}</a>
+                            </div>
+                        @endif
                         @forelse($posts as $post)
                             <x-user.post-card :post="$post" />
                         @empty

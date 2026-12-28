@@ -1,0 +1,38 @@
+.user-app-root :is(.post-interactions,.post-reactions,.post-comment-actions,.post-profile-actions) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+}
+.user-app-root .post-interactions { margin-block-start: 10px; padding-block-start: 9px; border-block-start: 1px solid var(--user-border); }
+.user-app-root .post-reaction {
+  min-width: 42px; min-height: 30px; padding-inline: 7px; display: inline-flex; align-items: center; justify-content: center;
+  gap: 4px; border: 1px solid var(--user-border); border-radius: 999px; background: var(--user-surface); color: var(--user-text); font-size: 12px;
+}
+.user-app-root .post-reaction small { color: var(--user-muted); font-size: 10px; font-weight: 800; }
+.user-app-root .post-reaction.is-selected { border-color: var(--user-accent-border); background: var(--user-accent-surface); }
+.user-app-root .post-comments-toggle {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding-inline: 8px; border-radius: 999px;
+  color: var(--user-muted); font-size: 11px; font-weight: 800; text-decoration: none;
+}
+.user-app-root .post-comments-toggle .icon { font-size: 16px; }
+.user-app-root .post-comments-toggle:hover { background: var(--user-accent-surface); color: var(--user-accent-text); }
+.user-app-root .post-comments { margin-block-start: 10px; }
+.user-app-root .post-comments h2 { font-size: 16px; font-weight: 900; margin-block-end: 8px; }
+.user-app-root .post-comment-list { display: grid; gap: 7px; margin-block: 9px; }
+.user-app-root .post-comment { padding: 8px 10px; border-radius: 11px; background: var(--user-elevated); overflow-wrap: anywhere; }
+.user-app-root .post-comment-header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
+.user-app-root .post-comment-header time { color: var(--user-muted); font-size: 10px; }
+.user-app-root .post-comment .post-copy { margin-block: 6px; }
+.user-app-root :is(.post-comment-actions a,.post-comment-actions summary,.post-report summary,.post-comments > p > a) {
+  color: var(--user-accent-text); font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.user-app-root .post-comment-actions { align-items: start; gap: 8px; }
+.user-app-root .post-comment-actions details[open] { flex-basis: 100%; }
+.user-app-root .post-report { margin-block-start: 5px; }
+.user-app-root .post-discussion-form, .user-app-root .post-comment-form { display: grid; gap: 7px; margin-block: 8px; }
+.user-app-root :is(.post-discussion-form,.post-comment-form) label { display: grid; gap: 3px; font-size: 11px; font-weight: 800; }
+.user-app-root :is(.post-discussion-form,.post-comment-form) :is(textarea,select) {
+  width: 100%; min-width: 0; padding: 7px 9px; border: 1px solid var(--user-control-border); border-radius: 11px;
+  color: var(--user-text); background: var(--user-surface); font-size: 12px;
+}
+.user-app-root .post-profile-actions a,
+.user-app-root :is(.post-discussion-form,.post-comment-form) button { justify-self: start; padding: 6px 11px; font-size: 11px; font-weight: 800; text-decoration: none; }
+.user-app-root :is(.post-comments,.post-interactions,.post-profile-actions) :focus-visible { outline: 2px solid var(--user-accent-text); outline-offset: 2px; }

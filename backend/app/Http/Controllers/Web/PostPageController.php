@@ -9,7 +9,9 @@ use App\Policies\PostPolicy;
 use App\Services\Social\PostAccess;
 use App\Services\Social\PostPresentation;
 use App\Services\Social\PostSources;
+use App\Services\Social\PostThreads;
 use App\Services\Social\PublishPosts;
+use App\Services\Social\SubmitPostReport;
 use App\Services\Tracking\JourneyEntryMedia;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -17,11 +19,26 @@ use Illuminate\Support\Str;
 
 class PostPageController extends Controller
 {
-    public function show(Request $request, int $post, PostAccess $access, PostPresentation $presentation)
+    public function show(Request $request, int $post, PostAccess $access, PostPresentation $presentation, PostThreads $threads, ?int $root = null)
     {
-        $record = $access->find($post, $request->user('web'));
+        $viewer = $request->user('web');
+        $record = $access->find($post, $viewer);
+        $card = $presentation->card($record, $viewer);
+        abort_if($root !== null && ! $card['engagement'], 404);
+        $thread = null;
+        $comments = null;
+        if ($card['engagement']) {
+            if ($root !== null) {
+                $thread = $threads->card($threads->roots($record, $viewer)->with('author')->findOrFail($root), $viewer);
+            }
+            $query = $root === null ? $threads->roots($record, $viewer) : $threads->comments($record, $viewer)->where('parent_id', $root);
+            $comments = $query->with('author')->latest('id')->paginate(12)
+                ->through(fn ($comment) => $threads->card($comment, $viewer));
+        }
 
-        return view('user.posts.show', ['post' => $presentation->card($record), 'owner' => $record->user_id === $request->user('web')?->id]);
+        return view('user.posts.show', ['post' => $card, 'owner' => $record->user_id === $viewer?->id,
+            'thread' => $thread, 'comments' => $comments,
+            'reportingEnabled' => $card['engagement'] && $card['engagement']['canSave'] && app(SubmitPostReport::class)->enabled()]);
     }
 
     public function compose(Request $request, PostPolicy $policy, PostSources $sources, ?int $entry = null)
@@ -43,7 +60,7 @@ class PostPageController extends Controller
         $actor = $request->user('web');
         $record = $access->find($post, $actor);
         abort_unless($record->user_id === $actor->id, 404);
-        $card = $presentation->card($record);
+        $card = $presentation->card($record, $actor, interactions: false);
 
         return view('user.posts.compose', ['post' => $card, 'version' => $posts->version($record), 'source' => null,
             'requestId' => null, 'audiences' => $card['linked'] && ! $card['source'] ? ['private'] : $policy->audiences($actor)]);

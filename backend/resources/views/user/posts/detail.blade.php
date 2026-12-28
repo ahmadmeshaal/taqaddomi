@@ -15,4 +15,7 @@
             </details>
         </div>
     @endif
+    @if($comments)
+        @include('user.posts.discussion')
+    @endif
 </div>

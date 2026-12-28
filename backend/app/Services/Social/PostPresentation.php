@@ -2,15 +2,17 @@
 
 namespace App\Services\Social;
 
+use App\Models\Account\User;
 use App\Models\Social\Post;
 use App\Services\Account\UserProfiles;
 use App\Services\Tracking\JourneyEntryMedia;
 
 class PostPresentation
 {
-    public function __construct(private PostSources $sources, private JourneyEntryMedia $media, private UserProfiles $profiles) {}
+    public function __construct(private PostSources $sources, private JourneyEntryMedia $media, private UserProfiles $profiles,
+        private PostEngagement $engagement) {}
 
-    public function card(Post $post): array
+    public function card(Post $post, ?User $viewer = null, bool $interactions = true): array
     {
         $source = $post->entry_id && $this->profiles->publiclyVisible($post->author)
             ? $this->sources->sharedEntries($post->user_id)->with(['tracker', 'attachments.mediaAsset'])->find($post->entry_id) : null;
@@ -31,6 +33,7 @@ class PostPresentation
         return ['id' => $post->id, 'author' => $post->author->full_name, 'username' => $post->author->username,
             'content' => $post->content, 'date' => $post->published_at ?? $post->created_at, 'visibility' => $post->visibility,
             'published' => $post->isPublished(), 'linked' => $post->isEntryLinked(), 'attachments' => $attachments,
+            'engagement' => $interactions ? $this->engagement->summary($post, $viewer) : null,
             'source' => $source ? ['tracker' => $source->tracker->title, 'url' => route('pages.public-tracker', $source->tracker_id),
                 'title' => $source->title, 'content' => $source->content] : null];
     }

@@ -5,7 +5,7 @@ namespace App\Services\Social;
 use App\Models\Account\User;
 use App\Models\Social\Post;
 use App\Policies\PostPolicy;
-use App\Services\Account\UserProfiles;
+use App\Services\Account\AccountAccess;
 use App\Services\Tracking\JourneyEntryAccess;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -15,7 +15,7 @@ class PostAccess
         private PostPolicy $policy,
         private PostSources $sources,
         private JourneyEntryAccess $entries,
-        private UserProfiles $profiles,
+        private SocialAudience $audience,
     ) {}
 
     public function forAuthor(User $author, ?User $viewer): Builder
@@ -30,14 +30,33 @@ class PostAccess
                 }));
         }
 
-        return $query->published()->whereIn('visibility', $audiences)
-            ->where('published_at', '<=', now())->whereNull('unpublished_at')
-            ->where(function (Builder $candidates) use ($author) {
-                $candidates->whereNull('entry_id');
-                if ($this->profiles->publiclyVisible($author)) {
-                    $candidates->orWhereIn('entry_id', $this->sources->sharedEntries($author->id)->select('entries.id'));
-                }
-            });
+        return $this->publishedFor($viewer)->where('posts.user_id', $author->id)->whereIn('posts.visibility', $audiences);
+    }
+
+    /** Distributed posts only, including when the viewer is their author. */
+    public function publishedFor(?User $viewer): Builder
+    {
+        $following = $this->audience->acceptedFollowing($viewer);
+        $query = Post::published()->where('published_at', '<=', now())->whereNull('unpublished_at')
+            ->whereNotIn('posts.id', $this->entries->restrictedTargets('post'))
+            ->whereHas('author', fn (Builder $author) => $this->audience->adults($author, $viewer))
+            ->where(function (Builder $visibility) use ($viewer, $following) {
+                $visibility->where(fn (Builder $public) => $public->where('posts.visibility', 'public')
+                    ->whereHas('author', fn (Builder $a) => $a->publicAccounts()));
+                $visibility->orWhere(function (Builder $followers) use ($viewer, $following) {
+                    $followers->where('posts.visibility', 'followers')->where(function (Builder $eligible) use ($viewer, $following) {
+                        $eligible->whereIn('posts.user_id', $following);
+                        if ($viewer) {
+                            $eligible->orWhere('posts.user_id', $viewer->id);
+                        }
+                    });
+                });
+            })
+            ->where(fn (Builder $source) => $source->whereNull('entry_id')
+                ->orWhere(fn (Builder $linked) => $linked->whereIn('posts.entry_id', $this->sources->sharedEntries()->select('entries.id'))
+                    ->whereHas('author', fn (Builder $a) => $a->publicAccounts())));
+
+        return $viewer && ! app(AccountAccess::class)->permits($viewer) ? $query->whereRaw('1 = 0') : $query;
     }
 
     public function find(int $id, ?User $viewer): Post

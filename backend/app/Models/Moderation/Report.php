@@ -18,6 +18,8 @@ class Report extends Model
 
     protected $table = 'reports';
 
+    public const REASONS = ['spam', 'harassment', 'hate_speech', 'violence', 'nudity', 'scam', 'privacy', 'other'];
+
     protected $fillable = ['reason', 'description'];
 
     protected $hidden = ['evidence', 'description'];

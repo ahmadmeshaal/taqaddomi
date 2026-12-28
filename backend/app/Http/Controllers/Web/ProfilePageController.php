@@ -137,7 +137,7 @@ class ProfilePageController extends Controller
         $postViewer = ! $owner && $viewer?->id === $target->id ? null : $viewer;
         $postQuery = app(PostAccess::class)->forAuthor($target, $postViewer);
         $posts = $tab === 'posts' ? (clone $postQuery)->with(['author', 'attachments.mediaAsset'])->latest('id')
-            ->paginate(8, ['*'], 'posts_page')->withQueryString()->through(app(PostPresentation::class)->card(...)) : null;
+            ->paginate(8, ['*'], 'posts_page')->withQueryString()->through(fn ($post) => app(PostPresentation::class)->card($post, $postViewer)) : null;
 
         return [
             'owner' => $owner,

@@ -96,7 +96,7 @@ class SocialRelationshipController extends Controller
             // Private photos and content remain on their existing protected routes.
             $shared = array_intersect_key($shared, array_flip(['bio', 'occupation', 'country', 'city', 'external_links', 'interests']));
             $posts = app(PostAccess::class)->forAuthor($target, $actor)->with(['author', 'attachments.mediaAsset'])
-                ->latest('id')->paginate(8)->through(app(PostPresentation::class)->card(...));
+                ->latest('id')->paginate(8)->through(fn ($post) => app(PostPresentation::class)->card($post, $actor));
         }
 
         return response()->view('user.social.person', compact('target', 'state', 'shared', 'posts'))->header('Cache-Control', 'private, no-store');
