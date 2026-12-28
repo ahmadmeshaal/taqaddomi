@@ -23,5 +23,16 @@
                 </div>
             @endif
         </section>
+        @if($posts)
+            <section class="profile-panel post-list">
+                <h2>{{ $t('Posts', 'المنشورات') }} <span dir="ltr">{{ $posts->total() }}</span></h2>
+                @forelse($posts as $post)
+                    <x-user.post-card :post="$post" />
+                @empty
+                    <p class="people-empty">{{ $t('No posts to show.', 'لا توجد منشورات لعرضها.') }}</p>
+                @endforelse
+                <x-user.social-pagination :pages="$posts" />
+            </section>
+        @endif
     </div>
 </x-user.app>

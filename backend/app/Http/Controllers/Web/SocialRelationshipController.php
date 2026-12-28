@@ -11,6 +11,8 @@ use App\Services\Account\SocialBlocks;
 use App\Services\Account\UserProfiles;
 use App\Services\Account\UserRelationships;
 use App\Services\Admin\ModerationContentAccess;
+use App\Services\Social\PostAccess;
+use App\Services\Social\PostPresentation;
 use App\Services\Tracking\ManageTrackers;
 use App\Services\Tracking\TrackerFollows;
 use Illuminate\Http\Request;
@@ -88,13 +90,16 @@ class SocialRelationshipController extends Controller
 
         $state = $relationships->state($actor, $target);
         $shared = [];
+        $posts = null;
         if ($state === 'accepted') {
             $shared = $profiles->profile($target);
             // Private photos and content remain on their existing protected routes.
             $shared = array_intersect_key($shared, array_flip(['bio', 'occupation', 'country', 'city', 'external_links', 'interests']));
+            $posts = app(PostAccess::class)->forAuthor($target, $actor)->with(['author', 'attachments.mediaAsset'])
+                ->latest('id')->paginate(8)->through(app(PostPresentation::class)->card(...));
         }
 
-        return response()->view('user.social.person', compact('target', 'state', 'shared'))->header('Cache-Control', 'private, no-store');
+        return response()->view('user.social.person', compact('target', 'state', 'shared', 'posts'))->header('Cache-Control', 'private, no-store');
     }
 
     public function change(SocialActionRequest $request, string $target, SocialBlocks $blocks, UserRelationships $relationships)

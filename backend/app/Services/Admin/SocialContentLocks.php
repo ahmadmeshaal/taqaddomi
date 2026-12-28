@@ -29,7 +29,7 @@ class SocialContentLocks
             $lockedEntry = Entry::withTrashed()->lockForUpdate()->findOrFail($entry->id);
             abort_unless($lockedEntry->tracker_id === $tracker->id, 409);
         }
-        $lockedPost = Post::query()->select(['id', 'user_id', 'entry_id', 'status', 'published_at', 'unpublished_at', 'created_at', 'updated_at'])->lockForUpdate()->findOrFail($post->id);
+        $lockedPost = Post::query()->select(['id', 'user_id', 'entry_id', 'status', 'visibility', 'published_at', 'unpublished_at', 'created_at', 'updated_at'])->lockForUpdate()->findOrFail($post->id);
         abort_unless($lockedPost->user_id === $post->user_id && $lockedPost->entry_id === $post->entry_id, 409);
         if ($parent) {
             $lockedParent = Comment::withTrashed()->lockForUpdate()->findOrFail($parent->id);

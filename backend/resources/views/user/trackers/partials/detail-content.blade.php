@@ -200,6 +200,9 @@
                         @elseif($asset['type'] === 'video')<video class="entry-media" controls preload="metadata" src="{{ $asset['url'] }}"></video>
                         @else<a href="{{ $asset['url'] }}" rel="noreferrer nofollow" target="_blank">{{ $t('Link', 'رابط') }}</a>@endif
                     @endforeach
+                    @if(in_array($entry['id'], $shareableEntries ?? [], true))
+                        <a class="btn-tactile-white post-share-entry" href="{{ route('pages.posts.share', $entry['id']) }}"><span class="icon" aria-hidden="true">share</span>{{ $t('Share progress', 'مشاركة التقدم') }}</a>
+                    @endif
                     @if($entry['editable'])
                         <details class="entry-manage">
                             <summary>{{ $t('Edit entry', 'تعديل الإدخال') }}</summary>

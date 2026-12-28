@@ -10,6 +10,7 @@ use App\Http\Resources\User\TrackerResource;
 use App\Models\Tracking\Category;
 use App\Models\Tracking\Tag;
 use App\Services\Account\UserProfiles;
+use App\Services\Social\PostSources;
 use App\Services\Tracking\HabitCalendar;
 use App\Services\Tracking\HabitProgress;
 use App\Services\Tracking\HabitSchedules;
@@ -38,6 +39,9 @@ class TrackerPageController extends Controller
         $entries = $progress->inPeriod($access->visibleTo($tracker, $viewer, $public), $tracker)
             ->when(isset($filters['date']), fn ($query) => $query->whereDate('activity_date', $filters['date']))
             ->with('attachments.mediaAsset')->latest('activity_date')->latest('id')->paginate(10)->withQueryString();
+        $shareableEntries = ! $public && $viewer?->id === $tracker->user_id && $profiles->publiclyVisible($viewer)
+            ? app(PostSources::class)->sharedEntries($viewer->id)->whereKey($entries->getCollection()->modelKeys())
+                ->whereDoesntHave('post', fn ($posts) => $posts->removed())->pluck('id')->all() : [];
         $entries->through(function ($entry) use ($tracker, $request) {
             return (new JourneyEntryResource($entry->setRelation('tracker', $tracker)))->resolve($request);
         });
@@ -54,6 +58,7 @@ class TrackerPageController extends Controller
             'tags' => $resolved['owner'] ? Tag::where('is_active', true)->orderBy('name')->get(['id', 'name']) : collect(),
             'canShare' => $resolved['owner'] && $profiles->publiclyVisible($viewer),
             'trackerFollowed' => app(TrackerFollows::class)->state($viewer, $tracker),
+            'shareableEntries' => $shareableEntries,
         ]);
     }
 

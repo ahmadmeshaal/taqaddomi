@@ -92,7 +92,18 @@ class JourneyEntryMedia
 
     public function attach(Entry $entry, int $owner, array $upload, array &$written, int $position): void
     {
-        $path = 'journey-entries/'.$owner.'/'.Str::uuid().'.'.$upload['extension'];
+        $asset = $this->store('journey-entries', $owner, $upload, $written);
+        $entry->attachments()->save((new EntryMedia)->forceFill(['media_asset_id' => $asset->id, 'sort_order' => $position]));
+    }
+
+    public function storePostAsset(int $owner, array $upload, array &$written): MediaAsset
+    {
+        return $this->store('posts', $owner, $upload, $written);
+    }
+
+    private function store(string $directory, int $owner, array $upload, array &$written): MediaAsset
+    {
+        $path = $directory.'/'.$owner.'/'.Str::uuid().'.'.$upload['extension'];
         $written[] = $path;
         $disk = Storage::disk('local');
         if (isset($upload['file'])) {
@@ -101,27 +112,46 @@ class JourneyEntryMedia
             abort_unless($disk->put($path, $upload['bytes'], 'private'), 503);
         }
 
-        $asset = MediaAsset::forceCreate([
+        return MediaAsset::forceCreate([
             'uploaded_by' => $owner, 'storage_disk' => 'local', 'storage_path' => $path,
             'mime_type' => $upload['type'], 'size_bytes' => $upload['size'],
             'processing_status' => 'ready', 'checksum' => $upload['checksum'],
         ]);
-        $entry->attachments()->save((new EntryMedia)->forceFill(['media_asset_id' => $asset->id, 'sort_order' => $position]));
     }
 
     public function deliverable(MediaAsset $asset, int $owner): bool
     {
+        return $this->deliverableIn($asset, $owner, 'journey-entries');
+    }
+
+    public function postDeliverable(MediaAsset $asset, int $owner): bool
+    {
+        return $this->deliverableIn($asset, $owner, 'posts');
+    }
+
+    private function deliverableIn(MediaAsset $asset, int $owner, string $directory): bool
+    {
         return $asset->uploaded_by === $owner && $asset->processing_status === 'ready'
             && $asset->storage_disk === 'local' && in_array($asset->mime_type, self::TYPES, true)
-            && str_starts_with($asset->storage_path, 'journey-entries/'.$owner.'/')
+            && str_starts_with($asset->storage_path, $directory.'/'.$owner.'/')
             && ! str_contains($asset->storage_path, '..') && ! str_contains($asset->storage_path, '\\');
     }
 
     public function removeOrphan(int $id, int $owner): void
     {
-        $path = DB::transaction(function () use ($id, $owner) {
+        $this->removeOrphanIn($id, $owner, 'journey-entries');
+    }
+
+    public function removeOrphanPostAsset(int $id, int $owner): void
+    {
+        $this->removeOrphanIn($id, $owner, 'posts');
+    }
+
+    private function removeOrphanIn(int $id, int $owner, string $directory): void
+    {
+        $path = DB::transaction(function () use ($id, $owner, $directory) {
             $asset = MediaAsset::lockForUpdate()->find($id);
-            if (! $asset || ! $this->deliverable($asset, $owner)) {
+            if (! $asset || ! $this->deliverableIn($asset, $owner, $directory)) {
                 return null;
             }
 

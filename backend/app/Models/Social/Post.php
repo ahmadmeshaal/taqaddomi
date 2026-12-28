@@ -21,6 +21,10 @@ class Post extends Model
 
     protected $fillable = ['content'];
 
+    protected $attributes = ['visibility' => 'public'];
+
+    protected $hidden = ['client_request_id', 'request_fingerprint'];
+
     protected function casts(): array
     {
         return [

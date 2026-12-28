@@ -4,7 +4,7 @@
     $name = $profile['full_name'];
     $initial = mb_strtoupper(mb_substr($name, 0, 1));
 @endphp
-<div x-data="{ tab: 'trackers' }" class="profile-content">
+<div x-data class="profile-content">
     <div class="profile-page-heading">
         <div>
             <span class="profile-eyebrow">{{ $t('YOUR SPACE', 'مساحتك') }}</span>
@@ -55,7 +55,7 @@
         </article>
         <article class="profile-stat">
             <span class="stat-icon icon" aria-hidden="true">public</span>
-            <div><strong aria-label="{{ $t('Unavailable', 'غير متاح') }}">—</strong><small>{{ $t('Community posts', 'منشورات المجتمع') }}</small></div>
+            <div><strong>{{ $stats['posts'] }}</strong><small>{{ $t('Posts', 'المنشورات') }}</small></div>
         </article>
         @foreach(['following' => ['person_add', 'المتابَعون', 'Following'], 'followers' => ['groups', 'المتابِعون', 'Followers']] as $key => [$icon, $arLabel, $en])
             @if($owner)
@@ -77,13 +77,15 @@
                     <h2>{{ $t('Profile details', 'حول الملف') }}</h2>
                 </div>
             </div>
-            <div class="social-tabs" role="tablist" aria-label="{{ $t('Profile sections', 'أقسام الملف') }}">
-                @foreach(['trackers' => [$t('Trackers', 'المتتبعات')], 'posts' => [$t('Posts', 'المنشورات')], 'about' => [$t('About', 'حول')]] as $value => [$label])
-                    <button class="social-tab" type="button" role="tab" :class="tab === '{{ $value }}' && 'is-active'" :aria-selected="(tab === '{{ $value }}').toString()" @click="tab = '{{ $value }}'">{{ $label }}</button>
+            <nav class="social-tabs post-profile-tabs" aria-label="{{ $t('Profile sections', 'أقسام الملف') }}">
+                @foreach(['trackers' => $t('Trackers', 'المتتبعات'), 'posts' => $t('Posts', 'المنشورات'), 'about' => $t('About', 'حول')] as $value => $label)
+                    <a @class(['social-tab', 'is-active' => $profileTab === $value]) @if($profileTab === $value) aria-current="page" @endif
+                        href="{{ route($owner ? 'pages.profile' : 'pages.public-profile', ($owner ? [] : ['username' => $profile['username']]) + ['tab' => $value]) }}">{{ $label }}</a>
                 @endforeach
-            </div>
-            <div class="people-list" role="tabpanel">
-                <div x-show="tab === 'trackers'">
+            </nav>
+            <div class="people-list">
+                @if($profileTab === 'trackers')
+                <div>
                     @if($trackers->isEmpty())
                         <p class="people-empty">{{ $t('No trackers to show.', 'لا توجد متتبعات لعرضها.') }}</p>
                     @else
@@ -105,10 +107,20 @@
                         @endif
                     @endif
                 </div>
-                <div x-show="tab === 'posts'" x-cloak>
-                    <p class="people-empty">{{ $t('This feature will be available in a future update.', 'ستتوفر هذه الميزة في تحديث قادم.') }}</p>
-                </div>
-                <div x-show="tab === 'about'" x-cloak class="profile-about">
+                @endif
+                @if($posts)
+                    <div class="post-list">
+                        @if($owner)<a class="btn-tactile-green post-create" href="{{ route('pages.posts.create') }}">{{ $t('Create post', 'إنشاء منشور') }}</a>@endif
+                        @forelse($posts as $post)
+                            <x-user.post-card :post="$post" />
+                        @empty
+                            <p class="people-empty">{{ $t('No posts to show.', 'لا توجد منشورات لعرضها.') }}</p>
+                        @endforelse
+                        <x-user.social-pagination :pages="$posts" />
+                    </div>
+                @endif
+                @if($profileTab === 'about')
+                <div class="profile-about">
                     @foreach([$profile['occupation'] ?? null, $profile['country'] ?? null, $profile['city'] ?? null] as $value)
                         @if($value)<p>{{ $value }}</p>@endif
                     @endforeach
@@ -122,6 +134,7 @@
                         <p class="people-empty">{{ $t('No additional details shared.', 'لم تُشارك تفاصيل إضافية.') }}</p>
                     @endunless
                 </div>
+                @endif
             </div>
         </section>
 

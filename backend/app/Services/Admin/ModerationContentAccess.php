@@ -54,7 +54,7 @@ class ModerationContentAccess
     public function publicVisibility(Tracker|Entry|Post|Comment $resource): bool
     {
         if ($resource instanceof Post) {
-            return $this->publicAuthor($resource->author) && $resource->status === 'published'
+            return $this->publicAuthor($resource->author) && $resource->status === 'published' && $resource->visibility === 'public'
                 && $resource->published_at !== null && $resource->published_at->lte(now()) && $resource->unpublished_at === null
                 && ($resource->entry_id === null || ($resource->entry !== null
                     && $resource->user_id === $resource->entry->tracker->user_id && $this->publicVisibility($resource->entry)));

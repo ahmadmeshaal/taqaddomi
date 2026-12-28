@@ -27,7 +27,7 @@ class SocialManagementQueries
     public function posts()
     {
         return Post::query()->select(['posts.id', 'posts.user_id', 'posts.entry_id', 'posts.status', 'posts.created_at', 'posts.published_at', 'posts.unpublished_at'])
-            ->whereIn('user_id', $this->publicAuthors())->where('status', 'published')->whereNotNull('published_at')
+            ->whereIn('user_id', $this->publicAuthors())->where('visibility', 'public')->where('status', 'published')->whereNotNull('published_at')
             ->where('published_at', '<=', now())->whereNull('unpublished_at')
             ->where(function ($q) {
                 $q->whereNull('entry_id')->orWhereHas('entry', fn ($e) => $e->where('visibility', 'shared')

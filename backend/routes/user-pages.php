@@ -3,6 +3,7 @@
 use App\Http\Controllers\User\AuthController;
 use App\Http\Controllers\User\PersonalDashboardController;
 use App\Http\Controllers\User\TrackerController;
+use App\Http\Controllers\Web\PostPageController;
 use App\Http\Controllers\Web\ProfilePageController;
 use App\Http\Controllers\Web\SocialRelationshipController;
 use App\Http\Controllers\Web\TrackerPageController;
@@ -24,8 +25,20 @@ Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:web'
 
 Route::get('/users/{username}', [ProfilePageController::class, 'publicProfile'])->middleware('throttle:user-auth-read')->name('public-profile');
 Route::get('/trackers/{id}', [TrackerPageController::class, 'show'])->whereNumber('id')->middleware('throttle:user-auth-read')->name('public-tracker');
+Route::get('/posts/{post}', [PostPageController::class, 'show'])->whereNumber('post')->middleware('throttle:user-auth-read')->name('posts.show');
+Route::get('/posts/{post}/media/{attachment}', [PostPageController::class, 'media'])->whereNumber(['post', 'attachment'])
+    ->middleware('throttle:user-auth-read')->name('posts.media');
 
 Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group(function () {
+    Route::get('/app/posts/create', [PostPageController::class, 'compose'])->name('posts.create');
+    Route::get('/app/posts/share/{entry}', [PostPageController::class, 'compose'])->whereNumber('entry')->name('posts.share');
+    Route::get('/app/posts/{post}/edit', [PostPageController::class, 'edit'])->whereNumber('post')->name('posts.edit');
+    Route::middleware('throttle:user-profile-write')->group(function () {
+        Route::post('/app/posts', [PostPageController::class, 'store'])->name('posts.store');
+        Route::post('/app/posts/share/{entry}', [PostPageController::class, 'store'])->whereNumber('entry')->name('posts.store-linked');
+        Route::patch('/app/posts/{post}', [PostPageController::class, 'update'])->whereNumber('post')->name('posts.update');
+        Route::delete('/app/posts/{post}', [PostPageController::class, 'remove'])->whereNumber('post')->name('posts.remove');
+    });
     Route::get('/app/relationships/lookup', [SocialRelationshipController::class, 'lookup'])->name('relationships.lookup');
     Route::get('/app/relationships/trackers', [SocialRelationshipController::class, 'trackers'])->name('relationships.trackers');
     Route::get('/app/relationships/people/{username}', [SocialRelationshipController::class, 'person'])->name('relationships.person');

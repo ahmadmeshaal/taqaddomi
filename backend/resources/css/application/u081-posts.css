@@ -1,0 +1,40 @@
+.user-app-root .post-page { width: min(100%, 660px); }
+.user-app-root .post-page > .community-post { margin-block-start: 18px; }
+.user-app-root .community-post {
+  min-width: 0; padding: 17px; border: 2px solid var(--user-border); border-bottom-width: 4px;
+  border-radius: 19px; background: var(--user-surface); color: var(--user-text); overflow-wrap: anywhere;
+}
+.user-app-root .post-header { display: flex; align-items: center; gap: 10px; }
+.user-app-root .post-avatar {
+  width: 38px; height: 38px; display: grid; flex: 0 0 auto; place-items: center; border: 2px solid var(--user-accent-border);
+  border-radius: 14px; background: var(--user-accent-surface); color: var(--user-accent-text); font-size: 20px;
+}
+.user-app-root .post-author { min-width: 0; flex: 1; }
+.user-app-root .post-author strong { display: block; font-size: 12px; font-weight: 900; }
+.user-app-root :is(.post-date, .post-author bdi, .post-footer) { color: var(--user-muted); font-size: 11px; font-weight: 700; }
+.user-app-root .post-copy { margin-block: 12px; white-space: pre-wrap; font-size: 13px; line-height: 1.65; }
+.user-app-root .post-source { margin-block: 12px; padding: 9px 11px; border-radius: 12px; background: var(--user-accent-surface); font-size: 12px; }
+.user-app-root .post-source strong { display: block; }
+.user-app-root :is(.post-source a, .post-footer a:not(.btn-tactile-white), .post-link, .post-existing a) { color: var(--user-accent-text); font-weight: 800; }
+.user-app-root .post-media-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-block-start: 11px; }
+.user-app-root .post-media-list :is(img,video) { display: block; width: 100%; max-height: 340px; border: 1px solid var(--user-border); border-radius: 14px; object-fit: contain; }
+.user-app-root .post-media-list :is(video,.post-link,:only-child) { grid-column: 1 / -1; }
+.user-app-root .post-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 9px; margin-block-start: 12px; }
+.user-app-root .post-owner-actions details { margin-inline-start: auto; }
+.user-app-root .post-owner-actions summary { cursor: pointer; color: var(--user-text); }
+.user-app-root .post-list { display: grid; gap: 10px; }
+.user-app-root .post-owner-actions .btn-tactile-white,
+.user-app-root .post-list > .post-create,
+.user-app-root .post-share-entry,
+.user-app-root .post-composer .post-footer :is(button,a) { padding: 7px 12px; font-size: 12px; font-weight: 800; text-decoration: none; }
+.user-app-root .post-list > .post-create { justify-self: start; }
+.user-app-root .post-share-entry { display: inline-flex; align-items: center; gap: 5px; margin-block: 4px; }
+.user-app-root .post-profile-tabs a { text-decoration: none; }
+.user-app-root .post-composer { display: grid; gap: 8px; }
+.user-app-root .post-composer :is(label, legend) { font-size: 12px; font-weight: 800; }
+.user-app-root .post-composer :is(textarea, select, input:not([type=checkbox],[type=hidden])) {
+  min-width: 0; width: 100%; min-height: 39px; padding: 8px 10px; margin-block-end: 4px;
+  border: 2px solid var(--user-control-border); border-radius: 12px; background: var(--user-surface); color: var(--user-text);
+}
+.user-app-root .post-existing { display: grid; gap: 5px; padding: 8px; border: 1px solid var(--user-border); border-radius: 10px; }
+.user-app-root :is(.community-post,.post-profile-tabs,.post-owner-actions) :focus-visible { outline: 2px solid var(--user-accent-text); outline-offset: 2px; }

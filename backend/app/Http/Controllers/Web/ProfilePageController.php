@@ -10,6 +10,8 @@ use App\Models\Moderation\ModerationAction;
 use App\Policies\SocialRelationshipPolicy;
 use App\Services\Account\UserProfiles;
 use App\Services\Account\UserRelationships;
+use App\Services\Social\PostAccess;
+use App\Services\Social\PostPresentation;
 use App\Services\Tracking\HabitSchedules;
 use App\Services\Tracking\JourneyProgress;
 use Illuminate\Http\Request;
@@ -131,6 +133,11 @@ class ProfilePageController extends Controller
         $viewer = $request->user('web');
         $relationships = app(UserRelationships::class);
         $canFollow = ! $owner && $viewer && app(SocialRelationshipPolicy::class)->followUser($viewer, $target);
+        $tab = in_array($request->query('tab'), ['posts', 'about'], true) ? $request->query('tab') : 'trackers';
+        $postViewer = ! $owner && $viewer?->id === $target->id ? null : $viewer;
+        $postQuery = app(PostAccess::class)->forAuthor($target, $postViewer);
+        $posts = $tab === 'posts' ? (clone $postQuery)->with(['author', 'attachments.mediaAsset'])->latest('id')
+            ->paginate(8, ['*'], 'posts_page')->withQueryString()->through(app(PostPresentation::class)->card(...)) : null;
 
         return [
             'owner' => $owner,
@@ -138,9 +145,12 @@ class ProfilePageController extends Controller
             'trackers' => $trackers,
             'canFollow' => $canFollow,
             'followState' => $canFollow ? $relationships->state($viewer, $target) : null,
+            'profileTab' => $tab,
+            'posts' => $posts,
             'stats' => [
                 'trackers' => $trackers->total(),
                 'entries' => $entriesCount,
+                'posts' => $posts?->total() ?? $postQuery->count(),
                 'followers' => $relationships->people($target, 'followers', $viewer)->count(),
                 'following' => $relationships->people($target, 'following', $viewer)->count(),
             ],

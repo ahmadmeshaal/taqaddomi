@@ -79,6 +79,7 @@ class OperationalAnalytics
         return DB::table('posts')->leftJoin('entries', 'entries.id', '=', 'posts.entry_id')
             ->leftJoin('trackers', 'trackers.id', '=', 'entries.tracker_id')
             ->where('posts.status', 'published')
+            ->where('posts.visibility', 'public')
             ->where(fn (Builder $q) => $q->whereNull('posts.entry_id')
                 ->orWhere(fn (Builder $linked) => $linked->where('entries.visibility', 'shared')->where('trackers.visibility', 'shared')));
     }
