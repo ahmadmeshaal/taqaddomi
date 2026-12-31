@@ -6,7 +6,7 @@
     $feedUrl = route('pages.community-feed', ['feed' => $tab] + $searchParams);
 @endphp
 <x-user.app :title="$title" current="community-feed">
-    <div class="following-feed" data-following-feed>
+    <div class="following-feed" data-cursor-list>
         <header class="following-welcome">
             <div>
                 <span class="following-eyebrow"><span class="icon" aria-hidden="true">diversity_3</span> {{ $t('TAQADDOMI COMMUNITY', 'مجتمع تقدّمي') }}</span>

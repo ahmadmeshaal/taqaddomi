@@ -662,3 +662,7 @@ Added Arabic and English search in Explore and Following. Search matches post te
 ### U11.1 — Notifications backend
 
 Added private in-app social notifications, cursor pagination, unread counts, read actions, and scheduled tracker reminders using existing storage and preferences. Notification queries recheck account, block, audience, and source visibility. No migration or UI changes. See [API and scheduling](docs/frontend/user/11.1-notifications-backend.md). No tests were run as requested.
+
+### U11.2 — Notifications Blade integration
+
+Connected the header unread badge and Blade inbox to U11.1. The inbox displays authorized events with protected public avatars or initials, local timestamps, contextual links, read actions, and cursor-based Load More. The pinned reference has no inbox screen, so the page uses its shared cards, controls, and navigation. Rebuilt the User Vite assets. No tests were run as requested.

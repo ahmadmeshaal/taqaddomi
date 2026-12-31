@@ -3,11 +3,16 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\Account\User;
 use App\Services\Account\NotificationVisibility;
+use App\Services\Social\SocialAudience;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Pagination\Cursor;
+use Illuminate\Pagination\CursorPaginator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -15,10 +20,7 @@ class NotificationController extends Controller
 {
     public function index(Request $request, NotificationVisibility $visibility): JsonResponse
     {
-        $input = $request->validate(['per_page' => ['sometimes', 'integer', 'between:1,50'], 'cursor' => ['nullable', 'string', 'max:512']]);
-        $cursor = $this->cursor($input['cursor'] ?? null);
-        $page = $visibility->forUser($request->user('web'))->orderByDesc('created_at')->orderByDesc('id')
-            ->cursorPaginate($input['per_page'] ?? 20, cursor: $cursor);
+        $page = $this->paginate($request, $visibility);
 
         return $this->respond([
             'items' => $page->getCollection()->map(fn (DatabaseNotification $row) => [
@@ -32,25 +34,49 @@ class NotificationController extends Controller
         ]);
     }
 
+    public function page(Request $request, NotificationVisibility $visibility, SocialAudience $audience): Response
+    {
+        $viewer = $request->user('web');
+        $page = $this->paginate($request, $visibility)->withQueryString();
+        $actorIds = $page->getCollection()->map(fn (DatabaseNotification $row) => $row->data['actor_id'] ?? null)->filter()->unique();
+        $actors = User::whereKey($actorIds->all())->get(['id', 'full_name', 'username', 'avatar_media_id'])->keyBy('id');
+        $publicActors = $audience->adults(User::query(), $viewer)->publicAccounts()
+            ->whereKey($actorIds->all())->pluck('users.id')->flip();
+        $unread = $visibility->forUser($viewer)->whereNull('read_at')->count();
+
+        return response()->view('user.notifications', compact('page', 'actors', 'publicActors', 'unread'))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
     public function unread(Request $request, NotificationVisibility $visibility): JsonResponse
     {
         return $this->respond(['unread_count' => $visibility->forUser($request->user('web'))->whereNull('read_at')->count()]);
     }
 
-    public function read(Request $request, NotificationVisibility $visibility, string $id): JsonResponse
+    public function read(Request $request, NotificationVisibility $visibility, string $id): JsonResponse|RedirectResponse
     {
         $notice = $visibility->forUser($request->user('web'))->whereKey($id);
         $updated = (clone $notice)->whereNull('read_at')->update(['read_at' => now()]);
         abort_unless($updated || $notice->exists(), 404);
 
-        return $this->respond(['id' => $id, 'read' => true]);
+        return $request->routeIs('pages.notifications.read')
+            ? to_route('pages.notifications') : $this->respond(['id' => $id, 'read' => true]);
     }
 
-    public function readAll(Request $request, NotificationVisibility $visibility): JsonResponse
+    public function readAll(Request $request, NotificationVisibility $visibility): JsonResponse|RedirectResponse
     {
         $updated = $visibility->forUser($request->user('web'))->whereNull('read_at')->update(['read_at' => now()]);
 
-        return $this->respond(['marked_read' => $updated]);
+        return $request->routeIs('pages.notifications.read-all')
+            ? to_route('pages.notifications') : $this->respond(['marked_read' => $updated]);
+    }
+
+    private function paginate(Request $request, NotificationVisibility $visibility): CursorPaginator
+    {
+        $input = $request->validate(['per_page' => ['sometimes', 'integer', 'between:1,50'], 'cursor' => ['nullable', 'string', 'max:512']]);
+
+        return $visibility->forUser($request->user('web'))->orderByDesc('created_at')->orderByDesc('id')
+            ->cursorPaginate($input['per_page'] ?? 20, cursor: $this->cursor($input['cursor'] ?? null));
     }
 
     private function cursor(?string $encoded): ?Cursor

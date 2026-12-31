@@ -98,7 +98,12 @@
             </div>
           </div>
         @endunless
-        <a class="top-button icon-button" href="{{ route('pages.notifications') }}" aria-label="{{ $ar ? 'الإشعارات' : 'View notifications' }}"><span class="icon" aria-hidden="true">notifications</span></a>
+        <a class="top-button icon-button notification-trigger" href="{{ route('pages.notifications') }}"
+          data-notification-count-url="{{ route('user.profile.notifications.unread') }}"
+          aria-label="{{ $ar ? 'الإشعارات' : 'View notifications' }}">
+          <span class="icon" aria-hidden="true">notifications</span>
+          <span class="notification-badge" data-notification-badge hidden></span>
+        </a>
         <button class="small-avatar" type="button" x-ref="accountTrigger" @click="accountOpen = !accountOpen" :aria-expanded="accountOpen.toString()" aria-controls="user-account-menu" aria-label="{{ $ar ? 'قائمة الحساب' : 'Account menu' }}">@if($avatarUrl)<img src="{{ $avatarUrl }}" alt="">@else{{ $initial }}@endif</button>
       </div>
       <div id="user-account-menu" class="account-menu" x-show="accountOpen" x-cloak @click.outside="accountOpen = false">

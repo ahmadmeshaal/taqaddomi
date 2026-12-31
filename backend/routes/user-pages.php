@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\User\AuthController;
+use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\PersonalDashboardController;
 use App\Http\Controllers\User\TrackerController;
 use App\Http\Controllers\Web\CommunityFeedController;
@@ -71,7 +72,12 @@ Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group
     Route::view('/change-password', 'user.auth.recovery', ['mode' => 'change'])->name('change');
     Route::get('/app/settings', [ProfilePageController::class, 'settings'])->name('settings');
     Route::get('/app/community-feed', CommunityFeedController::class)->name('community-feed');
-    foreach (['messages' => 'Messages', 'insights-and-recap' => 'Insights and recap', 'notifications' => 'Notifications'] as $path => $title) {
+    Route::get('/app/notifications', [NotificationController::class, 'page'])->name('notifications');
+    Route::patch('/app/notifications/read-all', [NotificationController::class, 'readAll'])
+        ->middleware('throttle:user-profile-write')->name('notifications.read-all');
+    Route::patch('/app/notifications/{id}/read', [NotificationController::class, 'read'])
+        ->whereUuid('id')->middleware('throttle:user-profile-write')->name('notifications.read');
+    foreach (['messages' => 'Messages', 'insights-and-recap' => 'Insights and recap'] as $path => $title) {
         Route::view('/app/'.$path, 'user.unavailable', ['title' => $title])->name($path);
     }
     Route::get('/app/onboarding', [ProfilePageController::class, 'onboarding'])->name('onboarding');

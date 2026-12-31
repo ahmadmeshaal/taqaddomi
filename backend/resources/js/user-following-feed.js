@@ -1,4 +1,4 @@
-const feed = document.querySelector('[data-following-feed]');
+const feed = document.querySelector('[data-cursor-list]');
 const more = feed?.querySelector('[data-feed-more]');
 
 more?.addEventListener('click', async (event) => {

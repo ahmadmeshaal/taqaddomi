@@ -19,6 +19,35 @@
 .user-app-root .email-verification-menu form button { font-weight: 800; }
 .user-app-root .email-verification-menu form button:hover { background: var(--user-hover); }
 .user-app-root .email-verification-menu [role="status"]:not(:empty) { margin-block-start: 8px; }
+.user-app-root .topbar .notification-trigger { position: relative; }
+.user-app-root .topbar .notification-badge {
+  position: absolute; inset-block-start: -5px; inset-inline-end: -5px; min-inline-size: 19px;
+  border: 1px solid var(--user-border); border-radius: 999px; padding-inline: 3px;
+  background: var(--user-accent-surface); color: var(--user-accent-text);
+  font-size: 10px; font-weight: 800; text-align: center;
+}
+.user-app-root .notification-inbox { inline-size: min(100%, 760px); margin-inline: auto; }
+.user-app-root .notification-inbox .profile-page-heading { margin-block-end: 16px; }
+.user-app-root .notification-inbox :is(button.btn-tactile-white, a.btn-tactile-white) {
+  padding: 7px 12px; font-size: 12px; font-weight: 800; text-decoration: none;
+}
+.user-app-root .notification-list { display: grid; gap: 10px; }
+.user-app-root .notification-row {
+  display: flex; align-items: center; gap: 12px; padding: 14px;
+  border: 2px solid var(--user-border); border-block-end-width: 4px; border-radius: 18px;
+  background: var(--user-surface); color: var(--user-text);
+}
+.user-app-root .notification-row.is-unread { border-inline-start-color: var(--user-accent-text); }
+.user-app-root .notification-avatar {
+  display: grid; place-items: center; flex: 0 0 38px; block-size: 38px; border-radius: 14px;
+  background: var(--user-accent-surface); color: var(--user-accent-text); font-weight: 800;
+}
+.user-app-root .notification-avatar img { inline-size: 100%; block-size: 100%; object-fit: cover; border-radius: inherit; }
+.user-app-root .notification-copy { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.user-app-root .notification-copy a { color: var(--user-text); text-decoration: none; }
+.user-app-root .notification-copy a:hover { color: var(--user-accent-text); text-decoration: underline; }
+.user-app-root .notification-copy time { display: block; margin-block-start: 4px; color: var(--user-muted); font-size: 12px; }
+.user-app-root .notification-inbox [hidden], .user-app-root .topbar .notification-badge[hidden] { display: none; }
 .user-app-root .user-password-policy{padding:12px;margin-bottom:16px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-soft);font-size:12px;line-height:1.6}
 .user-app-root .user-password-policy button{display:block;color:var(--color-green-text);text-decoration:underline}
 .user-app-root :focus-visible{outline:2px solid var(--color-green);outline-offset:3px}
