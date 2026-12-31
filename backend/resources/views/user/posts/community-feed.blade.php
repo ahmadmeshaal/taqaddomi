@@ -1,7 +1,9 @@
 @php
     $t = fn (string $en, string $ar) => app()->isLocale('ar') ? $ar : $en;
     $title = $t('Community feed', 'موجز المجتمع');
-    $feedUrl = route('pages.community-feed', ['feed' => $explore ? 'explore' : 'following']);
+    $tab = $explore ? 'explore' : 'following';
+    $searchParams = $search === '' ? [] : ['q' => $search];
+    $feedUrl = route('pages.community-feed', ['feed' => $tab] + $searchParams);
 @endphp
 <x-user.app :title="$title" current="community-feed">
     <div class="following-feed" data-following-feed>
@@ -20,21 +22,37 @@
                         <span class="following-eyebrow">{{ $t('YOUR DAILY DOSE OF MOTIVATION', 'جرعتك اليومية من التحفيز') }}</span>
                         <h2 id="following-title">{{ $title }}</h2>
                     </div>
-                    <a class="btn-tactile-white following-saved" href="{{ route('pages.posts.saved') }}"><span class="icon" aria-hidden="true">bookmark</span>{{ $t('Saved Posts', 'المنشورات المحفوظة') }}</a>
+                    <form class="following-search" method="get" action="{{ route('pages.community-feed') }}" role="search" aria-label="{{ $t('Search the community feed', 'البحث في موجز المجتمع') }}">
+                        <input type="hidden" name="feed" value="{{ $tab }}">
+                        <button type="submit" aria-label="{{ $t('Search', 'بحث') }}"><span class="icon" aria-hidden="true">search</span></button>
+                        <input type="search" name="q" value="{{ $search }}" maxlength="{{ $searchLimit }}" dir="auto"
+                            placeholder="{{ $t('Search the feed', 'ابحث في الموجز') }}" aria-label="{{ $t('Search posts or authors', 'البحث عن منشورات أو كُتّاب') }}">
+                    </form>
                 </header>
-                <nav class="following-filters" aria-label="{{ $title }}">
-                    <a href="{{ route('pages.community-feed', ['feed' => 'explore']) }}" @if($explore) aria-current="page" @endif>{{ $t('Explore', 'استكشاف') }}</a>
-                    <a href="{{ route('pages.community-feed', ['feed' => 'following']) }}" @unless($explore) aria-current="page" @endunless>{{ $t('Following', 'المتابَعون') }}</a>
-                </nav>
+                <div class="following-toolbar">
+                    <nav class="following-filters" aria-label="{{ $title }}">
+                        <a href="{{ route('pages.community-feed', ['feed' => 'explore'] + $searchParams) }}" @if($explore) aria-current="page" @endif>{{ $t('Explore', 'استكشاف') }}</a>
+                        <a href="{{ route('pages.community-feed', ['feed' => 'following'] + $searchParams) }}" @unless($explore) aria-current="page" @endunless>{{ $t('Following', 'المتابَعون') }}</a>
+                    </nav>
+                    <a class="btn-tactile-white following-saved" href="{{ route('pages.posts.saved') }}"><span class="icon" aria-hidden="true">bookmark</span>{{ $t('Saved Posts', 'المنشورات المحفوظة') }}</a>
+                </div>
                 @if($status !== 200)
                     <section class="following-empty">
-                        <h3 role="alert">{{ $status === 400 ? $t('This feed page is no longer available.', 'صفحة الموجز هذه غير متاحة.') : $t('Could not load the feed.', 'تعذّر تحميل الموجز.') }}</h3>
+                        <h3 role="alert">{{ match ($status) {
+                            400 => $t('This feed page is no longer available.', 'صفحة الموجز هذه غير متاحة.'),
+                            422 => $t("Enter a search term of up to {$searchLimit} characters.", "أدخل عبارة بحث لا تتجاوز {$searchLimit} حرفًا."),
+                            default => $t('Could not load the feed.', 'تعذّر تحميل الموجز.'),
+                        } }}</h3>
                         <a class="btn-tactile-white" href="{{ $feedUrl }}">{{ $t('Reload feed', 'إعادة تحميل الموجز') }}</a>
                     </section>
                 @elseif($posts->isEmpty())
                     <section class="following-empty">
                         <span class="icon" aria-hidden="true">forum</span>
-                        @if($explore)
+                        @if($search !== '')
+                            <h3>{{ $t('No posts match your search', 'لا توجد منشورات تطابق بحثك') }}</h3>
+                            <p>{{ $t('Try a different word or author name.', 'جرّب كلمة أخرى أو اسم كاتب آخر.') }}</p>
+                            <a class="btn-tactile-white" href="{{ route('pages.community-feed', ['feed' => $tab]) }}">{{ $t('Clear search', 'مسح البحث') }}</a>
+                        @elseif($explore)
                             <h3>{{ $t('The community is warming up', 'المجتمع يستعدّ للانطلاق') }}</h3>
                             <p>{{ $t('Public posts shared with the community will appear here.', 'ستظهر هنا المنشورات العامة التي يشاركها أعضاء المجتمع.') }}</p>
                             <a class="btn-tactile-green" href="{{ route('pages.trackers') }}">{{ $t('Go to My Trackers', 'انتقل إلى متتبّعاتي') }} <span class="icon" aria-hidden="true">{{ $t('arrow_forward', 'arrow_back') }}</span></a>

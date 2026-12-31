@@ -16,11 +16,11 @@ class FollowingFeed
         private SocialRelationshipPolicy $relationships,
     ) {}
 
-    public function paginate(User $viewer, ?Cursor $cursor = null, int $perPage = 20): CursorPaginator
+    public function paginate(User $viewer, ?Cursor $cursor = null, int $perPage = 20, string $search = ''): CursorPaginator
     {
         $followedAuthors = $this->audience->acceptedFollowing($viewer);
 
-        return $this->posts->publishedFor($viewer)
+        return $this->posts->publishedFor($viewer, $search)
             ->where('posts.user_id', '<>', $viewer->id)
             ->where(function (Builder $feed) use ($viewer, $followedAuthors) {
                 $feed->whereIn('posts.user_id', $followedAuthors);

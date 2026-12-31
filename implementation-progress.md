@@ -654,3 +654,7 @@ Enabled Explore as the default Community Feed tab. Existing post access rules li
 The local production bundle predated the Community Feed and omitted its stylesheet. Moved the feed styles into the application CSS entry used by the Blade shell, restored reference spacing and controls, and rebuilt the User Vite assets. Feed behavior and authorization are unchanged.
 
 Moved the unverified-email notice into a bilingual mail icon disclosure in the signed-in header. The existing resend action and its feedback sit inside the disclosure, which is only rendered for unverified users. The focused SQLite header and signed-in page checks passed, and the User Vite build succeeded.
+
+### U09.4 — Community Feed search
+
+Added Arabic and English search in Explore and Following. Search matches post text, author names, and usernames within the existing authorized results. Tabs and Load More retain the query, while submitting or clearing a search starts from page one. Existing ranking and cursor ordering are unchanged. The User Vite build passed. No tests were run as requested.

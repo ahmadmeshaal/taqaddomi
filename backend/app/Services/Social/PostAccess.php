@@ -34,7 +34,7 @@ class PostAccess
     }
 
     /** Distributed posts only, including when the viewer is their author. */
-    public function publishedFor(?User $viewer): Builder
+    public function publishedFor(?User $viewer, string $search = ''): Builder
     {
         $following = $this->audience->acceptedFollowing($viewer);
         $query = Post::published()->where('published_at', '<=', now())->whereNull('unpublished_at')
@@ -55,6 +55,18 @@ class PostAccess
             ->where(fn (Builder $source) => $source->whereNull('entry_id')
                 ->orWhere(fn (Builder $linked) => $linked->whereIn('posts.entry_id', $this->sources->sharedEntries()->select('entries.id'))
                     ->whereHas('author', fn (Builder $a) => $a->publicAccounts())));
+
+        if ($search !== '') {
+            $term = strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']);
+            $pattern = '%'.$term.'%';
+            $usernamePattern = $search !== '@' && str_starts_with($search, '@') ? '%'.substr($term, 1).'%' : $pattern;
+
+            $query->where(fn (Builder $matches) => $matches
+                ->whereRaw("posts.content LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereHas('author', fn (Builder $author) => $author->where(fn (Builder $identity) => $identity
+                    ->whereRaw("users.full_name LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("users.username LIKE ? ESCAPE '!'", [$usernamePattern]))));
+        }
 
         return $viewer && ! app(AccountAccess::class)->permits($viewer) ? $query->whereRaw('1 = 0') : $query;
     }

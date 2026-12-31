@@ -15,9 +15,14 @@ use Illuminate\Pagination\Cursor;
 
 class CommunityFeedController extends Controller
 {
+    private const SEARCH_LIMIT = 150;
+
     public function __invoke(Request $request, FollowingFeed $following, DiscoverFeed $discover, PostPresentation $presentation): Response
     {
         $viewer = $request->user('web');
+        $search = $request->query('q') ?? '';
+        $validSearch = is_string($search) && mb_check_encoding($search, 'UTF-8') && mb_strlen($search, 'UTF-8') <= self::SEARCH_LIMIT;
+        $search = $validSearch ? trim($search) : '';
         $encoded = $request->query('cursor');
         $explore = $request->query('feed', $encoded === null ? 'explore' : 'following') !== 'following';
         $cursor = $this->cursor($encoded, $explore);
@@ -34,13 +39,18 @@ class CommunityFeedController extends Controller
         $nextPage = null;
         $status = 200;
 
-        if (($encoded !== null && $cursor === null) || $rankedAt === null) {
+        if (! $validSearch) {
+            $status = 422;
+        } elseif (($encoded !== null && $cursor === null) || $rankedAt === null) {
             $status = 400;
         } else {
             try {
                 $page = $explore
-                    ? $discover->paginate($viewer, $rankedAt, $cursor)
-                    : $following->paginate($viewer, $cursor)->appends(['feed' => 'following']);
+                    ? $discover->paginate($viewer, $rankedAt, $cursor, search: $search)
+                    : $following->paginate($viewer, $cursor, search: $search)->appends(['feed' => 'following']);
+                if ($search !== '') {
+                    $page->appends(['q' => $search]);
+                }
                 $posts = $page->getCollection()->map(fn (Post $post) => $presentation->card($post, $viewer));
                 $nextPage = $page->nextPageUrl();
             } catch (QueryException $exception) {
@@ -49,7 +59,8 @@ class CommunityFeedController extends Controller
             }
         }
 
-        return response()->view('user.posts.community-feed', compact('posts', 'nextPage', 'status', 'explore'), $status)
+        return response()->view('user.posts.community-feed', compact('posts', 'nextPage', 'status', 'explore', 'search')
+            + ['searchLimit' => self::SEARCH_LIMIT], $status)
             ->header('Cache-Control', 'private, no-store');
     }
 

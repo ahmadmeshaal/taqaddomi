@@ -28,12 +28,26 @@ html[dir="ltr"] .user-app-root .following-eyebrow { letter-spacing: 1px; }
 .user-app-root .following-layout { margin-block-start: 22px; display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 20px; }
 .user-app-root .following-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 14px; }
 .user-app-root .following-heading h2 { margin: 4px 0 0; font-size: 20px; font-weight: 900; }
+.user-app-root .following-search {
+    inline-size: min(220px, 100%); min-block-size: 38px; display: flex; align-items: center; padding-inline: 7px 11px;
+    gap: 5px; border: 2px solid var(--user-control-border); border-radius: 13px; background: var(--user-surface); color: var(--user-text);
+}
+.user-app-root .following-search :is(input, button) { border: 0; background: transparent; color: inherit; }
+.user-app-root .following-search button {
+    flex: 0 0 auto; display: grid; place-items: center; inline-size: 26px; block-size: 26px;
+    padding: 0; border-radius: 8px; color: var(--user-accent-text); cursor: pointer;
+}
+.user-app-root .following-search button:hover { background: var(--user-hover); }
+.user-app-root .following-search button .icon { font-size: 17px; }
+.user-app-root .following-search input[type="search"] { min-inline-size: 0; inline-size: 100%; font-size: 12px; }
+.user-app-root .following-search input::placeholder { color: var(--user-muted); }
 .user-app-root .following-feed :is(.following-saved, .following-empty a, .following-pagination > a:not([hidden])) {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px;
     padding: 0 13px; border-radius: 14px; font-size: 11px; font-weight: 800; text-decoration: none;
 }
 .user-app-root .following-feed :is(.following-saved, .following-empty a) .icon { font-size: 16px; }
-.user-app-root .following-filters { margin-block: 16px; display: flex; flex-wrap: wrap; gap: 7px; }
+.user-app-root .following-toolbar { margin-block: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.user-app-root .following-filters { display: flex; flex-wrap: wrap; gap: 7px; }
 .user-app-root .following-filters a {
     min-height: 32px; padding-inline: 12px; display: inline-flex; align-items: center;
     border: 2px solid var(--user-control-border); border-bottom-width: 3px; border-radius: 999px;
@@ -85,6 +99,7 @@ html[dir="ltr"] .user-app-root .following-eyebrow { letter-spacing: 1px; }
     .user-app-root .community-feed-page { padding: 16px 12px 28px; }
     .user-app-root .following-welcome { min-height: 170px; padding: 20px 17px; border-radius: 20px; }
     .user-app-root .following-heading { align-items: flex-start; }
+    .user-app-root .following-search { inline-size: 100%; }
     .user-app-root .following-filters a { padding-inline: 9px; }
     .user-app-root .following-posts .community-post { padding: 13px; }
     .user-app-root .following-illustration { inline-size: 110px; block-size: 110px; inset-inline-end: -30px; inset-block-end: -20px; }

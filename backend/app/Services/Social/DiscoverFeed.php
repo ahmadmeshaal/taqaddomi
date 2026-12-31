@@ -16,13 +16,13 @@ class DiscoverFeed
 {
     public function __construct(private PostAccess $posts, private SocialAudience $audience) {}
 
-    public function paginate(User $viewer, CarbonImmutable $rankedAt, ?Cursor $cursor = null, int $perPage = 20): CursorPaginator
+    public function paginate(User $viewer, CarbonImmutable $rankedAt, ?Cursor $cursor = null, int $perPage = 20, string $search = ''): CursorPaginator
     {
         $categories = $viewer->interests()->getQuery()->select('categories.id');
         $interestScore = Entry::query()->selectRaw('6')->whereColumn('entries.id', 'posts.entry_id')
             ->whereHas('tracker', fn (Builder $tracker) => $tracker->whereIn('trackers.category_id', $categories));
 
-        $eligible = $this->posts->publishedFor($viewer)
+        $eligible = $this->posts->publishedFor($viewer, $search)
             ->where('posts.visibility', 'public')
             ->where('posts.user_id', '<>', $viewer->id)
             ->where('posts.published_at', '<=', $rankedAt)
