@@ -17,7 +17,12 @@ body.landing-root { max-width: 100%; overflow-x: clip; }
 .landing-root :focus-visible { outline: 3px solid #347a01; outline-offset: 3px; }
 .landing-root [dir=rtl], html[dir=rtl] .landing-root { font-family: Tajawal, 'Plus Jakarta Sans', sans-serif; }
 html[dir=rtl] .landing-root main,
-html[dir=rtl] .landing-root footer { font-family: 'Plus Jakarta Sans', sans-serif; }
+html[dir=rtl] .landing-root footer { font-family: Tajawal, 'Plus Jakarta Sans', sans-serif; }
+html[dir=rtl] .landing-root main .text-left { text-align: right; }
+html[dir=rtl] .landing-root [class*='-left-20'][class*='w-96'],
+html[dir=rtl] .landing-root [class*='-left-16'][class*='w-48'] { left: 0; }
+html[dir=rtl] .landing-root main > section:first-child .btn-tactile-green,
+html[dir=rtl] .landing-root main > section:first-child .btn-tactile-white { white-space: normal; }
 .landing-root .mobile-language { display: none; }
 @media (max-width: 1024px) { .landing-root .public-navbar nav { display: none; } }
 @media (max-width: 639px) {

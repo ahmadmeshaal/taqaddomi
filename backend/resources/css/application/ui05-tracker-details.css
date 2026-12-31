@@ -1,0 +1,111 @@
+/* Pinned tracker-details reference geometry with production data and controls. */
+.user-app-root main .tracker-detail { gap: 14px; }
+.user-app-root main .tracker-detail .tracker-back { margin-block-end: 12px; color: var(--user-muted); font-size: 12px; }
+.user-app-root main .tracker-detail .tracker-header {
+  box-sizing: border-box; min-height: 190px; border: 2px solid var(--user-border);
+  border-bottom-width: 4px; border-radius: 24px;
+  background: linear-gradient(120deg, #547044, #889766 48%, #4d6542);
+}
+.user-app-root main .tracker-detail .tracker-detail-cover { color: #f6f9e9; }
+.user-app-root main .tracker-detail .tracker-detail-cover::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, #16251acf, #16251a2b 78%), linear-gradient(0deg, #16251a6b, transparent 80%);
+}
+.user-app-root main .tracker-detail .tracker-detail-cover .icon {
+  width: 76px; height: 76px; border: 2px solid #ffffffa0;
+  background: #ffffffd6; color: #315f20; font-size: 38px;
+}
+.user-app-root main .tracker-detail .tracker-hero-content { padding: 22px 24px; color: #fff; }
+.user-app-root main .tracker-detail .details-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block-end: 9px; }
+.user-app-root main .tracker-detail :is(.details-category, .details-status) {
+  padding: 5px 10px; border: 1px solid #ffffff8c; border-radius: 999px;
+  background: #ffffffeb; color: #1b1c17; font-size: 10px; font-weight: 900;
+}
+.user-app-root main .tracker-detail .details-status { background: #eaf7d7; color: #286100; }
+.user-app-root main .tracker-detail .details-status.is-completed { background: #fff3ce; color: #785400; }
+.user-app-root main .tracker-detail .tracker-hero-content h1 {
+  margin: 0; color: #fff; font-size: clamp(23px,3vw,30px); font-weight: 900;
+  letter-spacing: -.6px; line-height: 1.25; text-shadow: 0 2px 10px #0008;
+}
+.user-app-root main .tracker-detail .tracker-hero-content > p {
+  max-width: 780px; margin: 6px 0 0; color: #fff; font-size: 12px;
+  font-weight: 700; line-height: 1.5; text-shadow: 0 1px 6px #000a;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.user-app-root main .tracker-detail .tracker-edit-button { color: var(--user-text); }
+.user-app-root main .tracker-detail .details-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-block-start: 16px; }
+.user-app-root main .tracker-detail .detail-stat {
+  min-width: 0; min-height: 72px; box-sizing: border-box; padding: 13px 15px;
+  display: flex; align-items: center; gap: 12px;
+  border: 2px solid var(--user-border); border-bottom-width: 4px;
+  border-radius: 17px; background: var(--user-surface);
+}
+.user-app-root main .tracker-detail .detail-stat > .icon {
+  width: 34px; height: 34px; display: grid; flex: 0 0 auto; place-items: center;
+  border-radius: 11px; background: var(--user-accent-surface);
+  color: var(--user-accent-text); font-size: 19px;
+}
+.user-app-root main .tracker-detail .detail-stat div { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.user-app-root main .tracker-detail .detail-stat strong { overflow: hidden; color: var(--user-text); font-size: 15px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.user-app-root main .tracker-detail .detail-stat small { color: var(--user-muted); font-size: 10px; font-weight: 700; }
+.user-app-root main .tracker-detail .tracker-information .tracker-meta { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 18px; }
+.user-app-root main .tracker-detail .tracker-fact { min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 14px 0; border-bottom: 1px solid var(--user-border); overflow-wrap: anywhere; }
+.user-app-root main .tracker-detail .tracker-fact span { color: var(--user-muted); font-size: 10px; font-weight: 700; }
+.user-app-root main .tracker-detail .tracker-fact strong { color: var(--user-text); font-size: 12px; font-weight: 800; }
+.user-app-root main .tracker-detail .tracker-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px; }
+.user-app-root main .tracker-detail .tracker-information { margin-block-start: 16px; }
+.user-app-root main .tracker-detail .tracker-intention { margin-block-start: 14px; padding: 13px 15px; border: 1px solid var(--user-accent-border); border-radius: 15px; background: var(--user-accent-surface); }
+.user-app-root main .tracker-detail .tracker-intention h3 { margin: 0; color: var(--user-accent-text); font-size: 11px; font-weight: 900; }
+.user-app-root main .tracker-detail .tracker-intention p { margin: 6px 0 0; color: var(--user-text); font-size: 12px; font-weight: 600; line-height: 1.6; white-space: pre-wrap; }
+.user-app-root main .tracker-detail .habit-period { margin-block: 14px; padding: 14px; border: 1px solid var(--user-accent-border); border-radius: 15px; background: var(--user-accent-surface); color: var(--user-text); font-size: 12px; }
+.user-app-root main .tracker-detail .habit-period p { margin-block: 7px; }
+.user-app-root main .tracker-detail .habit-period label { display: block; font-weight: 800; }
+.user-app-root main .tracker-detail .habit-period progress { display: block; width: 100%; height: 8px; margin-block-start: 8px; border: 0; border-radius: 999px; accent-color: var(--user-primary); background: var(--user-elevated); }
+.user-app-root main .tracker-detail .habit-period progress::-webkit-progress-bar { background: var(--user-elevated); border-radius: 999px; }
+.user-app-root main .tracker-detail .habit-period progress::-webkit-progress-value { background: var(--user-primary); border-radius: 999px; }
+.user-app-root main .tracker-detail .habit-period progress::-moz-progress-bar { background: var(--user-primary); border-radius: 999px; }
+.user-app-root main .tracker-detail .tracker-calendar-cell.is-selected { border: 1px solid var(--user-accent-border); background: var(--user-accent-surface); }
+.user-app-root main .tracker-detail .tracker-calendar-selection {
+  margin-block-start: 13px; padding-block-start: 14px; border-block-start: 1px solid var(--user-border);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px;
+}
+.user-app-root main .tracker-detail .tracker-calendar-selection strong { color: var(--user-text); }
+.user-app-root main .tracker-detail .tracker-calendar-selection span { color: var(--user-muted); }
+.user-app-root main .tracker-detail .tracker-calendar-selection a { color: var(--user-accent-text); font-weight: 800; }
+.user-app-root main .tracker-detail .entry-list { display: flex; flex-direction: column; gap: 0; }
+.user-app-root main .tracker-detail .entry-card { min-width: 0; padding: 16px 0; border: 0; border-bottom: 1px solid var(--user-border); border-radius: 0; box-shadow: none; background: transparent; }
+.user-app-root main .tracker-detail .entry-card:last-child { border-bottom: 0; }
+.user-app-root main .tracker-detail .entry-card h3 { color: var(--user-accent-text); font-size: 12px; }
+.user-app-root main .tracker-detail .entry-card p { font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.user-app-root main .tracker-detail .entry-media { display: block; max-width: min(100%,640px); max-height: 420px; object-fit: contain; border: 1px solid var(--user-border); border-radius: 12px; }
+.user-app-root main .tracker-detail .entry-card > a { color: var(--user-accent-text); overflow-wrap: anywhere; }
+.user-app-root main .tracker-detail .people-empty { margin: 0; padding: 28px 10px 10px; color: var(--user-muted); font-size: 12px; font-weight: 600; text-align: center; }
+.user-app-root main .tracker-detail .entry-edit-button { width: fit-content; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; }
+.user-app-root main .tracker-detail .entry-edit-button .icon { font-size: 16px; }
+.user-app-root .entry-edit-dialog { width: min(calc(100% - 32px),620px); }
+.user-app-root .tracker-dialog#edit-tracker { width: min(calc(100% - 32px),520px); max-height: 88dvh; }
+.user-app-root #edit-tracker .tracker-form-card { gap: 13px; border-radius: 22px; background: var(--user-page); }
+.user-app-root #edit-tracker .tracker-form-heading { padding: 0; border: 0; }
+.user-app-root #edit-tracker .tracker-form-title-row { gap: 0; }
+.user-app-root #edit-tracker .tracker-dialog-eyebrow { display: block; margin-block-end: 4px; color: var(--user-accent-text); font-size: 9px; font-weight: 900; letter-spacing: 1px; }
+.user-app-root #edit-tracker .tracker-form-heading h2 { font-size: 21px; font-weight: 900; }
+.user-app-root #edit-tracker .tracker-form-fields { gap: 13px; }
+.user-app-root #edit-tracker .tracker-field > label { margin-block-end: 6px; font-size: 11px; }
+.user-app-root #edit-tracker .tracker-field :is(input:not([type=checkbox]),textarea,select) { min-height: 40px; padding: 9px 12px; border-color: var(--user-border); background: var(--user-surface); font-size: 12px; }
+.user-app-root #edit-tracker .tracker-field textarea { min-height: 68px; }
+.user-app-root #edit-tracker .tracker-readonly { min-height: 40px; box-sizing: border-box; padding: 9px 12px; border: 2px solid var(--user-border); border-radius: 12px; background: var(--user-elevated); color: var(--user-muted); font-size: 12px; font-weight: 800; }
+.user-app-root #edit-tracker .edit-tracker-dates { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.user-app-root #edit-tracker .tracker-form-actions { padding-block-start: 4px; }
+@media (max-width: 560px) {
+  .user-app-root #edit-tracker .edit-tracker-dates { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 680px) {
+  .user-app-root main .tracker-detail .tracker-header { min-height: 165px; }
+  .user-app-root main .tracker-detail .tracker-hero-content { padding: 16px; }
+  .user-app-root main .tracker-detail .tracker-hero-content h1 { padding-inline-end: 100px; }
+  .user-app-root main .tracker-detail .detail-stat { min-height: 70px; padding: 8px; gap: 7px; }
+  .user-app-root main .tracker-detail .detail-stat > .icon { width: 27px; height: 27px; font-size: 16px; }
+  .user-app-root main .tracker-detail .detail-stat strong { font-size: 11px; }
+  .user-app-root main .tracker-detail .detail-stat small { font-size: 9px; }
+  .user-app-root main .tracker-detail .tracker-information .tracker-meta { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

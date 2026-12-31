@@ -24,7 +24,7 @@
         @if($tracker['can_share_entries'])<option value="public" @selected(old('visibility', $entry['visibility'] ?? 'private') === 'public')>{{ $t('Public', 'عام') }}</option>@endif
     </select></label>
     <footer class="entry-composer-actions">
-        @unless($entry)<button class="btn-tactile-white" type="button" onclick="this.closest('dialog').close()">{{ $t('Cancel', 'إلغاء') }}</button>@endunless
+        <button class="btn-tactile-white" type="button" onclick="this.closest('dialog').close()">{{ $t('Cancel', 'إلغاء') }}</button>
         <button class="primary btn-tactile-green" type="submit">{{ $entry ? $t('Save changes', 'حفظ التعديلات') : $t('Save & Celebrate!', 'احفظ واحتفل!') }}</button>
     </footer>
 </form>

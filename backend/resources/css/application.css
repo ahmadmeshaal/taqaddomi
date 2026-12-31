@@ -14,6 +14,7 @@
 @import './application/integration.css';
 @import './application/profile.css';
 @import './application/settings.css';
+@import './application/ui06-profile-settings.css';
 @import './application/u07-social.css';
 @import './application/u081-posts.css';
 @import './application/u082-interactions.css';
@@ -21,6 +22,7 @@
 @import './application/entry-composer.css';
 @import './application/auth-flow.css';
 @import './application/ui04-parity.css';
+@import './application/ui05-tracker-details.css';
 @import './user/consistency.css';
 @import './application/u092-following-feed.css';
 body { margin: 0; }

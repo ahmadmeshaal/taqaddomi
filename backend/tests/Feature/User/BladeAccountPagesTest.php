@@ -22,6 +22,19 @@ class BladeAccountPagesTest extends TestCase
         $this->actingAs($user, 'web')->get('/', ['Accept' => 'text/html'])->assertRedirect('/app');
     }
 
+    public function test_arabic_landing_uses_marketing_copy_without_claiming_future_features_are_live(): void
+    {
+        $this->withoutVite();
+        $this->withSession(['user_locale' => 'ar', 'user_theme' => 'dark'])->get('/', ['Accept' => 'text/html'])
+            ->assertOk()->assertSee('lang="ar" dir="rtl"', false)
+            ->assertSee('لا تكتفِ بوضع علامة الإنجاز.')
+            ->assertSee('ميزات المجتمع قيد التطوير.')
+            ->assertSee('قريبًا')
+            ->assertDontSee('Don’t just check it off.');
+        $this->withSession(['user_locale' => 'en', 'user_theme' => 'light'])->get('/', ['Accept' => 'text/html'])
+            ->assertOk()->assertSee('Don’t just check it off.');
+    }
+
     public function test_guest_forms_render_without_react_and_dashboard_requires_authentication(): void
     {
         $this->withoutVite();
@@ -48,9 +61,15 @@ class BladeAccountPagesTest extends TestCase
         $this->get('/app')->assertOk()->assertSee('type="search" name="q"', false);
         $this->get('/app/my-trackers?q=Reading')->assertOk()->assertSee('Reading log');
         $this->get('/app/my-trackers?q=Missing')->assertOk()->assertDontSee('Reading log');
-        $this->get('/app/my-trackers/'.$tracker->id)->assertOk()->assertSee('Reading log');
+        $this->get('/app/my-trackers/'.$tracker->id)->assertOk()->assertSee('Reading log')
+            ->assertSee('class="details-stats"', false)->assertSee('id="edit-tracker"', false);
         $this->post('/app/my-trackers/'.$tracker->id.'/entries', ['content' => 'Read a chapter'])->assertRedirect();
-        $this->get('/app/my-trackers/'.$tracker->id)->assertOk()->assertSee('Read a chapter');
+        $entry = $tracker->entries()->firstOrFail();
+        $this->get('/app/my-trackers/'.$tracker->id)->assertOk()->assertSee('Read a chapter')
+            ->assertSee('id="edit-entry-'.$entry->id.'"', false);
+        $this->get('/app/my-trackers/'.$tracker->id.'?month='.today()->format('Y-m').'&date='.today()->toDateString())
+            ->assertOk()->assertSee('class="tracker-calendar-selection"', false)
+            ->assertSee('is-selected', false);
         $this->get('/trackers/'.$tracker->id)->assertNotFound();
         $this->get('/users/blade-owner')->assertNotFound();
     }
@@ -197,6 +216,8 @@ class BladeAccountPagesTest extends TestCase
             ->assertDontSee('id="root"', false)
             ->assertSee('Public bio')->assertDontSee('Hidden city')
             ->assertSee('Shared Journey')->assertDontSee('Secret Journey')
+            ->assertSee('profile-recent-trackers')->assertDontSee('profile-editor-dialog')
+            ->assertDontSee('cover-change-button')
             ->assertSee('1 متتبع · 1 إدخال');
 
         // Owner viewing own profile sees all non-archived trackers and entries (2 trackers, 3 entries).
@@ -204,6 +225,8 @@ class BladeAccountPagesTest extends TestCase
         $this->withUnencryptedCookie(config('session.cookie'), $login->getCookie(config('session.cookie'), false)->getValue());
         $this->get('/app/profile')->assertOk()
             ->assertSee('Shared Journey')->assertSee('Secret Journey')
+            ->assertSee('profile-recent-trackers')->assertSee('profile-editor-cancel')
+            ->assertSee('profile-images-title')->assertSee('social-tabs')
             ->assertSee('2 متتبع · 3 إدخال');
     }
 
@@ -236,6 +259,7 @@ class BladeAccountPagesTest extends TestCase
         $this->get('/app/my-trackers/'.$habit->id)->assertOk()
             ->assertSee('السلسلة الحالية')
             ->assertSee('أطول سلسلة')
+            ->assertSee('id="edit-tracker-rule"', false)
             ->assertSee('1 / 1');
 
         // Public tracker view for guest hides private entries and shows shared tracker.
@@ -247,7 +271,22 @@ class BladeAccountPagesTest extends TestCase
             ->assertDontSee('id="root"', false)
             ->assertSee('Daily Walk')
             ->assertSee('Shared Note')
+            ->assertDontSee('id="edit-tracker"', false)
             ->assertDontSee('Private Note');
+    }
+
+    public function test_archived_habit_edit_keeps_schedule_read_only(): void
+    {
+        $this->withoutVite();
+        $owner = \App\Models\Account\User::factory()->create(['password' => 'Safe!Password123', 'date_of_birth' => '1990-01-01', 'email_verified_at' => now()]);
+        $habit = \App\Models\Tracking\Tracker::factory()->habit()->archived()->create(['user_id' => $owner->id]);
+        \App\Models\Tracking\HabitRuleVersion::factory()->create(['tracker_id' => $habit->id]);
+        $login = $this->post('/login', ['identity' => $owner->email, 'password' => 'Safe!Password123'])->assertRedirect('/app');
+        $this->withUnencryptedCookie(config('session.cookie'), $login->getCookie(config('session.cookie'), false)->getValue());
+
+        $this->get('/app/my-trackers/'.$habit->id)->assertOk()
+            ->assertSee('id="edit-tracker-name"', false)
+            ->assertDontSee('id="edit-tracker-rule"', false);
     }
 
     public function test_m04_dashboard_activity_calendar_overview_and_analytics_blade(): void

@@ -6,7 +6,7 @@
 
 The implemented authentication convention and resolved original/corrected comparisons are documented in [reference visual correction](docs/frontend/user/reference-visual-correction.md). Reference utility configurations, tactile borders, geometry and navigation presentation remain authoritative. Necessary additional fields reuse the original field markup. Necessary accessibility and theme-consistency corrections take precedence over known reference color defects; do not reproduce those defects. The U02 dark-theme correction is documented in [User theme consistency](docs/frontend/user/02.1-theme-consistency.md).
 
-The primary visual authority is `C:/Users/Orange/Projects/repo/-Msterpiece-idea-/Taqaddomi/ui design`, especially `pages`, `styles`, `components` and `public`. Preserve the compositions and warm, encouraging personality. This document governs User Platform work; `DESIGN.md` governs Admin. Scope user tokens to a user layout root so neither stylesheet overrides the other. No user feature is implemented by U00.
+The primary visual authority for the Blade migration is [`Masterpiece-idea/Taqaddomi/frontend`](https://github.com/ahmadmeshaal/Masterpiece-idea/tree/a3b63352d458c7c027f27a8da565aa457efca2e2/Taqaddomi/frontend) at commit `a3b63352d458c7c027f27a8da565aa457efca2e2`, especially `pages`, `styles`, `components` and `data`. Preserve its compositions and warm, encouraging personality. This document governs User Platform work; `DESIGN.md` governs Admin. Scope user tokens to a user layout root so neither stylesheet overrides the other. [UI01–UI07 evidence and acceptance](docs/frontend/user/07-final-visual-acceptance.md) records the verified Blade scope and production differences.
 
 ## Palette and typography
 
@@ -28,7 +28,7 @@ User registration follows the approved [authentication policy](docs/frontend/use
 
 Reuse public navbar and footer for landing/authentication, and the user app shell for signed-in pages: desktop sidebar, search/header, profile switch area and narrow-screen bottom navigation. Preserve active destinations and Add Entry prominence. Do not reuse the Admin shell. Narrow layouts stack cards and reveal a single messaging pane at a time; maintain safe-area/bottom-nav clearance and keyboard visibility.
 
-Reusable visual components should be ordinary focused React components: tactile button variants, user card, tracker card, progress bar, weekly rhythm, activity calendar, entry composer, post card, profile identity, conversation list and message composer. Start with the reference markup and CSS, not a new component framework. Add shared components only for repeated behavior or presentation.
+Reusable User presentation uses focused Blade components and scoped CSS: tactile controls, tracker cards, progress, calendar, entry composer and profile identity. Start with the reference markup and CSS, not a new component framework. Add shared components only for repeated behavior or presentation. Admin React remains isolated from Guest and User routes.
 
 Templates: public marketing; focused authentication form; dashboard with weekly rhythm/today focus; tracker grid; tracker detail/calendar/history; feed with optional support rail; split messaging workspace; profile cover/identity/social content; settings groups. New AI, creator and marketplace surfaces inherit these ingredients and need their own approved compositions before implementation.
 
@@ -41,6 +41,8 @@ Post cards retain author/time, linked progress context, media and compact reacti
 ## Themes and localization
 
 Reference dark-mode tokens: canvas `#151812`, card `#20251d`, soft `#272d23`, border `#3c4535`, text `#f1f4eb`, muted `#b0baa5`, green text `#a5e875`. Convert broad prototype selectors to scoped user tokens. Preserve light/dark/system preferences. Use logical spacing and alignment, mirror directional navigation icons, isolate handles/dates/numbers, and keep DOM and focus order logical in RTL. Message language switching exists in the prototype; that is not proof every page is fully translated.
+
+The landing page retains the pinned English visual structure. Its Arabic marketing copy uses the approved Journey/رحلة, Habit/عادة, tracker/متتبع and progress/تقدم terminology. Prototype numbers, XP, shields, paid plans and community actions must be marked as illustrative or upcoming in Arabic; marketing copy must not imply that unavailable production features can be used now.
 
 ## Verification contract
 

@@ -1,0 +1,78 @@
+/* UI06: source profile geometry and the same visual language for account screens. */
+.user-app-root .profile-content .profile-hero,
+.user-app-root .profile-content .profile-stat,
+.user-app-root .profile-content .profile-panel {
+  background: var(--user-surface);
+  border-color: var(--user-border);
+}
+.user-app-root .profile-content .profile-avatar-large { color: var(--user-on-primary); }
+.user-app-root .profile-content .profile-tracker-row { color: var(--user-text); text-decoration: none; }
+.user-app-root .profile-content .profile-tracker-row:hover,
+.user-app-root .profile-content .profile-tracker-row:focus-visible { background: var(--user-accent-surface); }
+.user-app-root .profile-content .profile-tracker-row:focus-visible,
+.user-app-root .profile-content .social-tab:focus-visible,
+.user-app-root .profile-content .edit-profile-button:focus-visible,
+.user-app-root .profile-content :is(.cover-change-button,.avatar-change-button):focus-visible {
+  outline: 2px solid var(--user-accent-text); outline-offset: 2px;
+}
+.user-app-root .profile-content .profile-tracker-row .person-avatar { color: var(--user-accent-text); }
+.user-app-root .profile-content .profile-about a { color: var(--user-accent-text); overflow-wrap: anywhere; }
+.user-app-root .profile-content .profile-about .interest-chip { color: var(--user-accent-text); font-weight: 800; }
+.user-app-root .profile-content .progress-summary { background: var(--user-accent-surface); }
+.user-app-root .profile-content .recent-tracker { border-color: var(--user-border); }
+.user-app-root .profile-content .recent-tracker a { color: var(--user-text); }
+.user-app-root .profile-content .recent-tracker small { white-space: nowrap; }
+.user-app-root .profile-editor-dialog { background: var(--user-page); }
+.user-app-root .profile-editor-dialog form { position: relative; }
+.user-app-root .profile-editor-dialog form > .primary {
+  align-self: flex-end; min-height: 38px; padding: 0 13px; border: 2px solid var(--user-primary);
+  border-bottom: 4px solid var(--user-accent-text); border-radius: 13px;
+  background: var(--user-primary); color: var(--user-on-primary); font-size: 10px; font-weight: 900;
+}
+.user-app-root .profile-editor-dialog .profile-editor-cancel { align-self: flex-end; margin-block-end: -50px; margin-inline-end: 104px; min-height: 38px; }
+.user-app-root .profile-editor-dialog :is(input,textarea) { background: var(--user-surface); color: var(--user-text); border-color: var(--user-control-border); }
+.user-app-root .profile-editor-dialog :is(input,textarea):focus-visible { outline: 2px solid var(--user-accent-text); outline-offset: 1px; }
+.user-app-root .profile-content .profile-stat strong[aria-label] { color: var(--user-muted); }
+
+.user-app-root .settings-page,
+.user-app-root .security-page,
+.user-app-root .onboarding-page { width: min(100%, 880px); margin-inline: auto; }
+.user-app-root .settings-page > header,
+.user-app-root .security-page > header,
+.user-app-root .onboarding-page > header { margin-block-end: 4px; }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) h1 { margin: 4px 0 0; font-size: 25px; font-weight: 900; letter-spacing: -.5px; }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) header p { margin: 7px 0 0; color: var(--user-muted); font-size: 12px; font-weight: 600; }
+.user-app-root .settings-page > p { margin: 0; padding: 12px 15px; border-radius: 13px; background: var(--user-accent-surface); color: var(--user-muted); }
+.user-app-root .settings-page .settings-links,
+.user-app-root .security-page .settings-links { display: flex; gap: 8px; margin: 0; }
+.user-app-root :is(.settings-page,.security-page) .settings-links a {
+  padding: 8px 12px; border: 2px solid var(--user-border); border-bottom-width: 3px;
+  border-radius: 12px; background: var(--user-surface); color: var(--user-text);
+  font-size: 11px; font-weight: 800; text-decoration: none;
+}
+.user-app-root :is(.settings-page,.security-page) .settings-links a:hover,
+.user-app-root :is(.settings-page,.security-page) .settings-links a:focus-visible { border-color: var(--user-accent-border); background: var(--user-accent-surface); }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) .profile-panel { background: var(--user-surface); border-color: var(--user-border); }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) .profile-panel h2 { margin: 0 0 13px; font-size: 16px; font-weight: 900; }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) fieldset { min-width: 0; padding: 12px; border: 1px solid var(--user-border); border-radius: 13px; }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) legend { padding-inline: 6px; color: var(--user-muted); font-size: 11px; font-weight: 900; }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) :is(input:not([type='checkbox']),select,textarea) { min-height: 40px; background: var(--user-surface); border: 2px solid var(--user-control-border); }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) :is(input,select,textarea,button,summary):focus-visible { outline: 2px solid var(--user-accent-text); outline-offset: 2px; }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) form > .primary,
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) button.btn-tactile-green {
+  justify-self: start; min-height: 39px; border: 2px solid var(--user-primary); border-bottom: 4px solid var(--user-accent-text);
+  border-radius: 12px; background: var(--user-primary); color: var(--user-on-primary);
+}
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) details { padding: 12px; border: 1px solid var(--user-border); border-radius: 12px; }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) details + details { margin-block-start: 10px; }
+.user-app-root :is(.settings-page,.security-page,.onboarding-page) summary { cursor: pointer; font-weight: 800; }
+.user-app-root .onboarding-page .checkbox-row { padding: 12px; border: 2px solid var(--user-border); border-radius: 13px; background: var(--user-surface); }
+.user-app-root .onboarding-page .checkbox-row:has(input:checked) { border-color: var(--user-accent-border); background: var(--user-accent-surface); }
+.user-app-root .security-page .today-tracker-row { gap: 12px; flex-wrap: wrap; }
+.user-app-root .security-page .today-tracker-copy { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .user-app-root :is(.settings-page,.security-page,.onboarding-page) { gap: 12px; }
+  .user-app-root :is(.settings-page,.security-page) .settings-links { gap: 6px; }
+  .user-app-root :is(.settings-page,.security-page) .settings-links a { font-size: 10px; }
+  .user-app-root .profile-editor-dialog .profile-editor-cancel { margin-inline-end: 104px; }
+}

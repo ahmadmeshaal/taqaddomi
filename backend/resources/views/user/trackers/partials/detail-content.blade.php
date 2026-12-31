@@ -5,6 +5,8 @@
     $isHabit = $tracker['type'] === 'habit';
     $archived = (bool) ($tracker['archived'] ?? false);
     $status = $tracker['status'] ?? 'active';
+    $statusLabel = $archived ? $t('Archived', 'مؤرشف') : ($status === 'completed' ? $t('Completed', 'مكتمل') : $t('Active', 'نشط'));
+    $visibilityLabel = match ($tracker['visibility']) { 'public' => $t('Public', 'عام'), 'members_only' => $t('Members only', 'للأعضاء فقط'), default => $t('Private', 'خاص') };
     $category = $tracker['category'] ? ($ar ? $tracker['category']['name_ar'] : $tracker['category']['name_en']) : null;
     $month = $calendar['month'];
     $monthStart = \Carbon\CarbonImmutable::createFromFormat('!Y-m', $month);
@@ -41,11 +43,11 @@
         <a class="tracker-back" href="{{ route('pages.trackers') }}"><span class="icon" aria-hidden="true">{{ $ar ? 'arrow_forward' : 'arrow_back' }}</span>{{ $t('Back to My Trackers', 'العودة إلى متتبعاتي') }}</a>
     @endif
 
-    <header class="profile-panel tracker-header">
+    <header class="profile-panel tracker-header details-hero" aria-labelledby="tracker-title">
         <div class="tracker-detail-cover" aria-hidden="true"><span class="icon">{{ $isHabit ? 'spa' : 'track_changes' }}</span></div>
         <div class="tracker-hero-content">
-            <span class="profile-eyebrow">{{ $isHabit ? $t('HABIT', 'عادة') : $t('JOURNEY', 'رحلة') }}@if($category) · {{ $category }}@endif</span>
-            <h1>{{ $tracker['title'] }}</h1>
+            <div class="details-badges"><span class="details-category">{{ $category ?: ($isHabit ? $t('Habit', 'عادة') : $t('Journey', 'رحلة')) }}</span><span class="details-status {{ $status === 'completed' ? 'is-completed' : '' }}">{{ $statusLabel }}</span></div>
+            <h1 id="tracker-title">{{ $tracker['title'] }}</h1>
             @if($tracker['description'])<p class="text-sm text-stone-600">{{ $tracker['description'] }}</p>@endif
         </div>
         @if($owner)
@@ -55,24 +57,36 @@
                 :label="$trackerFollowed ? $t('Unfollow tracker', 'إلغاء متابعة المتتبع') : $t('Follow tracker', 'متابعة المتتبع')" :primary="!$trackerFollowed" />
         @endif
     </header>
+    <section class="details-stats" aria-label="{{ $t('Tracker summary', 'ملخص المتتبع') }}">
+        @foreach([
+            ['edit_note', $stats['entry_count'] ?? $tracker['entry_count'] ?? '—', $t('Entries logged', 'الإدخالات المسجّلة')],
+            [$isHabit ? 'spa' : 'track_changes', $isHabit ? $t('Habit', 'عادة') : $t('Journey', 'رحلة'), $t('Tracking format', 'نوع المتتبع')],
+            ['public', $visibilityLabel, $t('Visibility', 'الخصوصية')],
+        ] as [$icon, $value, $label])
+            <article class="detail-stat"><span class="icon" aria-hidden="true">{{ $icon }}</span><div><strong>{{ $value }}</strong><small>{{ $label }}</small></div></article>
+        @endforeach
+    </section>
     <section class="profile-panel tracker-information">
         <div class="profile-panel-heading"><div><span class="profile-eyebrow">{{ $t('OVERVIEW', 'نظرة عامة') }}</span><h2>{{ $t('Tracker information', 'معلومات المتتبع') }}</h2></div><span class="icon" aria-hidden="true">info</span></div>
             <div class="tracker-meta">
-                <span>{{ $t('Category', 'الفئة') }}: {{ $category ?? $t('None', 'بلا فئة') }}</span>
-                <span>{{ $t('Tracking format', 'نوع المتتبع') }}: {{ $isHabit ? $t('Habit', 'عادة') : $t('Journey', 'رحلة') }}</span>
-                <span>{{ $t('Visibility', 'الخصوصية') }}: {{ match ($tracker['visibility']) { 'public' => $t('Public', 'عام'), 'members_only' => $t('Members only', 'للأعضاء فقط'), default => $t('Private', 'خاص') } }}</span>
-                @if($tracker['start_date'] ?? null)<span>{{ $t('Start date', 'تاريخ البدء') }}: {{ $tracker['start_date'] }}</span>@endif
-                <span>{{ $archived ? $t('Archived', 'مؤرشف') : $t(ucfirst($status), $status === 'completed' ? 'مكتمل' : ($status === 'archived' ? 'مؤرشف' : 'نشط')) }}</span>
-                @if(! $isHabit && isset($tracker['day']))<span>{{ $t('Day', 'اليوم') }} {{ $tracker['day'] }}</span>@endif
-                @if($tracker['target_date'] ?? null)<span>{{ $t('Target date', 'تاريخ الهدف') }}: {{ $tracker['target_date'] }}</span>@endif
-                @if($isHabit && ($sched = $scheduleText($tracker['schedule'] ?? null)))<span>{{ $t('Schedule', 'الجدول') }}: {{ $sched }}</span>@endif
-                @if($owner && $isHabit && ($pending = $scheduleText($tracker['pending_schedule'] ?? null)))<span>{{ $t('Upcoming schedule', 'الجدول القادم') }}: {{ $pending }} ({{ $tracker['pending_schedule']['effective_from'] ?? '' }})</span>@endif
-                @if($tracker['timezone'] ?? $calendar['timezone'] ?? null)<span>{{ $t('Tracker timezone', 'منطقة المتتبع') }}: {{ $tracker['timezone'] ?? $calendar['timezone'] }}</span>@endif
+                <div class="tracker-fact"><span>{{ $t('Category', 'الفئة') }}</span><strong>{{ $category ?? $t('None', 'بلا فئة') }}</strong></div>
+                <div class="tracker-fact"><span>{{ $t('Status', 'الحالة') }}</span><strong>{{ $statusLabel }}</strong></div>
+                <div class="tracker-fact"><span>{{ $t('Tracking format', 'نوع المتتبع') }}</span><strong>{{ $isHabit ? $t('Habit', 'عادة') : $t('Journey', 'رحلة') }}</strong></div>
+                <div class="tracker-fact"><span>{{ $t('Visibility', 'الخصوصية') }}</span><strong>{{ $visibilityLabel }}</strong></div>
+                @if($tracker['start_date'] ?? null)<div class="tracker-fact"><span>{{ $t('Start date', 'تاريخ البدء') }}</span><strong>{{ $tracker['start_date'] }}</strong></div>@endif
+                @if(! $isHabit && isset($tracker['day']))<div class="tracker-fact"><span>{{ $t('Day', 'اليوم') }}</span><strong>{{ $tracker['day'] }}</strong></div>@endif
+                @if($tracker['target_date'] ?? null)<div class="tracker-fact"><span>{{ $t('Target date', 'تاريخ الهدف') }}</span><strong>{{ $tracker['target_date'] }}</strong></div>@endif
+                @if($isHabit && ($sched = $scheduleText($tracker['schedule'] ?? null)))<div class="tracker-fact"><span>{{ $t('Schedule', 'الجدول') }}</span><strong>{{ $sched }}</strong></div>@endif
+                @if($owner && $isHabit && ($pending = $scheduleText($tracker['pending_schedule'] ?? null)))<div class="tracker-fact"><span>{{ $t('Upcoming schedule', 'الجدول القادم') }}</span><strong>{{ $pending }} ({{ $tracker['pending_schedule']['effective_from'] ?? '' }})</strong></div>@endif
+                @if($tracker['timezone'] ?? $calendar['timezone'] ?? null)<div class="tracker-fact"><span>{{ $t('Tracker timezone', 'منطقة المتتبع') }}</span><strong>{{ $tracker['timezone'] ?? $calendar['timezone'] }}</strong></div>@endif
             </div>
             @if(!empty($tracker['tags']))
-                <div class="tracker-meta">
+                <div class="tracker-tags">
                     @foreach($tracker['tags'] as $tag)<span class="interest-chip">#{{ $tag['name'] }}</span>@endforeach
                 </div>
+            @endif
+            @if($tracker['description'])
+                <div class="tracker-intention"><h3>{{ $t('My intention', 'نيتي') }}</h3><p>{{ $tracker['description'] }}</p></div>
             @endif
         @if($owner)
             <div class="tracker-actions">
@@ -135,23 +149,6 @@
         </section>
     @endif
 
-    <section class="profile-panel">
-        <div class="profile-panel-heading"><div><span class="profile-eyebrow">{{ $t('STATISTICS', 'الإحصاءات') }}</span><h2>{{ $isHabit ? $t('Habit summary', 'ملخص العادة') : $t('Journey summary', 'ملخص الرحلة') }}</h2></div></div>
-        <div class="tracker-stats">
-            @foreach([
-                [$t('Entries logged', 'الإدخالات المسجّلة'), $stats['entry_count'] ?? null, 'edit_note'],
-                [$t('Recorded activity days', 'أيام النشاط'), $stats['activity_days'] ?? null, 'calendar_month'],
-                [$t('Recorded duration', 'المدة المسجّلة') . ' (' . $t('min', 'د') . ')', $stats['duration_minutes'] ?? null, 'schedule'],
-                [$isHabit ? $t('Eligible attempts', 'المحاولات المؤهلة') : $t('Latest activity', 'آخر نشاط'), $isHabit ? ($stats['eligible_attempts'] ?? null) : ($stats['latest_activity_date'] ?? null), 'trending_up'],
-            ] as [$label, $value, $icon])
-                <article class="profile-stat">
-                    <span class="stat-icon icon" aria-hidden="true">{{ $icon }}</span>
-                    <div><strong>{{ $value ?? '—' }}</strong><small>{{ $label }}</small></div>
-                </article>
-            @endforeach
-        </div>
-    </section>
-
     <section class="profile-panel tracker-activity-panel" aria-labelledby="calendar-title">
         <div class="profile-panel-heading">
             <div><span class="profile-eyebrow">{{ $t('DAILY ACTIVITY', 'النشاط اليومي') }}</span><h2 id="calendar-title">{{ $t('Activity Calendar', 'تقويم النشاط') }}</h2></div>
@@ -172,19 +169,41 @@
                     $isToday = $date === $calendar['local_today'];
                     $future = $date > $calendar['local_today'];
                 @endphp
-                <a class="tracker-calendar-cell {{ $count ? 'has-activity' : '' }} {{ $statusStyle($cell['state'] ?? null) }} {{ $isToday ? 'is-today' : '' }} {{ $future ? 'is-future' : '' }}"
+                <a class="tracker-calendar-cell {{ $count ? 'has-activity' : '' }} {{ $statusStyle($cell['state'] ?? null) }} {{ $isToday ? 'is-today' : '' }} {{ $future ? 'is-future' : '' }} {{ request('date') === $date ? 'is-selected' : '' }}"
                    href="?month={{ $month }}&date={{ $date }}#entries" @if($future) aria-disabled="true" tabindex="-1" @endif
+                   @if(request('date') === $date) aria-current="date" @endif
                    aria-label="{{ $monthStart->day($day)->translatedFormat('j F') }}@if($count) · {{ $count }} {{ $t('entries', 'إدخال') }}@endif">
                     <span>{{ $day }}</span>
                     @if($count)<small>{{ $count }}</small>@endif
                 </a>
             @endfor
         </div>
+        @if(request('date'))
+            @php $selectedDay = $dayMap->get(request('date')); @endphp
+            <div class="tracker-calendar-selection" aria-live="polite"><strong>{{ \Carbon\CarbonImmutable::parse(request('date'))->translatedFormat('j F Y') }}</strong><span>{{ $selectedDay['entry_count'] ?? 0 }} {{ $t('entries on this day', 'إدخالات في هذا اليوم') }}</span><a href="#entries">{{ $t('View entries', 'عرض الإدخالات') }}</a></div>
+        @endif
+    </section>
+
+    <section class="profile-panel tracker-metrics-panel">
+        <div class="profile-panel-heading"><div><span class="profile-eyebrow">{{ $t('STATISTICS', 'الإحصاءات') }}</span><h2>{{ $isHabit ? $t('Habit summary', 'ملخص العادة') : $t('Journey summary', 'ملخص الرحلة') }}</h2></div></div>
+        <div class="tracker-stats">
+            @foreach([
+                [$t('Entries logged', 'الإدخالات المسجّلة'), $stats['entry_count'] ?? null, 'edit_note'],
+                [$t('Recorded activity days', 'أيام النشاط'), $stats['activity_days'] ?? null, 'calendar_month'],
+                [$t('Recorded duration', 'المدة المسجّلة') . ' (' . $t('min', 'د') . ')', $stats['duration_minutes'] ?? null, 'schedule'],
+                [$isHabit ? $t('Eligible attempts', 'المحاولات المؤهلة') : $t('Latest activity', 'آخر نشاط'), $isHabit ? ($stats['eligible_attempts'] ?? null) : ($stats['latest_activity_date'] ?? null), 'trending_up'],
+            ] as [$label, $value, $icon])
+                <article class="profile-stat">
+                    <span class="stat-icon icon" aria-hidden="true">{{ $icon }}</span>
+                    <div><strong>{{ $value ?? '—' }}</strong><small>{{ $label }}</small></div>
+                </article>
+            @endforeach
+        </div>
     </section>
 
     <section class="profile-panel" id="entries" aria-labelledby="entries-title">
         <div class="profile-panel-heading">
-            <div><span class="profile-eyebrow">{{ $t('HISTORY', 'السجل') }}</span><h2 id="entries-title">{{ $t('Entries', 'الإدخالات') }}</h2></div>
+            <div><span class="profile-eyebrow">{{ $t('YOUR PROGRESS', 'تقدمك') }}</span><h2 id="entries-title">{{ $t('Entry history', 'سجل الإدخالات') }}</h2></div>
             @if(request('date'))<a href="?month={{ $month }}#entries">{{ $t('Show all entries', 'عرض كل الإدخالات') }}</a>@endif
         </div>
         <div class="entry-list">
@@ -204,10 +223,11 @@
                         <a class="btn-tactile-white post-share-entry" href="{{ route('pages.posts.share', $entry['id']) }}"><span class="icon" aria-hidden="true">share</span>{{ $t('Share progress', 'مشاركة التقدم') }}</a>
                     @endif
                     @if($entry['editable'])
-                        <details class="entry-manage">
-                            <summary>{{ $t('Edit entry', 'تعديل الإدخال') }}</summary>
+                        <button class="btn-tactile-white entry-edit-button" type="button" onclick="document.getElementById('edit-entry-{{ $entry['id'] }}').showModal()"><span class="icon" aria-hidden="true">edit</span>{{ $t('Edit entry', 'تعديل الإدخال') }}</button>
+                        <dialog class="entry-composer-dialog entry-edit-dialog" id="edit-entry-{{ $entry['id'] }}" aria-labelledby="edit-entry-title-{{ $entry['id'] }}">
+                            <header class="entry-composer-heading"><span class="heading-icon icon" aria-hidden="true">edit_note</span><div><h2 id="edit-entry-title-{{ $entry['id'] }}">{{ $t('Edit entry', 'تعديل الإدخال') }}</h2></div><button class="close-button" type="button" aria-label="{{ $t('Close', 'إغلاق') }}" onclick="this.closest('dialog').close()"><span class="icon" aria-hidden="true">close</span></button></header>
                             @include('user.trackers.entry-form', ['entry' => $entry])
-                        </details>
+                        </dialog>
                         <form method="post" action="{{ route('pages.entries.remove', [$tracker['id'], $entry['id']]) }}" class="entry-delete" onsubmit="return confirm('{{ $t('Delete this entry?', 'هل تريد حذف هذا الإدخال؟') }}')">
                             @csrf @method('DELETE')
                             <button class="btn-tactile-white" type="submit">{{ $t('Delete entry', 'حذف الإدخال') }}</button>

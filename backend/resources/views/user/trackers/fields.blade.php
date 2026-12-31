@@ -13,8 +13,70 @@
     $title = (string) $oldScalar('title', $tracker['title'] ?? '');
     $description = (string) $oldScalar('description', $tracker['description'] ?? '');
     $targetDate = old('target_date', $tracker['target_date'] ?? null);
+    $scheduleEditable = $tracker && $initialType === 'habit' && !($tracker['archived'] ?? false) && ($tracker['status'] ?? 'active') === 'active';
 @endphp
 <div class="tracker-form-fields" x-data="{ type: @js($initialType), rule: @js($initialRule), title: @js($title) }">
+    @if($tracker)
+        <div class="tracker-field">
+            <label for="edit-tracker-name">{{ $t('Tracker title', 'عنوان المتتبع') }}</label>
+            <input id="edit-tracker-name" name="title" type="text" value="{{ $title }}" maxlength="150" required @error('title') aria-invalid="true" @enderror>
+            @error('title')<p role="alert">{{ $message }}</p>@enderror
+        </div>
+        @if(isset($categories) && $categories->isNotEmpty())
+            <div class="tracker-field"><label for="edit-tracker-category">{{ $t('Category', 'الفئة') }}</label>
+                <select id="edit-tracker-category" name="category_id">
+                    <option value="">{{ $t('None', 'بلا فئة') }}</option>
+                    @foreach($categories as $category)
+                        <option value="{{ $category->id }}" @selected($selectedCategory === (string) $category->id)>{{ $ar ? $category->name_ar : $category->name_en }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @error('category_id')<p role="alert">{{ $message }}</p>@enderror
+        @endif
+        <div class="tracker-field"><label>{{ $t('Tracking format', 'نوع المتتبع') }}</label><div class="tracker-readonly">{{ $initialType === 'habit' ? $t('Habit', 'عادة') : $t('Journey', 'رحلة') }}</div></div>
+        <div class="tracker-field"><label for="edit-tracker-visibility">{{ $t('Visibility', 'الخصوصية') }}</label>
+            <select id="edit-tracker-visibility" name="visibility">
+                <option value="private" @selected($selectedVisibility === 'private')>{{ $t('Private', 'خاص') }}</option>
+                @if($canPublic)<option value="public" @selected($selectedVisibility === 'public')>{{ $t('Public', 'عام') }}</option>@endif
+            </select>
+        </div>
+        @error('visibility')<p role="alert">{{ $message }}</p>@enderror
+        <div class="tracker-field"><label for="edit-tracker-description">{{ $t('Intention', 'النية') }}</label>
+            <textarea id="edit-tracker-description" name="description" rows="3" maxlength="5000" placeholder="{{ $t('What motivates you?', 'ما الذي يحفزك؟') }}">{{ $description }}</textarea>
+        </div>
+        @error('description')<p role="alert">{{ $message }}</p>@enderror
+        <div class="edit-tracker-dates">
+            <div class="tracker-field"><label>{{ $t('Start date', 'تاريخ البدء') }}</label><div class="tracker-readonly">{{ $tracker['start_date'] }}</div></div>
+            @if($initialType === 'journey')<div class="tracker-field"><label for="edit-tracker-target-date">{{ $t('Target date', 'تاريخ الهدف') }}</label><input id="edit-tracker-target-date" name="target_date" type="date" value="{{ $targetDate }}"></div>@endif
+        </div>
+        @if($initialType === 'habit' || (isset($tags) && $tags->isNotEmpty()))
+            <details class="additional-options"><summary>{{ $t('Additional options', 'خيارات إضافية') }}</summary><div class="additional-fields">
+                @if($scheduleEditable)
+                    <div class="tracker-field"><label for="edit-tracker-rule">{{ $t('Schedule', 'الجدول') }}</label>
+                        <select id="edit-tracker-rule" name="schedule[rule_type]" x-model="rule">
+                            @foreach(['daily' => $t('Daily', 'يومي'), 'weekdays' => $t('Weekdays', 'أيام الأسبوع'), 'frequency' => $t('Frequency', 'تكرار محدد')] as $value => $label)<option value="{{ $value }}" @selected($initialRule === $value)>{{ $label }}</option>@endforeach
+                        </select>
+                    </div>
+                    <fieldset class="tracker-field" x-show="rule === 'weekdays'" x-cloak :disabled="rule !== 'weekdays'"><legend>{{ $t('Days', 'الأيام') }}</legend><div class="tag-options">
+                        @foreach(['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'] as $day => $label)
+                            <label class="tracker-choice"><input class="tracker-choice-input" type="checkbox" name="schedule[weekdays][]" value="{{ $day }}" @checked(in_array($day, $selectedWeekdays, true))><span class="choice-chip"><span class="icon choice-marker" aria-hidden="true">check</span>{{ __($label) }}</span></label>
+                        @endforeach
+                    </div></fieldset>
+                    <fieldset class="tracker-field frequency-options" x-show="rule === 'frequency'" x-cloak :disabled="rule !== 'frequency'"><legend>{{ $t('Frequency', 'التكرار') }}</legend>
+                        <div><label for="edit-tracker-period">{{ $t('Period', 'الفترة') }}</label><select id="edit-tracker-period" name="schedule[frequency_period]"><option value="week" @selected(old('schedule.frequency_period', $schedule['frequency_period'] ?? 'week') === 'week')>{{ $t('Week', 'الأسبوع') }}</option><option value="month" @selected(old('schedule.frequency_period', $schedule['frequency_period'] ?? 'week') === 'month')>{{ $t('Month', 'الشهر') }}</option></select></div>
+                        <x-user.field name="schedule[target_count]" type="number" :label="$t('Target', 'الهدف')" min="1" :value="$schedule['target_count'] ?? 1" />
+                    </fieldset>
+                @elseif($initialType === 'habit')
+                    <div class="tracker-field"><label>{{ $t('Schedule', 'الجدول') }}</label><div class="tracker-readonly">{{ match ($schedule['rule_type'] ?? null) { 'weekdays' => $t('Weekdays', 'أيام الأسبوع'), 'frequency' => $t('Frequency', 'تكرار محدد'), default => $t('Daily', 'يومي') } }}</div></div>
+                @endif
+                @if(isset($tags) && $tags->isNotEmpty())
+                    <fieldset class="tracker-field"><legend>{{ $t('Tags', 'الوسوم') }}</legend><div class="tag-options tracker-tag-options">
+                        @foreach($tags as $tag)<label class="tracker-choice"><input class="tracker-choice-input" type="checkbox" name="tag_ids[]" value="{{ $tag->id }}" @checked(in_array($tag->id, $selectedTags, true))><span class="choice-chip"><span class="icon choice-marker" aria-hidden="true">check</span>{{ $tag->name }}</span></label>@endforeach
+                    </div></fieldset>
+                @endif
+            </div></details>
+        @endif
+    @else
     <div class="tracker-field">
         <div class="field-label-row">
             <label for="user-title">{{ $t('Tracker Title', 'عنوان المتتبع') }} <span aria-hidden="true">*</span></label>
@@ -139,4 +201,5 @@
             @endif
         </div>
     </details>
+    @endif
 </div>

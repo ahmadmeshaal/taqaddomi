@@ -1,6 +1,6 @@
 @php $ar = app()->isLocale('ar'); @endphp
 <x-user.app :title="$ar ? 'أمان الحساب' : 'Account security'" current="settings">
-    <div class="settings-stack">
+    <div class="settings-stack security-page">
         <header>
             <span class="profile-eyebrow">{{ $ar ? 'حسابك' : 'YOUR ACCOUNT' }}</span>
             <h1>{{ $ar ? 'أمان الحساب' : 'Account security' }}</h1>

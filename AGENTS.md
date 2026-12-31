@@ -142,19 +142,18 @@ Document new behavior and changes only. Reference existing shared documentation 
 
 ## 8. Git workflow
 
-For each feature, complete the applicable steps below. Commit and push only with explicit authorization:
+Starting with U07, automatically create a local Git commit after each successfully completed milestone. No additional user approval is required for these local commits.
 
-1. Inspect Git status, branch, remote, and recent commits.
+1. Before implementation, verify the current branch and working-tree status, including staged and untracked changes. Inspect the remote and recent commits.
 2. Fetch the remote.
 3. Verify the expected previous checkpoint.
 4. Create or safely reuse the requested feature branch.
-5. Implement the requested functionality.
-6. Run the required tests.
-7. Review the relevant staged changes.
-8. Verify formatting and whitespace.
-9. When authorized, commit the implementation.
-10. When authorized, push the feature branch.
-11. When pushed, verify the remote commit hash.
+5. Implement the milestone and update its documentation and `implementation-progress.md`.
+6. Run the required tests before committing. If any mandatory acceptance test fails or cannot be run, report the blocker and leave the milestone without a completion commit.
+7. Review the diff and stage only changes that belong to the milestone, including its documentation and progress updates. Keep unrelated changes, credentials, environment files, and temporary artifacts out of the commit. Stage individual hunks when a file contains mixed changes.
+8. Review the staged diff and verify formatting and whitespace. If unrelated staged changes cannot be kept out while preserving the user's index, report the blocker before committing.
+9. Create the local commit using a descriptive Conventional Commit message that names the work completed.
+10. Report the commit hash, message, and verification results. Push or merge only with explicit authorization. If a push is authorized and completed, verify the remote commit hash.
 
 Do not automatically merge, force push, discard unrelated changes, or commit secrets. Do not push unresolved critical security failures.
 
@@ -168,8 +167,8 @@ Keep the final implementation report concise. Include only:
 - Tests actually executed, passed, failed, and skipped.
 - Whether full regression was executed or deferred.
 - Known limitations and documentation updates.
-- Git branch, commit hash, and verified push result.
-- When changes remain uncommitted, list the changed files and suggest a Git commit command.
+- Git branch, milestone commit hash and message, and verified push result if applicable.
+- If the milestone could not be committed, list the affected files and explain the blocker.
 - Readiness for the next prompt.
 
 Avoid long file-by-file explanations unless necessary.
@@ -206,8 +205,8 @@ Avoid long file-by-file explanations unless necessary.
 - Avoid unnecessary dependencies. Keep Admin and Super Admin React functionality unchanged during the User MVC migration.
 - Run targeted tests for changed behavior. Reuse recorded passing results for unaffected tests unless section 5 requires a rerun.
 - Do not automatically start the next migration milestone.
-- Do not commit or push without explicit authorization.
-- At completion, briefly list changed files, tests run and their results, unresolved issues, and a suggested Git commit command.
+- Follow Section 8 for automatic local milestone commits starting with U07. Push or merge only with explicit authorization.
+- At completion, briefly list changed files, verification results, unresolved issues, and the local commit hash and message if created.
 
 ## User theme consistency (U02)
 

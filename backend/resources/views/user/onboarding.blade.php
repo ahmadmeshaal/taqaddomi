@@ -4,7 +4,7 @@
     $checked = array_map('intval', $selected);
 @endphp
 <x-user.app :title="$ar ? 'اختر اهتماماتك' : 'Choose your interests'" current="">
-<section class="profile-panel settings-stack" x-data="{ count: {{ count($checked) }} }">
+<section class="profile-panel settings-stack onboarding-page" x-data="{ count: {{ count($checked) }} }">
     <header>
         <span class="profile-eyebrow">{{ $ar ? 'البداية' : 'GETTING STARTED' }}</span>
         <h1>{{ $ar ? 'اختر اهتماماتك' : 'Choose your interests' }}</h1>

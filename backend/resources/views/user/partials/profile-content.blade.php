@@ -2,14 +2,13 @@
     $ar = app()->isLocale('ar');
     $t = fn ($en, $a) => $ar ? $a : $en;
     $name = $profile['full_name'];
-    $initial = mb_strtoupper(mb_substr($name, 0, 1));
 @endphp
 <div x-data class="profile-content">
     <div class="profile-page-heading">
         <div>
             <span class="profile-eyebrow">{{ $t('YOUR SPACE', 'مساحتك') }}</span>
             <h1>{{ $owner ? $t('My Profile', 'ملفي الشخصي') : $name }}</h1>
-            <p>{{ $t('Your progress, your people, your journey.', 'تقدمك، مجتمعك، رحلتك.') }}</p>
+            <p>{{ $owner ? $t('Your progress, your people, your journey.', 'تقدمك، مجتمعك، رحلتك.') : $t('Shared progress and profile details.', 'التقدم والتفاصيل التي تمت مشاركتها.') }}</p>
         </div>
     </div>
 
@@ -24,14 +23,14 @@
         <div class="profile-hero-body">
             <div class="profile-avatar-wrap">
                 <div class="profile-avatar-large">
-                    @if($profile['avatar_url'])<img src="{{ $profile['avatar_url'] }}" alt="">@else{{ $initial }}@endif
+                    @if($profile['avatar_url'])<img src="{{ $profile['avatar_url'] }}" alt="">@else<span aria-hidden="true">🌱</span>@endif
                 </div>
                 @if($owner)
                     <button class="avatar-change-button" type="button" aria-label="{{ $t('Change profile picture', 'تغيير صورة الملف') }}" @click="$refs.images.showModal()"><span class="icon" aria-hidden="true">photo_camera</span></button>
                 @endif
             </div>
             <div class="profile-identity">
-                <span class="member-label"><span class="icon" aria-hidden="true">person</span>{{ $t('PERSONAL SPACE', 'مساحة شخصية') }}</span>
+                <span class="member-label"><span class="icon" aria-hidden="true">{{ $owner ? 'verified' : 'person' }}</span>{{ $owner ? $t('PERSONAL SPACE', 'مساحة شخصية') : $t('PUBLIC PROFILE', 'ملف عام') }}</span>
                 <h2>{{ $name }}</h2>
                 <span class="profile-handle" dir="ltr">{{ '@'.$profile['username'] }}</span>
                 @if($profile['bio'] ?? null)<p>{{ $profile['bio'] }}</p>@endif
@@ -154,22 +153,31 @@
                 @endif
             </div>
             <div class="progress-summary">
-                <span class="progress-summary-icon icon" aria-hidden="true">track_changes</span>
+                <span class="progress-summary-icon icon" aria-hidden="true">emoji_events</span>
                 <div>
                     <strong>{{ $stats['trackers'] }} {{ $t('trackers', 'متتبع') }} · {{ $stats['entries'] }} {{ $t('entries', 'إدخال') }}</strong>
                     <p>{{ $owner ? $t('Your active journeys and habits contribute to these totals.', 'تسهم رحلاتك وعاداتك النشطة في هذا المجموع.') : $t('Publicly shared trackers and entries.', 'المتتبعات والإدخالات المشاركة علنًا.') }}</p>
                 </div>
+            </div>
+            <div class="profile-recent-trackers" aria-label="{{ $t('Recent trackers', 'المتتبعات الأخيرة') }}">
+                @foreach($trackers->take(3) as $tracker)
+                    <div class="recent-tracker">
+                        <span class="icon" aria-hidden="true">{{ $tracker['type'] === 'habit' ? 'spa' : 'track_changes' }}</span>
+                        <a href="{{ route($owner ? 'pages.tracker' : 'pages.public-tracker', $tracker['id']) }}">{{ $tracker['title'] }}</a>
+                        <small>{{ $tracker['type'] === 'habit' ? $t('Habit', 'عادة') : $t('Journey', 'رحلة') }}</small>
+                    </div>
+                @endforeach
             </div>
         </section>
     </div>
 
     @if($owner)
         <dialog x-ref="editor" class="profile-editor-dialog" aria-labelledby="profile-editor-title">
-            <div class="editor-heading">
-                <h2 id="profile-editor-title">{{ $t('Edit Profile', 'تعديل الملف') }}</h2>
-                <button type="button" class="editor-close" aria-label="{{ $t('Close', 'إغلاق') }}" @click="$refs.editor.close()">×</button>
-            </div>
             <x-user.action :action="url('/api/v1/user/me/profile')" method="PATCH" :destination="route('pages.profile')" :label="$t('Save Profile', 'حفظ الملف')">
+                <div class="editor-heading">
+                    <div><span class="profile-eyebrow">{{ $t('MAKE IT YOURS', 'اجعله يعبر عنك') }}</span><h2 id="profile-editor-title">{{ $t('Edit Profile', 'تعديل الملف') }}</h2></div>
+                    <button type="button" class="editor-close" aria-label="{{ $t('Close', 'إغلاق') }}" @click="$refs.editor.close()">×</button>
+                </div>
                 <x-user.field name="full_name" :label="$t('Full Name', 'الاسم الكامل')" :value="$profile['full_name']" maxlength="80" required />
                 <label>{{ $t('About you', 'نبذة عنك') }}
                     <textarea name="bio" rows="3" maxlength="300" placeholder="{{ $t('What are you working towards?', 'ما الذي تسعى إليه؟') }}">{{ $profile['bio'] ?? '' }}</textarea>
@@ -182,6 +190,7 @@
                         <textarea name="external_links_text" rows="3" dir="ltr">{{ implode("\n", $profile['external_links'] ?? []) }}</textarea>
                     </label>
                 @endif
+                <button class="btn-tactile-white profile-editor-cancel" type="button" @click="$refs.editor.close()">{{ $t('Cancel', 'إلغاء') }}</button>
             </x-user.action>
         </dialog>
 

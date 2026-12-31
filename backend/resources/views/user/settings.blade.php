@@ -6,7 +6,7 @@
     $messagingLabels = ['everyone' => ['الجميع', 'Everyone'], 'followers' => ['المتابعون', 'Followers'], 'nobody' => ['لا أحد', 'Nobody']];
 @endphp
 <x-user.app :title="$ar ? 'إعدادات الحساب' : 'Account Settings'" current="settings">
-<div class="settings-stack">
+<div class="settings-stack settings-page">
     <header>
         <span class="profile-eyebrow">{{ $ar ? 'حسابك' : 'YOUR ACCOUNT' }}</span>
         <h1>{{ $ar ? 'إعدادات الحساب' : 'Account Settings' }}</h1>
@@ -45,7 +45,7 @@
         <x-user.action :action="url('/api/v1/user/me/profile')" method="PATCH" :destination="route('pages.settings')" :label="$ar ? 'حفظ الخصوصية' : 'Save privacy'">
             <label>{{ $ar ? 'ظهور الحساب' : 'Account visibility' }}
                 <select name="account_visibility">
-                    <option value="private">{{ $ar ? 'خاص' : 'Private' }}</option>
+                    <option value="private" @selected(($profile['account_visibility'] ?? 'private') === 'private')>{{ $ar ? 'خاص' : 'Private' }}</option>
                     @if($profile['can_publish_profile'] ?? false)
                         <option value="public" @selected(($profile['account_visibility'] ?? null) === 'public')>{{ $ar ? 'عام' : 'Public' }}</option>
                     @endif
