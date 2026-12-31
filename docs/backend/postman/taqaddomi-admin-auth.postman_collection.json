@@ -13323,6 +13323,22 @@
       "description": "Use a regular User session. Basic analytics and previous-period comparisons are available to Free/Premium and unverified accounts. Owner-only, private/no-store. No AI or Premium report/export features.",
       "item": [
         {
+          "name": "U12.1 yearly progress, heatmap, and monthly trend",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/analytics?range=year&interval=month",
+            "header": [{"key": "Accept", "value": "application/json"}]
+          }
+        },
+        {
+          "name": "U12.1 selected Habit in a historical calendar week",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/analytics?range=week&on={{analytics_from}}&tracker_id={{analytics_tracker_id}}",
+            "header": [{"key": "Accept", "value": "application/json"}]
+          }
+        },
+        {
           "name": "Personal analytics — default last 30 days",
           "request": {
             "method": "GET",

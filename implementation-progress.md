@@ -670,3 +670,7 @@ Connected the header unread badge and Blade inbox to U11.1. The inbox displays a
 ### U11.3 — Real-time notifications
 
 Added after-commit Laravel Reverb signals on session-authorized private channels. Blade now refreshes the inbox and unread badge in place, deduplicates incoming UUIDs, and shows a toast for a currently visible unread event. See [Reverb deployment settings](docs/frontend/user/11.3-realtime-notifications.md). No migration or messaging changes. No tests were run as requested.
+
+### U12.1 — Progress analytics backend
+
+Extended owner-only analytics with calendar day, week, month, and year ranges, annual trend buckets, daily heatmap values, logging consistency and streaks, and Habit completion rates by scoring unit. Individual Habits also expose the existing streak snapshot. Existing timezone, moderation, ownership, and Habit scoring rules apply. No UI, schema, or dependency changes. No tests were run as requested.

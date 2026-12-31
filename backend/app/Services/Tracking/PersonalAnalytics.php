@@ -123,6 +123,9 @@ class PersonalAnalytics
             $comparisons[$metric] = $this->change($value, $previousTotals[$metric]);
         }
 
+        $selected = isset($filters['tracker_id']) ? $trackers->first() : null;
+        $habitStreak = $selected?->isHabit() ? $this->habits->summary($selected)['streak'] : null;
+
         return [
             'timezone' => $timezone, 'local_today' => $now->toDateString(),
             'period' => ['from' => $from->toDateString(), 'to' => $until->subDay()->toDateString(), 'days' => $length],
@@ -130,6 +133,7 @@ class PersonalAnalytics
             'statistics' => $currentTotals, 'previous_statistics' => $previousTotals, 'changes' => $comparisons,
             'habit_periods' => $scoring, 'interval' => $interval,
             'timeline' => $this->timeline($daily, $from, $until, $interval),
+            'progress' => $this->progress($daily, $from, $until, $scoring, $habitStreak),
             'trackers' => ['data' => $rows->slice(($page - 1) * 12, 12)->values()->all(),
                 'page' => $page, 'last_page' => max(1, (int) ceil($rows->count() / 12)), 'total' => $rows->count()],
             'categories' => array_values($categories),
@@ -140,6 +144,22 @@ class PersonalAnalytics
     {
         $today = $now->startOfDay();
         $range = $filters['range'] ?? '30';
+        if (in_array($range, ['day', 'week', 'month', 'year'], true)) {
+            $anchor = isset($filters['on']) ? CarbonImmutable::parse($filters['on'], $now->timezone)->startOfDay() : $today;
+            if ($anchor->gt($today) || $anchor->year < 1900) {
+                throw ValidationException::withMessages(['on' => 'Choose a calendar date from 1900 through today in your account timezone.']);
+            }
+
+            [$start, $end] = match ($range) {
+                'week' => [$anchor->startOfWeek(CarbonImmutable::MONDAY), $anchor->startOfWeek(CarbonImmutable::MONDAY)->addWeek()],
+                'month' => [$anchor->startOfMonth(), $anchor->startOfMonth()->addMonth()],
+                'year' => [$anchor->startOfYear(), $anchor->startOfYear()->addYear()],
+                default => [$anchor, $anchor->addDay()],
+            };
+
+            return [$start, $end->min($today->addDay())];
+        }
+
         $from = $range === 'custom' ? CarbonImmutable::parse($filters['from'], $now->timezone) : $today->subDays((int) $range - 1);
         $until = $range === 'custom' ? CarbonImmutable::parse($filters['to'], $now->timezone)->addDay() : $today->addDay();
         if ($from->gte($until) || $until->gt($today->addDay()) || $from->diffInDays($until) > 90 || $from->year < 1900) {
@@ -168,6 +188,7 @@ class PersonalAnalytics
             $start = match ($interval) {
                 'week' => $day->startOfWeek(CarbonImmutable::MONDAY)->max($from),
                 'month' => $day->startOfMonth()->max($from),
+                'year' => $day->startOfYear()->max($from),
                 default => $day,
             };
             $key = $start->toDateString();
@@ -181,6 +202,44 @@ class PersonalAnalytics
         }
 
         return array_values($buckets);
+    }
+
+    private function progress(array $daily, CarbonImmutable $from, CarbonImmutable $until, array $scoring, ?array $habitStreak): array
+    {
+        $heatmap = [];
+        $activeDays = $endingRun = $longestRun = 0;
+        for ($day = $from; $day->lt($until); $day = $day->addDay()) {
+            $date = $day->toDateString();
+            $record = $daily[$date];
+            $active = $record['entry_count'] > 0;
+            $heatmap[] = ['date' => $date] + $record;
+            $activeDays += (int) $active;
+            $endingRun = $active ? $endingRun + 1 : 0;
+            $longestRun = max($longestRun, $endingRun);
+        }
+
+        $rates = [];
+        foreach ($scoring as $unit => $periods) {
+            $rates[$unit] = [
+                'percent' => $this->completionRate($periods['completed'], $periods['failed']),
+                'previous_percent' => $this->completionRate($periods['previous_completed'], $periods['previous_failed']),
+            ];
+        }
+
+        return [
+            'heatmap' => $heatmap,
+            'consistency' => ['active_days' => $activeDays, 'inactive_days' => count($heatmap) - $activeDays],
+            'logging_streak' => ['ending_run_days' => $endingRun, 'longest_run_days' => $longestRun],
+            'habit_streak' => $habitStreak,
+            'habit_completion_rates' => $rates,
+        ];
+    }
+
+    private function completionRate(int $completed, int $failed): ?float
+    {
+        $resolved = $completed + $failed;
+
+        return $resolved > 0 ? round(100 * $completed / $resolved, 2) : null;
     }
 
     private function scoring(Collection $trackers, CarbonImmutable $previous, CarbonImmutable $from, CarbonImmutable $until, CarbonImmutable $now): array
