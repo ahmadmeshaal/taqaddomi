@@ -48,6 +48,18 @@
 .user-app-root .notification-copy a:hover { color: var(--user-accent-text); text-decoration: underline; }
 .user-app-root .notification-copy time { display: block; margin-block-start: 4px; color: var(--user-muted); font-size: 12px; }
 .user-app-root .notification-inbox [hidden], .user-app-root .topbar .notification-badge[hidden] { display: none; }
+.user-app-root .notification-toast-region {
+  position: fixed; z-index: 46; inset-block-end: max(16px, env(safe-area-inset-bottom)); inset-inline-end: 16px;
+}
+.user-app-root .notification-toast {
+  display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 2px solid var(--user-border);
+  border-block-end-width: 4px; border-radius: 14px; background: var(--user-elevated);
+  color: var(--user-accent-text); font-size: 13px; font-weight: 800; text-decoration: none;
+}
+.user-app-root .notification-toast[hidden] { display: none; }
+@media (max-width: 680px) {
+  .user-app-root .notification-toast-region { inset-block-end: calc(74px + env(safe-area-inset-bottom)); }
+}
 .user-app-root .user-password-policy{padding:12px;margin-bottom:16px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-soft);font-size:12px;line-height:1.6}
 .user-app-root .user-password-policy button{display:block;color:var(--color-green-text);text-decoration:underline}
 .user-app-root :focus-visible{outline:2px solid var(--color-green);outline-offset:3px}

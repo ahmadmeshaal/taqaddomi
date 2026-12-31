@@ -1,7 +1,7 @@
-const feed = document.querySelector('[data-cursor-list]');
-const more = feed?.querySelector('[data-feed-more]');
-
-more?.addEventListener('click', async (event) => {
+document.addEventListener('click', async (event) => {
+    const more = event.target instanceof Element ? event.target.closest('[data-feed-more]') : null;
+    const feed = more?.closest('[data-cursor-list]');
+    if (!feed) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
 
     event.preventDefault();
@@ -22,6 +22,7 @@ more?.addEventListener('click', async (event) => {
         const page = new DOMParser().parseFromString(await response.text(), 'text/html');
         const nextPosts = page.querySelector('[data-feed-posts]');
         if (!nextPosts) throw new Error('Feed page unavailable');
+        if (!feed.isConnected) return;
 
         const seen = new Set(Array.from(posts.children, post => post.dataset.feedPost));
         const added = Array.from(nextPosts.children).filter(post => !seen.has(post.dataset.feedPost));

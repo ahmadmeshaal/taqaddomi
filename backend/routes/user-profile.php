@@ -7,6 +7,8 @@ use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\ProfileImageController;
 use App\Http\Controllers\User\UsernameController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Http\Request;
 
 Route::get('/profiles/{username}', [ProfileController::class, 'publicProfile'])->middleware('throttle:user-auth-read');
 Route::get('/profiles/{username}/images/{kind}', [ProfileImageController::class, 'show'])->middleware('throttle:user-auth-read');
@@ -16,6 +18,13 @@ Route::middleware('throttle:user-login')->group(function () {
     Route::post('/lifecycle/restore', [AccountLifecycleController::class, 'restore'])->block(10, 10);
 });
 Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group(function () {
+    Route::post('/notifications/channel-auth', function (Request $request) {
+        abort_unless(config('broadcasting.default') === 'reverb' && config('broadcasting.connections.reverb.key'), 403);
+        $request->validate(['channel_name' => ['required', 'regex:/^private-users\.\d+\.notifications\.\d+$/D'],
+            'socket_id' => ['required', 'regex:/^\d+\.\d+$/D']]);
+
+        return response()->json(Broadcast::auth($request))->header('Cache-Control', 'private, no-store');
+    })->name('notifications.channel-auth');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/notifications/unread-count', [NotificationController::class, 'unread'])->name('notifications.unread');
     Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])

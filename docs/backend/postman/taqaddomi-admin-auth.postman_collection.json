@@ -12841,6 +12841,23 @@
       "description": "Use the regular User session. Replace sample identifiers and the cursor with values from the authenticated user's own records.",
       "item": [
         {
+          "name": "Authorize private notifications channel",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/notifications/channel-auth",
+            "description": "Requires Reverb. Use the active socket ID and signed-in user's ID and credential version.",
+            "header": [
+              {"key": "Accept", "value": "application/json"},
+              {"key": "X-CSRF-TOKEN", "value": "{{user_csrf_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"channel_name\": \"private-users.123.notifications.1\",\n  \"socket_id\": \"123.456\"\n}"
+            }
+          }
+        },
+        {
           "name": "List notifications",
           "request": {
             "method": "GET",

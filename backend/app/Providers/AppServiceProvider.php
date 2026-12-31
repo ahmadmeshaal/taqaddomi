@@ -93,6 +93,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        require base_path('routes/channels.php');
+
         Gate::policy(User::class, UserManagementPolicy::class);
         Gate::policy(Post::class, SocialModerationPolicy::class);
         Gate::policy(Comment::class, SocialModerationPolicy::class);

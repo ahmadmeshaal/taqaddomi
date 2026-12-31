@@ -666,3 +666,7 @@ Added private in-app social notifications, cursor pagination, unread counts, rea
 ### U11.2 — Notifications Blade integration
 
 Connected the header unread badge and Blade inbox to U11.1. The inbox displays authorized events with protected public avatars or initials, local timestamps, contextual links, read actions, and cursor-based Load More. The pinned reference has no inbox screen, so the page uses its shared cards, controls, and navigation. Rebuilt the User Vite assets. No tests were run as requested.
+
+### U11.3 — Real-time notifications
+
+Added after-commit Laravel Reverb signals on session-authorized private channels. Blade now refreshes the inbox and unread badge in place, deduplicates incoming UUIDs, and shows a toast for a currently visible unread event. See [Reverb deployment settings](docs/frontend/user/11.3-realtime-notifications.md). No migration or messaging changes. No tests were run as requested.

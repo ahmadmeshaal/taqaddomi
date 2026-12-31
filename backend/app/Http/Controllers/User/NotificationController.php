@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Events\UserNotificationsChanged;
 use App\Http\Controllers\Controller;
 use App\Models\Account\User;
 use App\Services\Account\NotificationVisibility;
@@ -58,16 +59,22 @@ class NotificationController extends Controller
         $notice = $visibility->forUser($request->user('web'))->whereKey($id);
         $updated = (clone $notice)->whereNull('read_at')->update(['read_at' => now()]);
         abort_unless($updated || $notice->exists(), 404);
+        if ($updated) {
+            UserNotificationsChanged::publish($request->user('web'));
+        }
 
-        return $request->routeIs('pages.notifications.read')
+        return $request->routeIs('pages.notifications.read') && ! $request->expectsJson()
             ? to_route('pages.notifications') : $this->respond(['id' => $id, 'read' => true]);
     }
 
     public function readAll(Request $request, NotificationVisibility $visibility): JsonResponse|RedirectResponse
     {
         $updated = $visibility->forUser($request->user('web'))->whereNull('read_at')->update(['read_at' => now()]);
+        if ($updated) {
+            UserNotificationsChanged::publish($request->user('web'));
+        }
 
-        return $request->routeIs('pages.notifications.read-all')
+        return $request->routeIs('pages.notifications.read-all') && ! $request->expectsJson()
             ? to_route('pages.notifications') : $this->respond(['marked_read' => $updated]);
     }
 

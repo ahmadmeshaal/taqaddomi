@@ -6,16 +6,17 @@
     $next = $page->nextPageUrl();
 @endphp
 <x-user.app :title="$title" current="notifications">
-    <section class="notification-inbox" data-cursor-list aria-labelledby="notifications-heading">
+    <section class="notification-inbox" data-cursor-list data-notification-inbox aria-labelledby="notifications-heading">
         <header class="profile-page-heading">
-            <h1 id="notifications-heading">{{ $title }}</h1>
+            <h1 id="notifications-heading" tabindex="-1">{{ $title }}</h1>
             @if($unread)
-                <form method="post" action="{{ route('pages.notifications.read-all') }}">
+                <form method="post" action="{{ route('pages.notifications.read-all') }}" data-notification-action>
                     @csrf @method('PATCH')
                     <button class="btn-tactile-white" type="submit">{{ $t('Mark all as read', 'تحديد الكل كمقروء') }}</button>
                 </form>
             @endif
         </header>
+        <p role="alert" data-notification-feedback hidden>{{ $t('Could not update notifications. Try again.', 'تعذّر تحديث الإشعارات. حاول مرة أخرى.') }}</p>
         <div class="notification-list" data-feed-posts aria-busy="false">
             @foreach($page as $notification)
                 @php
@@ -56,7 +57,7 @@
                         <time datetime="{{ $notification->created_at->toIso8601String() }}">{{ $date->translatedFormat($t('j M Y, H:i', 'j M Y، H:i')) }}</time>
                     </div>
                     @unless($notification->read_at)
-                        <form method="post" action="{{ route('pages.notifications.read', $notification->id) }}">
+                        <form method="post" action="{{ route('pages.notifications.read', $notification->id) }}" data-notification-action>
                             @csrf @method('PATCH')
                             <button class="top-button icon-button notification-read" type="submit"
                                 aria-label="{{ $t('Mark notification as read', 'تحديد الإشعار كمقروء') }}"

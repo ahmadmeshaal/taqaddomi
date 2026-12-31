@@ -100,6 +100,16 @@
         @endunless
         <a class="top-button icon-button notification-trigger" href="{{ route('pages.notifications') }}"
           data-notification-count-url="{{ route('user.profile.notifications.unread') }}"
+          data-notification-index-url="{{ route('user.profile.notifications.index') }}"
+          @if(config('broadcasting.default') === 'reverb' && config('broadcasting.connections.reverb.key'))
+            data-reverb-key="{{ config('broadcasting.connections.reverb.key') }}"
+            data-reverb-host="{{ config('broadcasting.browser.host') }}"
+            data-reverb-port="{{ config('broadcasting.browser.port') }}"
+            data-reverb-scheme="{{ config('broadcasting.browser.scheme') }}"
+            data-notification-channel="private-users.{{ $user->id }}.notifications.{{ $user->auth_version }}"
+            data-notification-auth-url="{{ route('user.profile.notifications.channel-auth') }}"
+            data-notification-csrf="{{ csrf_token() }}"
+          @endif
           aria-label="{{ $ar ? 'الإشعارات' : 'View notifications' }}">
           <span class="icon" aria-hidden="true">notifications</span>
           <span class="notification-badge" data-notification-badge hidden></span>
@@ -117,6 +127,12 @@
         </form>
       </div>
     </header>
+    <div class="notification-toast-region" role="status" aria-live="polite" aria-atomic="true">
+      <a class="notification-toast" data-notification-toast href="{{ route('pages.notifications') }}" hidden>
+        <span class="icon" aria-hidden="true">notifications</span>
+        {{ $ar ? 'لديك إشعار جديد' : 'You have a new notification' }}
+      </a>
+    </div>
 
     <main class="{{ match ($current) {
         'profile' => 'profile-page',

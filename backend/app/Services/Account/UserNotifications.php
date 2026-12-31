@@ -2,6 +2,7 @@
 
 namespace App\Services\Account;
 
+use App\Events\UserNotificationsChanged;
 use App\Models\Account\User;
 use App\Models\Social\Comment;
 use App\Models\Social\Post;
@@ -103,9 +104,14 @@ class UserNotifications
         $id = Uuid::uuid5(Uuid::NAMESPACE_URL, "taqaddomi:{$recipient->id}:{$type}:{$payload}")->toString();
         $now = now();
 
-        return DB::table('notifications')->insertOrIgnore([
+        $inserted = DB::table('notifications')->insertOrIgnore([
             'id' => $id, 'type' => $type, 'notifiable_type' => $recipient->getMorphClass(),
             'notifiable_id' => $recipient->id, 'data' => $payload, 'created_at' => $now, 'updated_at' => $now,
         ]) === 1;
+        if ($inserted) {
+            UserNotificationsChanged::publish($recipient, $id);
+        }
+
+        return $inserted;
     }
 }
