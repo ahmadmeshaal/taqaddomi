@@ -99,7 +99,11 @@
       </div>
     </header>
 
-    <main class="{{ $current === 'profile' ? 'profile-page' : 'dashboard-page' }}">
+    <main class="{{ match ($current) {
+        'profile' => 'profile-page',
+        'community-feed' => 'community-feed-page',
+        default => 'dashboard-page',
+    } }}">
       <div class="dashboard-content">
         @if(! $user->hasVerifiedEmail())
           <section class="profile-feedback" role="status">

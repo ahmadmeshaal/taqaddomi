@@ -1,5 +1,3 @@
-import '../css/application/u092-following-feed.css';
-
 const feed = document.querySelector('[data-following-feed]');
 const more = feed?.querySelector('[data-feed-more]');
 

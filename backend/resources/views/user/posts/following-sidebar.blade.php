@@ -18,7 +18,10 @@
         </ul>
     </section>
     <section class="following-side-card following-tip">
-        <h2><span class="icon" aria-hidden="true">tips_and_updates</span>{{ $t('Share your progress', 'شارك تقدّمك') }}</h2>
-        <p>{{ $t('Use the share action on an eligible progress entry.', 'استخدم خيار المشاركة في سجلّ تقدّم مؤهل.') }}</p>
+        <span class="icon" aria-hidden="true">tips_and_updates</span>
+        <div>
+            <h2>{{ $t('Share your progress', 'شارك تقدّمك') }}</h2>
+            <p>{{ $t('Use the share action on an eligible progress entry.', 'استخدم خيار المشاركة في سجلّ تقدّم مؤهل.') }}</p>
+        </div>
     </section>
 </aside>

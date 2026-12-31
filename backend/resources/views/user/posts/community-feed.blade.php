@@ -20,7 +20,7 @@
                         <span class="following-eyebrow">{{ $t('YOUR DAILY DOSE OF MOTIVATION', 'جرعتك اليومية من التحفيز') }}</span>
                         <h2 id="following-title">{{ $title }}</h2>
                     </div>
-                    <a class="post-comments-toggle" href="{{ route('pages.posts.saved') }}"><span class="icon" aria-hidden="true">bookmark</span>{{ $t('Saved Posts', 'المنشورات المحفوظة') }}</a>
+                    <a class="btn-tactile-white following-saved" href="{{ route('pages.posts.saved') }}"><span class="icon" aria-hidden="true">bookmark</span>{{ $t('Saved Posts', 'المنشورات المحفوظة') }}</a>
                 </header>
                 <nav class="following-filters" aria-label="{{ $title }}">
                     <a href="{{ route('pages.community-feed', ['feed' => 'explore']) }}" @if($explore) aria-current="page" @endif>{{ $t('Explore', 'استكشاف') }}</a>
@@ -37,11 +37,11 @@
                         @if($explore)
                             <h3>{{ $t('The community is warming up', 'المجتمع يستعدّ للانطلاق') }}</h3>
                             <p>{{ $t('Public posts shared with the community will appear here.', 'ستظهر هنا المنشورات العامة التي يشاركها أعضاء المجتمع.') }}</p>
-                            <a class="btn-tactile-green" href="{{ route('pages.trackers') }}">{{ $t('Go to My Trackers', 'انتقل إلى متتبّعاتي') }}</a>
+                            <a class="btn-tactile-green" href="{{ route('pages.trackers') }}">{{ $t('Go to My Trackers', 'انتقل إلى متتبّعاتي') }} <span class="icon" aria-hidden="true">{{ $t('arrow_forward', 'arrow_back') }}</span></a>
                         @else
                             <h3>{{ $t('No followed posts yet', 'لا توجد منشورات من المتابَعين بعد') }}</h3>
                             <p>{{ $t('Updates shared by people and trackers you follow will appear here.', 'ستظهر هنا تحديثات الأشخاص والمتتبّعات التي تتابعها.') }}</p>
-                            <a class="btn-tactile-green" href="{{ route('pages.relationships', ['section' => 'following']) }}">{{ $t('Find people', 'ابحث عن أشخاص') }}</a>
+                            <a class="btn-tactile-green" href="{{ route('pages.relationships', ['section' => 'following']) }}">{{ $t('Find people', 'ابحث عن أشخاص') }} <span class="icon" aria-hidden="true">{{ $t('arrow_forward', 'arrow_back') }}</span></a>
                         @endif
                     </section>
                 @endif
