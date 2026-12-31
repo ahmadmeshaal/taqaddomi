@@ -8,6 +8,17 @@
 .user-app-root .account-menu{position:absolute;inset-inline-end:26px;top:64px;display:flex;flex-direction:column;gap:12px;padding:18px;border:2px solid var(--color-border);border-bottom-width:4px;border-radius:16px;background:var(--color-card);font-size:12px;max-width:calc(100vw - 24px)}
 .user-app-root .account-menu a,.user-app-root .account-menu button{padding:8px;color:var(--color-text);text-align:start}
 .user-app-root .account-menu button{border:1px solid var(--color-border);border-radius:10px;background:var(--color-soft)}
+.user-app-root .email-verification-trigger > .icon { color: var(--user-note-text); }
+.user-app-root .account-menu.email-verification-menu {
+  inset-inline-end: clamp(12px, 2vw, 26px);
+  inset-block-start: 100%;
+  inline-size: min(280px, calc(100vw - 24px));
+  box-sizing: border-box;
+}
+.user-app-root .email-verification-menu p { margin: 0; }
+.user-app-root .email-verification-menu form button { font-weight: 800; }
+.user-app-root .email-verification-menu form button:hover { background: var(--user-hover); }
+.user-app-root .email-verification-menu [role="status"]:not(:empty) { margin-block-start: 8px; }
 .user-app-root .user-password-policy{padding:12px;margin-bottom:16px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-soft);font-size:12px;line-height:1.6}
 .user-app-root .user-password-policy button{display:block;color:var(--color-green-text);text-decoration:underline}
 .user-app-root :focus-visible{outline:2px solid var(--color-green);outline-offset:3px}

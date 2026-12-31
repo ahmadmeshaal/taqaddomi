@@ -84,6 +84,20 @@
           <input type="hidden" name="theme" value="{{ $nextTheme }}">
           <button class="top-button icon-button" type="submit" title="{{ $theme }}" aria-label="{{ $ar ? 'تبديل المظهر' : 'Switch theme' }}"><span class="icon" aria-hidden="true">{{ $theme === 'dark' ? 'dark_mode' : ($theme === 'system' ? 'brightness_auto' : 'wb_sunny') }}</span></button>
         </form>
+        @unless($user->hasVerifiedEmail())
+          <div x-data="{ open: false }" @click.outside="open = false"
+            @keydown.escape.stop="if (open) { open = false; $refs.trigger.focus() }">
+            <button class="top-button icon-button email-verification-trigger" type="button" x-ref="trigger"
+              @click="open = !open" :aria-expanded="open.toString()" aria-controls="user-email-verification"
+              aria-label="{{ $ar ? 'البريد الإلكتروني غير مُفعّل' : 'Email not verified' }}">
+              <span class="icon" aria-hidden="true">mark_email_unread</span>
+            </button>
+            <div id="user-email-verification" class="account-menu email-verification-menu" x-show="open" x-cloak>
+              <p>{{ $ar ? 'بريدك الإلكتروني غير مُفعّل بعد.' : 'Your email is not verified yet.' }}</p>
+              <x-user.action :action="url('/api/v1/user/auth/verification-resend')" :label="$ar ? 'إرسال رابط التفعيل' : 'Send verification link'" />
+            </div>
+          </div>
+        @endunless
         <a class="top-button icon-button" href="{{ route('pages.notifications') }}" aria-label="{{ $ar ? 'الإشعارات' : 'View notifications' }}"><span class="icon" aria-hidden="true">notifications</span></a>
         <button class="small-avatar" type="button" x-ref="accountTrigger" @click="accountOpen = !accountOpen" :aria-expanded="accountOpen.toString()" aria-controls="user-account-menu" aria-label="{{ $ar ? 'قائمة الحساب' : 'Account menu' }}">@if($avatarUrl)<img src="{{ $avatarUrl }}" alt="">@else{{ $initial }}@endif</button>
       </div>
@@ -105,12 +119,6 @@
         default => 'dashboard-page',
     } }}">
       <div class="dashboard-content">
-        @if(! $user->hasVerifiedEmail())
-          <section class="profile-feedback" role="status">
-            <p>{{ $ar ? 'بريدك الإلكتروني غير مُفعّل بعد.' : 'Your email is not verified yet.' }}</p>
-            <x-user.action :action="url('/api/v1/user/auth/verification-resend')" :label="$ar ? 'إرسال رابط التفعيل' : 'Send verification link'" />
-          </section>
-        @endif
         @if($current === 'dashboard' && !($onboarding['completed'] ?? false) && !($onboarding['skipped'] ?? false))
           <p class="profile-feedback"><a href="{{ route('pages.onboarding') }}">{{ $ar ? 'أكمل إعداد حسابك (اختياري)' : 'Finish setting up your account (optional)' }}</a></p>
         @endif

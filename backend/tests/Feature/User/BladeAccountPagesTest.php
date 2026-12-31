@@ -151,6 +151,32 @@ class BladeAccountPagesTest extends TestCase
         $this->assertGuest('web');
     }
 
+    public function test_email_verification_action_is_in_the_header_only_until_verified(): void
+    {
+        $this->withoutVite();
+        $user = \App\Models\Account\User::factory()->unverified()->create(['password' => 'Safe!Password123']);
+        $login = $this->post('/login', ['identity' => $user->email, 'password' => 'Safe!Password123'])->assertRedirect('/app');
+        $cookie = config('session.cookie');
+        $this->withUnencryptedCookie($cookie, $login->getCookie($cookie, false)->getValue());
+
+        $this->get('/app')->assertOk()
+            ->assertSeeInOrder([
+                '<header class="topbar"',
+                'aria-controls="user-email-verification"',
+                'mark_email_unread',
+                'id="user-email-verification"',
+                '/api/v1/user/auth/verification-resend',
+                '</header>',
+                '<main class="dashboard-page">',
+            ], false)
+            ->assertDontSee('<section class="profile-feedback" role="status">', false);
+
+        $user->forceFill(['email_verified_at' => now()])->save();
+        $this->app['auth']->forgetGuards();
+        $this->get('/app')->assertOk()
+            ->assertDontSee('id="user-email-verification"', false);
+    }
+
     public function test_m02_profile_real_counts_tracker_cards_and_public_visibility(): void
     {
         $this->withoutVite();
