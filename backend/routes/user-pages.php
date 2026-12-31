@@ -3,6 +3,7 @@
 use App\Http\Controllers\User\AuthController;
 use App\Http\Controllers\User\PersonalDashboardController;
 use App\Http\Controllers\User\TrackerController;
+use App\Http\Controllers\Web\CommunityFeedController;
 use App\Http\Controllers\Web\PostPageController;
 use App\Http\Controllers\Web\PostInteractionController;
 use App\Http\Controllers\Web\ProfilePageController;
@@ -69,7 +70,8 @@ Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group
     Route::get('/app/profile', [ProfilePageController::class, 'show'])->name('profile');
     Route::view('/change-password', 'user.auth.recovery', ['mode' => 'change'])->name('change');
     Route::get('/app/settings', [ProfilePageController::class, 'settings'])->name('settings');
-    foreach (['community-feed' => 'Community', 'messages' => 'Messages', 'insights-and-recap' => 'Insights and recap', 'notifications' => 'Notifications'] as $path => $title) {
+    Route::get('/app/community-feed', CommunityFeedController::class)->name('community-feed');
+    foreach (['messages' => 'Messages', 'insights-and-recap' => 'Insights and recap', 'notifications' => 'Notifications'] as $path => $title) {
         Route::view('/app/'.$path, 'user.unavailable', ['title' => $title])->name($path);
     }
     Route::get('/app/onboarding', [ProfilePageController::class, 'onboarding'])->name('onboarding');

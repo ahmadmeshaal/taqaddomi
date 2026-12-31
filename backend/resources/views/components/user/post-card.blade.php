@@ -1,6 +1,6 @@
-@props(['post', 'detail' => false])
+@props(['post', 'detail' => false, 'reportable' => false])
 @php $ar = app()->isLocale('ar'); @endphp
-<article class="community-post">
+<article {{ $attributes->class('community-post') }}>
     <header class="post-header">
         <span class="post-avatar icon" aria-hidden="true">person</span>
         <div class="post-author"><strong>{{ $post['author'] }}</strong><bdi dir="ltr">{{ '@'.$post['username'] }}</bdi></div>
@@ -34,4 +34,7 @@
         @unless($detail)<a href="{{ route('pages.posts.show', $post['id']) }}">{{ $ar ? 'عرض المنشور' : 'View post' }}</a>@endunless
     </footer>
     @if($post['engagement'] ?? null)<x-user.post-reactions :post="$post" />@endif
+    @if($reportable && ($post['engagement']['canSave'] ?? false))
+        <x-user.post-report :action="route('pages.posts.report', $post['id'])" />
+    @endif
 </article>

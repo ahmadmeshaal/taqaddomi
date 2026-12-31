@@ -30,6 +30,7 @@ class FollowingFeed
                     $feed->orWhereHas('entry', fn (Builder $entry) => $entry->whereIn('entries.tracker_id', $followedTrackers));
                 }
             })
+            ->with(['author', 'attachments.mediaAsset'])
             ->orderByDesc('published_at')
             ->orderByDesc('id')
             ->cursorPaginate($perPage, cursor: $cursor);

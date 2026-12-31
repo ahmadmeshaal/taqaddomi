@@ -642,3 +642,7 @@ Added post reactions, paginated comments and one-level replies, private Saved Po
 ### U09.1 — Following feed backend
 
 Added a backend service that retrieves authorized posts by accepted user follows and posts linked to followed trackers. It reuses publication, audience, account, blocking, moderation, and source-visibility rules. Each post appears once, ordered by publication time and ID descending with cursor pagination. No route, UI, or schema changes. Tests, builds, and browser verification were omitted as requested.
+
+### U09.2 — Following feed Blade integration
+
+Connected the authenticated Community Feed to U09.1 and rendered authorized posts with the existing cards, reactions, discussion, saves, and report actions. Load More appends cursor results with an accessible loading state and retry, and links support full-page pagination. Added bilingual empty and error states to the reference layout. Explore and feed search remain future work. Tests, builds, and browser verification were omitted as requested.

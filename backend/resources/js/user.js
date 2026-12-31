@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import './user-actions';
 import './user-recovery';
+import './user-following-feed';
 
 const root = document.documentElement;
 const systemDark = matchMedia('(prefers-color-scheme: dark)');

@@ -1,0 +1,72 @@
+.user-app-root .following-feed { min-width: 0; }
+.user-app-root .following-welcome {
+    min-height: 184px; padding: 29px 34px; display: flex; align-items: center; position: relative; overflow: hidden;
+    border: 2px solid var(--user-border); border-bottom-width: 4px; border-radius: 25px;
+    background: linear-gradient(115deg, var(--user-accent-surface), var(--user-surface) 72%);
+}
+.user-app-root .following-welcome > div:first-child { max-width: min(550px, 75%); position: relative; z-index: 1; }
+.user-app-root .following-eyebrow { display: inline-flex; align-items: center; gap: 6px; color: var(--user-accent-text); font-size: 10px; font-weight: 900; }
+.user-app-root .following-eyebrow .icon { font-size: 15px; }
+.user-app-root .following-welcome h1 { margin: 10px 0 0; font-size: clamp(25px, 3vw, 34px); font-weight: 900; }
+.user-app-root .following-welcome h1 span { color: var(--user-accent-text); }
+.user-app-root .following-welcome p { margin: 8px 0 0; color: var(--user-muted); font-size: 12px; line-height: 1.7; }
+.user-app-root .following-illustration {
+    inline-size: 140px; block-size: 140px; position: absolute; inset-inline-end: 9%; inset-block-end: -25px;
+    display: grid; place-items: center; border: 2px solid var(--user-accent-border); border-radius: 50%;
+    background: var(--user-accent-surface); color: var(--user-accent-text);
+}
+.user-app-root .following-illustration > .icon { font-size: 72px; }
+.user-app-root .following-illustration :is(i, b) { position: absolute; color: var(--user-note-text); font-size: 24px; font-style: normal; }
+.user-app-root .following-illustration i { inset-block-start: 17px; inset-inline-end: 17px; }
+.user-app-root .following-illustration b { inset-block-end: 24px; inset-inline-start: 12px; }
+.user-app-root .following-layout { margin-block-start: 22px; display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; gap: 20px; }
+.user-app-root .following-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 14px; }
+.user-app-root .following-heading h2 { margin: 4px 0 0; font-size: 20px; font-weight: 900; }
+.user-app-root .following-filters { margin-block: 16px; display: flex; flex-wrap: wrap; gap: 7px; }
+.user-app-root .following-filters button {
+    min-height: 32px; padding-inline: 12px; border: 2px solid var(--user-control-border); border-bottom-width: 3px; border-radius: 999px;
+    background: var(--user-surface); color: var(--user-muted); font-size: 11px; font-weight: 800;
+}
+.user-app-root .following-filters button[aria-pressed="true"] { border-color: var(--user-accent-border); background: var(--user-accent-surface); color: var(--user-accent-text); }
+.user-app-root .following-posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
+.user-app-root .following-feed :focus-visible { outline: 2px solid var(--user-accent-text); outline-offset: 2px; }
+.user-app-root .following-feed [hidden] { display: none; }
+.user-app-root .following-empty {
+    display: grid; justify-items: center; gap: 10px; padding: 40px 22px; border: 2px dashed var(--user-control-border);
+    border-radius: 20px; background: var(--user-surface); text-align: center;
+}
+.user-app-root .following-empty > .icon { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 18px; background: var(--user-accent-surface); color: var(--user-accent-text); font-size: 27px; }
+.user-app-root .following-empty h3 { margin: 0; font-size: 16px; }
+.user-app-root .following-empty p { max-width: 360px; margin: 0; color: var(--user-muted); font-size: 12px; line-height: 1.7; }
+.user-app-root .following-empty a { margin-block-start: 6px; }
+.user-app-root .following-pagination { margin-block-start: 14px; display: grid; justify-items: center; gap: 7px; text-align: center; }
+.user-app-root .following-pagination p { margin: 0; color: var(--user-text); font-size: 12px; }
+.user-app-root .following-pagination a[aria-disabled="true"] { cursor: wait; }
+.user-app-root .following-sidebar { display: grid; gap: 12px; }
+.user-app-root .following-side-card { padding: 16px; border: 2px solid var(--user-border); border-bottom-width: 4px; border-radius: 18px; background: var(--user-surface); }
+.user-app-root .following-side-card h2 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 900; }
+.user-app-root .following-side-card .icon { flex: 0 0 auto; font-size: 17px; color: var(--user-accent-text); }
+.user-app-root .following-side-card p { margin: 7px 0 0; color: var(--user-muted); font-size: 12px; line-height: 1.6; }
+.user-app-root .following-side-card ul { margin: 12px 0 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.user-app-root .following-side-card li { display: flex; align-items: flex-start; gap: 7px; color: var(--user-muted); font-size: 11px; }
+.user-app-root .following-prompt { background: var(--user-note-surface); }
+.user-app-root .following-prompt > .icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; margin-block-end: 10px; border: 1px solid var(--user-note-border); }
+.user-app-root .following-prompt > :is(.icon, .following-eyebrow) { color: var(--user-note-text); }
+.user-app-root .following-prompt h2 { margin-block-start: 7px; font-size: 15px; }
+.user-app-root .following-tip { background: var(--user-accent-surface); }
+@media (max-width: 900px) {
+    .user-app-root .following-layout { grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; }
+}
+@media (max-width: 720px) {
+    .user-app-root .following-layout { grid-template-columns: minmax(0, 1fr); }
+    .user-app-root .following-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .user-app-root .following-tip { grid-column: 1 / -1; }
+    .user-app-root .following-illustration { inset-inline-end: -20px; opacity: .55; }
+    .user-app-root .following-welcome { padding: 25px 22px; }
+}
+@media (max-width: 500px) {
+    .user-app-root .following-welcome { min-height: 170px; padding: 20px 17px; border-radius: 20px; }
+    .user-app-root .following-illustration { inline-size: 110px; block-size: 110px; inset-inline-end: -30px; inset-block-end: -20px; }
+    .user-app-root .following-illustration > .icon { font-size: 55px; }
+    .user-app-root .following-sidebar { grid-template-columns: minmax(0, 1fr); }
+}
