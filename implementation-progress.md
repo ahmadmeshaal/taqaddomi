@@ -638,3 +638,7 @@ Added standalone and explicit entry-linked posts, private drafts, accepted-follo
 ### U08.2 — Post interactions and user reporting
 
 Added post reactions, paginated comments and one-level replies, private Saved Posts, and post/comment reports that enter the existing Admin review queue. Interactions, counts, and saved pages honor current audience, accepted follows, blocks, account eligibility, minor restrictions, and moderation. Private comments show handles only to the permitted audience. SQLite passed 11 affected cases with 254 assertions and one MariaDB-only skip. MariaDB passed the 11 application cases and both final lock cases with 27 assertions in the focused concurrency run. The final private-author check passed one case with 16 assertions on each database. Edge workflows and the User production build passed. No migration or new dependency. See [U08.2 workflows, rules, and verification](docs/frontend/user/08.2-post-interactions-and-reporting.md).
+
+### U09.1 — Following feed backend
+
+Added a backend service that retrieves authorized posts by accepted user follows and posts linked to followed trackers. It reuses publication, audience, account, blocking, moderation, and source-visibility rules. Each post appears once, ordered by publication time and ID descending with cursor pagination. No route, UI, or schema changes. Tests, builds, and browser verification were omitted as requested.
