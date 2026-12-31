@@ -12837,6 +12837,175 @@
       ]
     },
     {
+      "name": "User Notifications U11.1",
+      "description": "Use the regular User session. Replace sample identifiers and the cursor with values from the authenticated user's own records.",
+      "item": [
+        {
+          "name": "List notifications",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/notifications?per_page=20",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "List next notification page",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/notifications?per_page=20&cursor=REPLACE_WITH_CURSOR",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Get unread notification count",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/notifications/unread-count",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Mark a notification as read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{user_profile_base_url}}/notifications/REPLACE_WITH_UUID/read",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Mark all visible notifications as read",
+          "request": {
+            "method": "PATCH",
+            "url": "{{user_profile_base_url}}/notifications/read-all",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        },
+        {
+          "name": "List tracker reminders",
+          "request": {
+            "method": "GET",
+            "url": "{{user_profile_base_url}}/trackers/123/reminders",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          }
+        },
+        {
+          "name": "Create a daily tracker reminder",
+          "request": {
+            "method": "POST",
+            "url": "{{user_profile_base_url}}/trackers/123/reminders",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"local_time\": \"09:00\",\n  \"type\": \"daily\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update a weekday tracker reminder",
+          "request": {
+            "method": "PUT",
+            "url": "{{user_profile_base_url}}/trackers/123/reminders/456",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"local_time\": \"18:30\",\n  \"type\": \"weekdays\",\n  \"weekdays\": [\n    1,\n    3,\n    5\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Remove a tracker reminder",
+          "request": {
+            "method": "DELETE",
+            "url": "{{user_profile_base_url}}/trackers/123/reminders/456",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{user_csrf_token}}"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "User Journey Trackers U04.1",
       "description": "Use the regular User session and X-CSRF-TOKEN. Replace the path placeholders with disposable test values.",
       "item": [

@@ -13,6 +13,7 @@ class UserRelationships
         private SocialRelationshipLocks $locks,
         private SocialRelationshipPolicy $policy,
         private SocialBlocks $blocks,
+        private UserNotifications $notifications,
     ) {}
 
     public function state(User $actor, User $target): ?string
@@ -32,7 +33,7 @@ class UserRelationships
 
             match ($operation) {
                 'follow' => $this->follow($actor, $target),
-                'accept' => $incoming->pending()->update(['status' => 'accepted', 'accepted_at' => now()]),
+                'accept' => $this->accept($actor, $target, $incoming),
                 'reject' => $incoming->pending()->delete(),
                 'remove' => $incoming->accepted()->delete(),
                 'cancel' => $outgoing->pending()->delete(),
@@ -77,10 +78,20 @@ class UserRelationships
         // Every relationship involving a minor requires recipient approval.
         $direct = $actor->isAdult() && app(UserProfiles::class)->publiclyVisible($target, $actor);
         if (! $this->edge($actor, $target)->exists()) {
-            UserFollow::forceCreate([
+            $edge = UserFollow::forceCreate([
                 'follower_id' => $actor->id, 'following_id' => $target->id,
                 'status' => $direct ? 'accepted' : 'pending', 'accepted_at' => $direct ? now() : null,
             ]);
+            $this->notifications->follow($actor, $target, $edge, $direct ? UserNotifications::FOLLOW : UserNotifications::REQUEST);
+        }
+    }
+
+    private function accept(User $actor, User $requester, Builder $incoming): void
+    {
+        $edge = $incoming->pending()->first();
+        if ($edge) {
+            $edge->forceFill(['status' => 'accepted', 'accepted_at' => now()])->save();
+            $this->notifications->follow($actor, $requester, $edge, UserNotifications::APPROVAL);
         }
     }
 }

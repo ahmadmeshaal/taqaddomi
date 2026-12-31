@@ -6,12 +6,17 @@ use App\Models\Account\User;
 use App\Models\Tracking\Tracker;
 use App\Policies\SocialRelationshipPolicy;
 use App\Services\Account\SocialRelationshipLocks;
+use App\Services\Account\UserNotifications;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 class TrackerFollows
 {
-    public function __construct(private SocialRelationshipLocks $locks, private SocialRelationshipPolicy $policy) {}
+    public function __construct(
+        private SocialRelationshipLocks $locks,
+        private SocialRelationshipPolicy $policy,
+        private UserNotifications $notifications,
+    ) {}
 
     public function state(?User $actor, Tracker $tracker): ?bool
     {
@@ -32,10 +37,13 @@ class TrackerFollows
             }
 
             abort_unless($this->policy->followTracker($actor, $tracker), 404);
-            DB::table('tracker_follows')->insertOrIgnore([
+            $inserted = DB::table('tracker_follows')->insertOrIgnore([
                 'user_id' => $actor->id, 'tracker_id' => $tracker->id,
                 'created_at' => now(), 'updated_at' => now(),
             ]);
+            if ($inserted) {
+                $this->notifications->trackerFollow($actor, $owner, $tracker);
+            }
         });
     }
 

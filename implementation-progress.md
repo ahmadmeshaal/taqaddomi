@@ -658,3 +658,7 @@ Moved the unverified-email notice into a bilingual mail icon disclosure in the s
 ### U09.4 — Community Feed search
 
 Added Arabic and English search in Explore and Following. Search matches post text, author names, and usernames within the existing authorized results. Tabs and Load More retain the query, while submitting or clearing a search starts from page one. Existing ranking and cursor ordering are unchanged. The User Vite build passed. No tests were run as requested.
+
+### U11.1 — Notifications backend
+
+Added private in-app social notifications, cursor pagination, unread counts, read actions, and scheduled tracker reminders using existing storage and preferences. Notification queries recheck account, block, audience, and source visibility. No migration or UI changes. See [API and scheduling](docs/frontend/user/11.1-notifications-backend.md). No tests were run as requested.

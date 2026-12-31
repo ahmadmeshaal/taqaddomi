@@ -3,6 +3,7 @@
 use App\Models\Account\DataExport;
 use App\Services\Account\PersonalExportFiles;
 use App\Services\Admin\UserModerationService;
+use App\Services\Tracking\TrackerReminders;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,11 @@ Artisan::command('admin:prune-invitations', function () {
 Schedule::command('admin:prune-invitations')->daily()->withoutOverlapping();
 
 Schedule::command('users:remind-verification')->everyMinute()->withoutOverlapping();
+
+Artisan::command('users:dispatch-tracker-reminders', function (TrackerReminders $reminders) {
+    $this->info('Created '.$reminders->dispatchDue().' tracker reminder notifications.');
+})->purpose('Deliver due personal tracker reminders in-app');
+Schedule::command('users:dispatch-tracker-reminders')->everyMinute()->withoutOverlapping();
 
 Artisan::command('users:prune-personal-exports', function () {
     $exports = DataExport::whereNotNull('expires_at')->where('expires_at', '<=', now())

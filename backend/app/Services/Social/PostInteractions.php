@@ -6,20 +6,26 @@ use App\Models\Account\User;
 use App\Models\Social\Comment;
 use App\Models\Social\Post;
 use App\Policies\PostInteractionPolicy;
+use App\Services\Account\UserNotifications;
 use Illuminate\Support\Facades\DB;
 
 class PostInteractions
 {
     public const REACTIONS = ['cheer', 'applaud', 'love', 'idea', 'sad'];
 
-    public function __construct(private PostInteractionLocks $locks, private PostInteractionPolicy $policy) {}
+    public function __construct(
+        private PostInteractionLocks $locks,
+        private PostInteractionPolicy $policy,
+        private UserNotifications $notifications,
+    ) {}
 
     public function comment(User $viewer, int $post, string $content, ?int $root = null): void
     {
         $this->locks->run($viewer, $post, $root, function (User $actor, Post $record, ?Comment $parent) use ($content) {
             abort_unless($this->policy->canParticipate($actor), 403);
             abort_if($parent && $parent->parent_id !== null, 404);
-            Comment::forceCreate(['post_id' => $record->id, 'user_id' => $actor->id, 'parent_id' => $parent?->id, 'content' => $content]);
+            $comment = Comment::forceCreate(['post_id' => $record->id, 'user_id' => $actor->id, 'parent_id' => $parent?->id, 'content' => $content]);
+            $this->notifications->postInteraction($actor, $record, $comment, $parent);
         });
     }
 
@@ -47,8 +53,12 @@ class PostInteractions
                 return;
             }
             abort_unless(in_array($type, self::REACTIONS, true), 422);
+            $newReaction = ! DB::table('reactions')->where($key)->exists();
             DB::table('reactions')->upsert([$key + ['type' => $type, 'created_at' => now(), 'updated_at' => now()]],
                 ['user_id', 'post_id'], ['type', 'updated_at']);
+            if ($newReaction) {
+                $this->notifications->postInteraction($actor, $record);
+            }
         });
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\User\AccountLifecycleController;
+use App\Http\Controllers\User\NotificationController;
 use App\Http\Controllers\User\PersonalExportController;
 use App\Http\Controllers\User\ProfileController;
 use App\Http\Controllers\User\ProfileImageController;
@@ -15,6 +16,12 @@ Route::middleware('throttle:user-login')->group(function () {
     Route::post('/lifecycle/restore', [AccountLifecycleController::class, 'restore'])->block(10, 10);
 });
 Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/notifications/unread-count', [NotificationController::class, 'unread'])->name('notifications.unread');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])
+        ->middleware('throttle:user-profile-write')->name('notifications.read-all');
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'read'])
+        ->whereUuid('id')->middleware('throttle:user-profile-write')->name('notifications.read');
     Route::get('/me/profile', [ProfileController::class, 'show']);
     Route::patch('/me/profile', [ProfileController::class, 'update'])->middleware('throttle:user-profile-write');
     Route::get('/me/settings', [ProfileController::class, 'settings']);

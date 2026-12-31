@@ -6,6 +6,7 @@ use App\Http\Controllers\User\JourneyEntryController;
 use App\Http\Controllers\User\PersonalAnalyticsController;
 use App\Http\Controllers\User\PersonalDashboardController;
 use App\Http\Controllers\User\TrackerController;
+use App\Http\Controllers\User\TrackerReminderController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:user-auth-read')->group(function () {
@@ -20,7 +21,13 @@ Route::middleware(['auth:web', 'user.access', 'throttle:user-auth-read'])->group
     Route::get('/trackers', [TrackerController::class, 'index'])->name('index');
     Route::get('/trackers/{id}/habit-progress', HabitProgressController::class)->whereNumber('id')->name('habit-progress');
     Route::get('/tracker-tags', [TrackerController::class, 'tags'])->name('tags');
+    Route::get('/trackers/{id}/reminders', [TrackerReminderController::class, 'index'])->whereNumber('id')->name('reminders.index');
     Route::middleware('throttle:user-profile-write')->group(function () {
+        Route::post('/trackers/{id}/reminders', [TrackerReminderController::class, 'save'])->whereNumber('id')->name('reminders.create');
+        Route::put('/trackers/{id}/reminders/{reminder}', [TrackerReminderController::class, 'save'])
+            ->whereNumber(['id', 'reminder'])->name('reminders.update');
+        Route::delete('/trackers/{id}/reminders/{reminder}', [TrackerReminderController::class, 'remove'])
+            ->whereNumber(['id', 'reminder'])->name('reminders.remove');
         Route::post('/trackers', [TrackerController::class, 'create'])->name('create');
         Route::post('/trackers/{id}/check-in', [JourneyEntryController::class, 'checkIn'])->whereNumber('id')->name('check-in');
         Route::patch('/trackers/{id}', [TrackerController::class, 'update'])->whereNumber('id')->name('update');
