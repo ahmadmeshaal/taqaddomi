@@ -646,3 +646,7 @@ Added a backend service that retrieves authorized posts by accepted user follows
 ### U09.2 — Following feed Blade integration
 
 Connected the authenticated Community Feed to U09.1 and rendered authorized posts with the existing cards, reactions, discussion, saves, and report actions. Load More appends cursor results with an accessible loading state and retry, and links support full-page pagination. Added bilingual empty and error states to the reference layout. Explore and feed search remain future work. Tests, builds, and browser verification were omitted as requested.
+
+### U09.3 — Discover feed
+
+Enabled Explore as the default Community Feed tab. Existing post access rules limit results to eligible public posts by other authors. Ranking gives 12 points for the last two days or 5 for the rest of the last week, 6 for a linked tracker in a selected interest category, and up to 10 for eligible public reactions. Cursor pagination uses score, publication time, and ID. Its one-day ranking window anchors recency and excludes new posts and reactions from later pages, while permission changes and removals take effect immediately. Reuses Blade cards, interactions, and Load More. Feed search remains future work. Tests, builds, and browser verification were omitted as requested.

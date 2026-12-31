@@ -1,6 +1,7 @@
 @php
     $t = fn (string $en, string $ar) => app()->isLocale('ar') ? $ar : $en;
     $title = $t('Community feed', 'موجز المجتمع');
+    $feedUrl = route('pages.community-feed', ['feed' => $explore ? 'explore' : 'following']);
 @endphp
 <x-user.app :title="$title" current="community-feed">
     <div class="following-feed" data-following-feed>
@@ -21,21 +22,27 @@
                     </div>
                     <a class="post-comments-toggle" href="{{ route('pages.posts.saved') }}"><span class="icon" aria-hidden="true">bookmark</span>{{ $t('Saved Posts', 'المنشورات المحفوظة') }}</a>
                 </header>
-                <div class="following-filters" role="group" aria-label="{{ $title }}">
-                    <button type="button" disabled>{{ $t('Explore (coming soon)', 'استكشاف (قريبًا)') }}</button>
-                    <button type="button" aria-pressed="true">{{ $t('Following', 'المتابَعون') }}</button>
-                </div>
+                <nav class="following-filters" aria-label="{{ $title }}">
+                    <a href="{{ route('pages.community-feed', ['feed' => 'explore']) }}" @if($explore) aria-current="page" @endif>{{ $t('Explore', 'استكشاف') }}</a>
+                    <a href="{{ route('pages.community-feed', ['feed' => 'following']) }}" @unless($explore) aria-current="page" @endunless>{{ $t('Following', 'المتابَعون') }}</a>
+                </nav>
                 @if($status !== 200)
                     <section class="following-empty">
                         <h3 role="alert">{{ $status === 400 ? $t('This feed page is no longer available.', 'صفحة الموجز هذه غير متاحة.') : $t('Could not load the feed.', 'تعذّر تحميل الموجز.') }}</h3>
-                        <a class="btn-tactile-white" href="{{ route('pages.community-feed') }}">{{ $t('Reload feed', 'إعادة تحميل الموجز') }}</a>
+                        <a class="btn-tactile-white" href="{{ $feedUrl }}">{{ $t('Reload feed', 'إعادة تحميل الموجز') }}</a>
                     </section>
                 @elseif($posts->isEmpty())
                     <section class="following-empty">
                         <span class="icon" aria-hidden="true">forum</span>
-                        <h3>{{ $t('No followed posts yet', 'لا توجد منشورات من المتابَعين بعد') }}</h3>
-                        <p>{{ $t('Updates shared by people and trackers you follow will appear here.', 'ستظهر هنا تحديثات الأشخاص والمتتبّعات التي تتابعها.') }}</p>
-                        <a class="btn-tactile-green" href="{{ route('pages.relationships', ['section' => 'following']) }}">{{ $t('Find people', 'ابحث عن أشخاص') }}</a>
+                        @if($explore)
+                            <h3>{{ $t('The community is warming up', 'المجتمع يستعدّ للانطلاق') }}</h3>
+                            <p>{{ $t('Public posts shared with the community will appear here.', 'ستظهر هنا المنشورات العامة التي يشاركها أعضاء المجتمع.') }}</p>
+                            <a class="btn-tactile-green" href="{{ route('pages.trackers') }}">{{ $t('Go to My Trackers', 'انتقل إلى متتبّعاتي') }}</a>
+                        @else
+                            <h3>{{ $t('No followed posts yet', 'لا توجد منشورات من المتابَعين بعد') }}</h3>
+                            <p>{{ $t('Updates shared by people and trackers you follow will appear here.', 'ستظهر هنا تحديثات الأشخاص والمتتبّعات التي تتابعها.') }}</p>
+                            <a class="btn-tactile-green" href="{{ route('pages.relationships', ['section' => 'following']) }}">{{ $t('Find people', 'ابحث عن أشخاص') }}</a>
+                        @endif
                     </section>
                 @endif
                 @if($status === 200)
@@ -48,7 +55,10 @@
                         <p role="status" data-feed-status tabindex="-1"
                             data-loading="{{ $t('Loading more posts…', 'جارٍ تحميل المزيد من المنشورات…') }}"
                             data-complete="{{ $t('No more posts.', 'لا توجد منشورات أخرى.') }}"></p>
-                        <p role="alert" data-feed-error hidden>{{ $t('Could not load more posts. Try again.', 'تعذّر تحميل المزيد من المنشورات. حاول مرة أخرى.') }}</p>
+                        <p role="alert" data-feed-error hidden>
+                            {{ $t('Could not load more posts. Try again or', 'تعذّر تحميل المزيد من المنشورات. حاول مرة أخرى أو') }}
+                            <a href="{{ $feedUrl }}">{{ $t('reload the feed.', 'أعِد تحميل الموجز.') }}</a>
+                        </p>
                         @if($nextPage)
                             <a class="btn-tactile-white" href="{{ $nextPage }}" data-feed-more>{{ $t('Load more', 'تحميل المزيد') }}</a>
                         @endif

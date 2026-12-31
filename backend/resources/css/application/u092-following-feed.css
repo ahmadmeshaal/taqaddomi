@@ -23,11 +23,12 @@
 .user-app-root .following-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 14px; }
 .user-app-root .following-heading h2 { margin: 4px 0 0; font-size: 20px; font-weight: 900; }
 .user-app-root .following-filters { margin-block: 16px; display: flex; flex-wrap: wrap; gap: 7px; }
-.user-app-root .following-filters button {
-    min-height: 32px; padding-inline: 12px; border: 2px solid var(--user-control-border); border-bottom-width: 3px; border-radius: 999px;
-    background: var(--user-surface); color: var(--user-muted); font-size: 11px; font-weight: 800;
+.user-app-root .following-filters a {
+    min-height: 32px; padding-inline: 12px; display: inline-flex; align-items: center;
+    border: 2px solid var(--user-control-border); border-bottom-width: 3px; border-radius: 999px;
+    background: var(--user-surface); color: var(--user-muted); font-size: 11px; font-weight: 800; text-decoration: none;
 }
-.user-app-root .following-filters button[aria-pressed="true"] { border-color: var(--user-accent-border); background: var(--user-accent-surface); color: var(--user-accent-text); }
+.user-app-root .following-filters a[aria-current="page"] { border-color: var(--user-accent-border); background: var(--user-accent-surface); color: var(--user-accent-text); }
 .user-app-root .following-posts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 13px; }
 .user-app-root .following-feed :focus-visible { outline: 2px solid var(--user-accent-text); outline-offset: 2px; }
 .user-app-root .following-feed [hidden] { display: none; }

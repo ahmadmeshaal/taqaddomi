@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\Social\Post;
+use App\Services\Social\DiscoverFeed;
 use App\Services\Social\FollowingFeed;
 use App\Services\Social\PostPresentation;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -13,20 +15,32 @@ use Illuminate\Pagination\Cursor;
 
 class CommunityFeedController extends Controller
 {
-    public function __invoke(Request $request, FollowingFeed $feed, PostPresentation $presentation): Response
+    public function __invoke(Request $request, FollowingFeed $following, DiscoverFeed $discover, PostPresentation $presentation): Response
     {
         $viewer = $request->user('web');
         $encoded = $request->query('cursor');
-        $cursor = $this->cursor($encoded);
+        $explore = $request->query('feed', $encoded === null ? 'explore' : 'following') !== 'following';
+        $cursor = $this->cursor($encoded, $explore);
+        $now = CarbonImmutable::now();
+        $rankedAt = $now;
+        if ($explore && $encoded !== null) {
+            $timestamp = filter_var($request->query('ranked_at'), FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => $now->subDay()->timestamp, 'max_range' => $now->timestamp],
+            ]);
+            $rankedAt = $timestamp === false ? null : CarbonImmutable::createFromTimestamp($timestamp, $now->getTimezone());
+        }
+
         $posts = collect();
         $nextPage = null;
         $status = 200;
 
-        if ($encoded !== null && $cursor === null) {
+        if (($encoded !== null && $cursor === null) || $rankedAt === null) {
             $status = 400;
         } else {
             try {
-                $page = $feed->paginate($viewer, $cursor);
+                $page = $explore
+                    ? $discover->paginate($viewer, $rankedAt, $cursor)
+                    : $following->paginate($viewer, $cursor)->appends(['feed' => 'following']);
                 $posts = $page->getCollection()->map(fn (Post $post) => $presentation->card($post, $viewer));
                 $nextPage = $page->nextPageUrl();
             } catch (QueryException $exception) {
@@ -35,11 +49,11 @@ class CommunityFeedController extends Controller
             }
         }
 
-        return response()->view('user.posts.following', compact('posts', 'nextPage', 'status'), $status)
+        return response()->view('user.posts.community-feed', compact('posts', 'nextPage', 'status', 'explore'), $status)
             ->header('Cache-Control', 'private, no-store');
     }
 
-    private function cursor(mixed $encoded): ?Cursor
+    private function cursor(mixed $encoded, bool $explore): ?Cursor
     {
         if (! is_string($encoded) || strlen($encoded) > 512) {
             return null;
@@ -56,6 +70,17 @@ class CommunityFeedController extends Controller
             return null;
         }
 
-        return new Cursor(['published_at' => $position['published_at'], 'id' => $position['id']], $position['_pointsToNextItems']);
+        $keys = ['published_at' => $position['published_at'], 'id' => $position['id']];
+        if ($explore) {
+            $score = $position['discovery_score'] ?? null;
+            if (! is_int($score) || $score < 0) {
+                return null;
+            }
+            $keys['discovery_score'] = $score;
+        } elseif (array_key_exists('discovery_score', $position)) {
+            return null;
+        }
+
+        return new Cursor($keys, $position['_pointsToNextItems']);
     }
 }
